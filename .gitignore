@@ -33,3 +33,13 @@ blueprints/script/homeassistant/
 # AppDaemon runtime data
 appdaemon/apps/*.json
 appdaemon/apps/*.json.tmp
+# Seen in /config on 21 Dec 2026
+.mcp_proxy_*
+.cache/
+.timeline
+.vacuum
+frigate.db*
+model_cache/
+dahua-pre-serial-backup-*
+*.bak-*
+*.bak

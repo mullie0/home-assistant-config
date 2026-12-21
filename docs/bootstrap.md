@@ -11,7 +11,7 @@ git init -b main 2>/dev/null || true
 git remote add origin https://github.com/mullie0/home-assistant-config.git 2>/dev/null || true
 git fetch origin main
 git reset --soft origin/main         # keep files on disk, adopt the repo's history
-git checkout origin/main -- docs appdaemon .gitignore README.md   # adds only these repo files to /config
+git checkout origin/main -- .gitignore   # first, so secrets and databases stay out
 git add -A                           # .gitignore keeps secrets, .storage, db, logs out
 git status --short | head -50        # check: no secrets.yaml, no .storage
 git -c user.name="Olivier" -c user.email="noreply@example.invalid" commit -m "Initial snapshot of /config"

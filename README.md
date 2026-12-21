@@ -4,7 +4,7 @@ Private repo. The repository root mirrors Home Assistant's `/config` folder, so 
 **Git pull** app can keep `/config` in sync with `main`.
 
 - `docs/`: notes, inventories and plans (ignored by Home Assistant).
-- `appdaemon/apps/`: AppDaemon apps (AppDaemon's `app_dir` will point here).
+- `docs/energy-2027/`: 2027 price sensors and battery planner (staged here until installed).
 - Never committed: `secrets.yaml`, `.storage/`, the database, logs, backups (see `.gitignore`).
 
 Workflow: Claude proposes a change, Olivier OKs it, Claude commits to a branch and

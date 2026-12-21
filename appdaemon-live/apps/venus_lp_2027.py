@@ -78,8 +78,10 @@ class VenusLP2027(hass.Hass):
         self.history_days = int(a.get("history_days", 28))
         self.act_thresh = float(a.get("action_threshold_kwh", 0.02))
         self.slack_pen = 10.0
-        self.store = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                  "venus_lp_2027_load.json")
+        # Runtime data lives outside the git-tracked app folder (store_path),
+        # so Git pull never sees local changes.
+        self.store = a.get("store_path", os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "venus_lp_2027_load.json"))
         self.load_hist = self._load_store()   # {"YYYY-MM-DDTHH:MM": mean_net_kw}
         self.acc = {"slot": None, "sum": 0.0, "n": 0}
 

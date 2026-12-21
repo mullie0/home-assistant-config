@@ -110,6 +110,8 @@ venus_lp:
 venus_price_merge:
   module: venus_price_merge
   class: VenusPriceMerge
+  # Runtime cache in the add-on's own folder, not in the git-tracked app folder.
+  fit_cache_path: /config/venus_price_fit.json
 
   # --- all optional; shown with their defaults ---
   # epex_entity: sensor.epex_spot_data_total_price
@@ -126,3 +128,17 @@ venus_price_merge:
   # energy_tax_per_kwh: 0.1108          # energiebelasting, excl VAT, <10 MWh tier
   # supplier_markup_incl_vat: 0.0339    # inkoopvergoeding, incl VAT
   # fallback_a / fallback_b: override the computed A/B directly (else derived above)
+
+# 2027 shadow planner (no saldering): publishes sensor.venus_lp_plan_2027 only,
+# never controls the battery. Compare its EUR/day with the live plan.
+venus_lp_2027:
+  module: venus_lp_2027
+  class: VenusLP2027
+  import_price_entity: sensor.power_price_import
+  export_price_entity: sensor.power_price_feed_in      # from 1 Jan: sensor.power_price_export_value
+  house_power_entity: sensor.house_power_usage
+  solar_power_entity: sensor.total_solar
+  live_plan_entity: sensor.venus_lp_plan
+  plan_entity: sensor.venus_lp_plan_2027
+  export_allowed_entity: input_boolean.venus_battery_export_allowed
+  store_path: /config/venus_lp_2027_load.json

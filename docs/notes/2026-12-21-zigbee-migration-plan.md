@@ -55,22 +55,27 @@ Before use:
   the next quietest (15% busy); 19 (21%) is the backup. Check after the first room that older
   devices join fine on it.
 - **Fresh network key and network ID**, so nothing from the old network can talk to it.
-- **Placement:** ZigStar near the middle of the house on Ethernet, away from the Yellow and the
-  Wi-Fi router (at least 1-2 m).
+- **Placement:** attic during the migration, technical closet afterwards (on Ethernet, 1-2 m away
+  from the Yellow and the Wi-Fi router).
 
-## Order of moving
+## Order of moving (Olivier's choice: attic first, top-down)
 
-Routers (mains-powered bulbs and plugs) first in each room, then the battery devices and switches
-in that room, so every room has a mesh before its sensors arrive.
+Start with the ZigStar in the **attic** and migrate floor by floor downwards, so each newly paired
+device always has a chain of already-migrated routers back to the coordinator. In each room, do
+the routers (mains-powered bulbs and plugs) first, then the battery devices and switches.
 
-1. Technical closet + office (plugs, closet light, desk lamps): close to the coordinator, builds
-   the core mesh.
-2. Hallway + landing (5+2 spots, switches, hallway SONOFF).
-3. Kitchen, living and dining (biggest room, most automations).
-4. Bathroom + toilet.
-5. Bedrooms (master, Lili, Isa).
-6. Outside (garden, deck, garage).
-7. Last: delete what's left in ZHA (dead devices), then decide on the Yellow's radio.
+1. Attic (attic switch, anything else up there).
+2. First floor: landing, bedrooms (master, Lili, Isa), bathroom + toilet.
+3. Ground floor: hallway, kitchen, living and dining, office.
+4. Technical closet (plugs, closet light, heating switch).
+5. Outside (garden, deck, garage).
+6. Delete what's left in ZHA (dead devices), then decide on the Yellow's radio.
+
+**Moving the coordinator later is fine.** The network is identified by its ID and key, not by
+where the coordinator sits. After the move to the technical closet, mains devices find new routes
+by themselves within minutes. A battery sensor that lost contact may need a button press (or
+battery out and in) to reconnect, with no re-pairing. Do the move once everything has migrated, so
+the mesh is complete. Keep the ZigStar at least 1-2 m from the Yellow while both are running.
 
 Per device:
 1. Factory-reset it while Z2M has pairing open (Hue bulbs: Touchlink reset from Z2M when the bulb

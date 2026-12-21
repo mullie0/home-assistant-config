@@ -1,0 +1,105 @@
+- platform: generic_thermostat
+  name: Bedroom3
+  unique_id: climate.bedroom3
+  heater: switch.stepper_test_switch_6
+  target_sensor: sensor.thermometer_bedroom3_temperature
+  cold_tolerance: 0.2
+  hot_tolerance: 0.1
+  target_temp_step: 0.5
+  min_temp: 15
+  max_temp: 24
+  target_temp: 18.0
+  min_cycle_duration:
+    seconds: 5
+  keep_alive:
+    minutes: 3
+
+- platform: generic_thermostat
+  name: Bedroom2
+  unique_id: climate.bedroom2
+  heater: switch.stepper_test_switch_7
+  target_sensor: sensor.thermo_lili_new_temperature
+  cold_tolerance: 0.2
+  hot_tolerance: 0.1
+  target_temp_step: 0.5
+  min_temp: 15
+  max_temp: 24
+  target_temp: 18.0
+  min_cycle_duration:
+    seconds: 5
+  keep_alive:
+    minutes: 3
+
+- platform: generic_thermostat
+  name: Bedroom1
+  unique_id: climate.bedroom1
+  heater: switch.stepper_test_switch_8
+  target_sensor: sensor.thermometre_bedroom1_temperature
+  cold_tolerance: 0.2
+  hot_tolerance: 0.1
+  target_temp_step: 0.5
+  min_temp: 15
+  max_temp: 24
+  target_temp: 18.0
+  min_cycle_duration:
+    seconds: 5
+  keep_alive:
+    minutes: 3
+
+- platform: generic_thermostat
+  name: Bathroom
+  unique_id: climate.bathroom
+  heater: switch.stepper_test_switch_4
+  target_sensor: sensor.thermometer_bathroom_temperature
+  cold_tolerance: 0.2
+  hot_tolerance: 0.1
+  target_temp_step: 0.5
+  min_temp: 15
+  max_temp: 24
+  target_temp: 18.0
+  min_cycle_duration:
+    seconds: 5
+  keep_alive:
+    minutes: 3
+
+- platform: generic_thermostat
+  name: Ground Floor
+  unique_id: climate.ground_floor
+  heater: switch.ground_floor_heating_switch_switch
+  target_sensor: sensor.thermometer_living_temperature
+  cold_tolerance: 0.2
+  hot_tolerance: 0.1
+  min_temp: 15
+  max_temp: 24
+  target_temp: 19.0
+  target_temp_step: 0.5
+  min_cycle_duration:
+    seconds: 5
+  keep_alive:
+    minutes: 3
+
+# - platform: smart_thermostat
+#   name: Ground Floor New
+#   unique_id: climate.ground_floor_pid
+#   heater: switch.ground_floor_heating_switch_switch
+#   cooler: input_boolean.cooling_living  
+#   target_sensor: sensor.thermometer_living_temperature
+#   outdoor_sensor: sensor.heatpump_outside_temperature
+#   min_temp: 7
+#   max_temp: 28
+#   ac_mode: False
+#   target_temp: 19.5
+#   min_cycle_duration: 300
+#   target_temp_step: 0.5
+#   keep_alive:
+#     seconds: 60
+#   away_temp: 14
+#   lookback: 12:00:00
+#   force_off_state: false
+#   autotune: "no-overshoot"
+#   kp: 5
+#   ki: 0.01
+#   kd: 500
+#   ke: 0
+#   pwm: 00:15:00
+

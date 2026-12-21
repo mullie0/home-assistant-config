@@ -1,0 +1,7 @@
+appdaemon:
+  app_dir: /config/appdaemon/apps
+http:
+  url: http://0.0.0.0:5050
+plugins:
+  HASS:
+    type: hass

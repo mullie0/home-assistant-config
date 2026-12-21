@@ -1,0 +1,86 @@
+floor_heating_supply_target:
+  name: Floor heating supply target
+  min: 20
+  max: 35
+  step: 0.5
+  unit_of_measurement: "°C"
+
+bathroom_temp_min:
+  name: Bathroom temp min
+  min: 16
+  max: 26
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 21
+
+bathroom_temp_max:
+  name: Bathroom temp max
+  min: 16
+  max: 26
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 23
+
+bedroom1_temp_min:
+  name: Bedroom1 temp min
+  min: 16
+  max: 23
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 19
+
+bedroom1_temp_max:
+  name: Bedroom1 temp max
+  min: 16
+  max: 24
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 21
+
+bedroom2_temp_min:
+  name: Bedroom2 temp min
+  min: 16
+  max: 23
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 19
+
+bedroom2_temp_max:
+  name: Bedroom2 temp max
+  min: 16
+  max: 24
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 21
+
+bedroom3_temp_min:
+  name: Bedroom3 temp min
+  min: 16
+  max: 23
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 19
+
+bedroom3_temp_max:
+  name: Bedroom3 temp max
+  min: 16
+  max: 24
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 21
+
+ground_floor_2_temp_min:
+  name: Ground floor 2 temp min
+  min: 16
+  max: 23
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 20
+
+ground_floor_2_temp_max:
+  name: Ground floor 2 temp max
+  min: 16
+  max: 24
+  step: 0.5
+  unit_of_measurement: "°C"
+  initial: 22

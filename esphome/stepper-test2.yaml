@@ -1,0 +1,32 @@
+esphome:
+  name: stepper-test2
+  friendly_name: Stepper Test2
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "4UWls6JbJMVcTjxgmNuwvEHF9x5r4LoIKtABTYcaFIk="
+
+ota:
+  - platform: esphome
+    password: "9b8da6bb594574882c0b294f9eec9c14"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Stepper-Test2 Fallback Hotspot"
+    password: "ypEgE3JyI7tC"
+
+captive_portal:
+    

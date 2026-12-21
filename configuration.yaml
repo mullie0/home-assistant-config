@@ -1,0 +1,94 @@
+###############################################################################
+# Home Assistant - configuration.yaml (Casa Mucho)
+# Most integrations are set up in the UI (Settings > Devices & services).
+# This file only holds what can't be done there, plus the includes below.
+# After editing: Developer tools > YAML > Check configuration, then restart.
+###############################################################################
+
+# Loads the default set of integrations (history, logbook, mobile_app, ...).
+# Do not remove.
+default_config:
+
+# Zigbee (ZHA) - extra device quirks for odd devices live in this folder.
+zha:
+  custom_quirks_path: /config/custom_zha_quirks
+
+# Packages: every file in /config/packages is merged in as its own mini-config.
+homeassistant:
+  packages: !include_dir_named packages
+
+# Things created in the UI are stored in these files - leave them alone.
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Themes (e.g. Casa Glass): one file per theme in /config/themes.
+frontend:
+  themes: !include_dir_merge_named themes
+
+###############################################################################
+# RECORDER - the database behind history graphs and the logbook
+###############################################################################
+recorder:
+  purge_keep_days: 7      # keep 7 days of history (HA default is 10)
+  commit_interval: 5      # write to the database every 5 s (HA default)
+  exclude:
+    # Changes all the time and is never worth a history graph.
+    domains:
+      - sun
+      - weather
+      - update
+      - zone
+      - scene
+    entity_globs:
+      - sensor.epex_spot*    # energy prices: long-term data lives in InfluxDB
+      - sensor.nord_pool*
+      - sensor.*_firmware*
+      - sensor.*_signal_*    # radio / Wi-Fi signal noise
+      - sensor.*_rssi*
+      - sensor.*_lqi*
+
+###############################################################################
+# INCLUDES - YAML kept in separate files
+###############################################################################
+# All template sensors and trigger-based templates
+template: !include templates.yaml
+
+# Numeric input helpers for temperatures, etc.
+input_number: !include input_number.yaml
+
+# Climate entities (thermostats per room)
+climate: !include climates.yaml
+
+###############################################################################
+# INFLUXDB - long-term history for Grafana / energy analysis
+# Only these domains are sent; everything else stays in HA only.
+###############################################################################
+influxdb:
+  include:
+    domains:
+      - sensor
+      - binary_sensor
+      - climate
+      - switch
+      - input_boolean
+      - input_number
+
+###############################################################################
+# REST COMMANDS
+###############################################################################
+rest_command:
+  # Doorbell announcements: plays /config/sounds/<sound>.wav (inside the
+  # Frigate container) on the doorbell speaker via go2rtc.
+  # Uses the separate go2rtc stream "doorcam_say", so it can't interfere with
+  # two-way talk (that uses "doorcam_talk").
+  # Call it with:  action: rest_command.doorbell_say
+  #                data: {sound: moment}     # or: chime, coming, package
+  # Credentials: go2rtc_username / go2rtc_password in secrets.yaml
+  # (same as the api: block in the Frigate config).
+  doorbell_say:
+    url: "http://192.168.1.63:1984/api/streams?dst=doorcam_say&src=ffmpeg:/config/sounds/{{ sound }}.wav%23audio=pcma%23input=file"
+    method: post
+    username: !secret go2rtc_username
+    password: !secret go2rtc_password
+    timeout: 10

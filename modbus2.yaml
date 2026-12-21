@@ -1,0 +1,489 @@
+
+- name: "lg_heatpump"
+  type: tcp
+  host: 192.168.1.50
+  port: 502
+  delay: 2
+  timeout: 5
+
+
+
+# -------------------------------------------------
+# coil_register (binäre Daten, nur schreiben)
+# -------------------------------------------------
+  switches:
+    - name: "hp_switch_heating"
+      unique_id: hp_heating
+      slave: !secret lg_heatpump_modbus_slave # Wärmepumpe an/aus
+      address: 0
+      write_type: coil
+      command_on: 1
+      command_off: 0
+      verify:
+        input_type: coil
+        address: 0
+        state_on: 1
+        state_off: 0
+
+    - name: "hp_switch_warmwater" # Warmwasserbereitung an/aus
+      unique_id: hp_warmwater
+      slave: !secret lg_heatpump_modbus_slave
+      address: 1
+      write_type: coil
+      command_on: 1
+      command_off: 0
+      verify:
+        input_type: coil
+        address: 1
+        state_on: 1
+        state_off: 0
+
+    - name: "hp_switch_silent_mode" # Ruhemodus an/aus
+      unique_id: hp_switch_silent_mode
+      slave: !secret lg_heatpump_modbus_slave
+      address: 2
+      write_type: coil
+      command_on: 1
+      command_off: 0
+      verify:
+        input_type: coil
+        address: 2
+        state_on: 1
+        state_off: 0
+
+    - name: "hp_dhw_desinfection_mode" # Desinfektionsmodus an/aus
+      unique_id: hp_dhw_desinfection_mode
+      slave: !secret lg_heatpump_modbus_slave
+      address: 3
+      write_type: coil
+      command_on: 1
+      command_off: 0
+      verify:
+        input_type: coil
+        address: 3
+        state_on: 1
+        state_off: 0
+
+
+
+
+  sensors:
+
+
+
+
+      # Technische Daten
+      #------------------------------------------
+
+      - name: "hp_odu_operation_cycle"
+        unique_id: hp_odu_operation_cycle
+        scan_interval: 10
+        address: 1
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+      - name: hp_inlet_temp
+        unique_id: hp_inlet_temp
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 2 # reg 3
+        slave: !secret lg_heatpump_modbus_slave
+        unit_of_measurement: °C
+        device_class: temperature
+        input_type: input
+
+      # - name: "hp_outlet_temp"
+      #   unique_id: hp_outlet_temp
+      #   scale: 0.1
+      #   precision: 1
+      #   scan_interval: 30
+      #   address: 3 # reg 4
+      #   slave: !secret lg_heatpump_modbus_slave
+      #   unit_of_measurement: °C
+      #   device_class: temperature
+      #   input_type: input
+
+      # - name: "hp_dhw_water_temp"
+      #   # Issue
+      #   unique_id: hp_dhw_water_temp
+      #   scale: 0.1
+      #   precision: 1
+      #   scan_interval: 30
+      #   address: 5 # reg 6
+      #   slave: !secret lg_heatpump_modbus_slave
+      #   unit_of_measurement: °C
+      #   device_class: temperature
+      #   input_type: input
+
+      - name: "hp_temp_room" # Temperatur Technikraum
+        unique_id: hp_temp_room
+        precision: 1
+        scan_interval: 10
+        address: 7
+        slave: !secret lg_heatpump_modbus_slave
+        scale: 0.1
+        device_class: temperature
+        unit_of_measurement: "°C"
+        input_type: input
+
+      - name: "hp_flow_rate"
+        unique_id: hp_flow_rate
+        precision: 1
+        scale: 0.1
+        scan_interval: 10
+        address: 8
+        slave: !secret lg_heatpump_modbus_slave
+        unit_of_measurement: "l/min"
+        input_type: input
+
+      - name: "hp_flow_temp_circle_2"
+        unique_id: hp_flow_temp_circle_2
+        scale: 0.1
+        precision: 1
+        scan_interval: 10
+        address: 9 # reg 10
+        slave: !secret lg_heatpump_modbus_slave
+        device_class: temperature
+        unit_of_measurement: °C
+        input_type: input
+
+      - name: "hp_outside_temp" # Außentemperatur
+        unique_id: hp_outside_temp
+        precision: 1
+        scan_interval: 10
+        address: 12
+        slave: !secret lg_heatpump_modbus_slave
+        scale: 0.1
+        device_class: temperature
+        unit_of_measurement: "°C"
+        input_type: input
+
+      - name: "hp_temp_liquid_gas" # Temperatur Flüssiggas
+        unique_id: hp_temp_liquid_gas
+        scan_interval: 10
+        address: 16
+        unit_of_measurement: "°C"
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+      - name: hp_temp_suction # Temperatur Absaugung
+        unique_id: hp_temp_suction
+        scan_interval: 2
+        address: 18
+        unit_of_measurement: °C
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+      - name: hp_temp_heatgas # Heißgastemperatur
+        unique_id: hp_temp_heatgas
+        address: 19
+        unit_of_measurement: °C
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+      - name: hp_temp_before_vaporiser # Dampftemperatur vor Verdampfer
+        unique_id: hp_temp_before_vaporiser
+        scan_interval: 10
+        address: 20
+        device_class: temperature
+        unit_of_measurement: "°C"
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+      - name: hp_temp_after_vaporiser # Dampftemperatur nach Verdampfer
+        unique_id: hp_temp_after_vaporiser
+        scan_interval: 10
+        address: 21
+        device_class: temperature
+        unit_of_measurement: "°C"
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+      - name: hp_hight_pressure # Dampfdruck Kondensator
+        unique_id: hp_hight_pressure
+        address: 22
+        unit_of_measurement: Bar
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+      - name: hp_low_pressure # Dampfdruck Verdampfer
+        unique_id: hp_low_pressure
+        address: 23
+        unit_of_measurement: Bar
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+      - name: hp_compressor_rpm # Kompressordrehzahl
+        unique_id: hp_compressor_rpm
+        scale: 60
+        precision: 0.1
+        scan_interval: 10
+        address: 24
+        slave: !secret lg_heatpump_modbus_slave
+        unit_of_measurement: U/min
+        input_type: input
+
+      - name: "hp_product_info" # Produktinfos
+        unique_id: hp_product_info
+        scan_interval: 60
+        address: 9998
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: input
+
+
+      #------------------------------------------
+      # Holding Register
+      #------------------------------------------
+
+      - name: hp_operation_mode
+        unique_id: hp_operation_mode
+        scan_interval: 10
+        address: 0
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: holding
+
+      - name: hp_control_method
+        unique_id: hp_control_method
+        scan_interval: 60
+        address: 1
+        slave: !secret lg_heatpump_modbus_slave
+        input_type: holding
+
+      - name: hp_target_temp_circuit1 #Zieltemperatur HK1 (Heizkörper)
+        unique_id: hp_target_temp_circuit1
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 2
+        slave: !secret lg_heatpump_modbus_slave
+        unit_of_measurement: °C
+        input_type: holding
+
+      - name: hp_shift_value_in_auto_mode_circuit1 #Sollwertverschiebung HK1 (Heizkörper)
+        unique_id: hp_shift_value_in_auto_mode_circuit1
+        precision: 1 #test
+        scan_interval: 30
+        address: 4
+        #data_type: int16
+        slave: !secret lg_heatpump_modbus_slave
+        unit_of_measurement: °C
+        input_type: holding
+
+      - name: hp_target_temp_circuit2 #Zieltemperatur HK2 (Fußbodenheizung)
+        unique_id: hp_target_temp_circuit2
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 5
+        slave: !secret lg_heatpump_modbus_slave
+        unit_of_measurement: °C
+        input_type: holding
+
+      - name: hp_shift_value_in_auto_mode_circuit2 #Sollwertverschiebung HK2 (Fußbodenheizung)
+        unique_id: hp_shift_value_in_auto_mode_circuit2
+        precision: 1 #test
+        scan_interval: 30
+        address: 7
+        #data_type: int16
+        slave: !secret lg_heatpump_modbus_slave
+        unit_of_measurement: °C
+        input_type: holding
+
+      - name: hp_dhw_target_temp #DHW Zieltemperatur
+        unique_id: hp_dhw_target_temp
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 8
+        slave: !secret lg_heatpump_modbus_slave
+        unit_of_measurement: °C
+        input_type: holding
+
+      - name: hp_energy_state_input_raw
+        unique_id: hp_energy_state_input_raw
+        slave: !secret lg_heatpump_modbus_slave
+        scan_interval: 10
+        address: 9 # reg 10
+        input_type: holding
+
+
+  #------------------------------------------
+  # discrete_input (binäre Daten, nur lesen)
+  # -----------------------------------------
+  binary_sensors:
+    - name: hp_water_flow_status
+      unique_id: hp_water_flow_status
+      scan_interval: 30
+      address: 0
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_water_pump_status
+      unique_id: hp_water_pump_status
+      scan_interval: 30
+      address: 1
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_ext_water_pump_status
+      unique_id: hp_ext_water_pump_status
+      scan_interval: 30
+      address: 2
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_compressor_status
+      unique_id: hp_compressor_status
+      scan_interval: 30
+      address: 3
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_defrosting_status
+      unique_id: hp_defrosting_status
+      scan_interval: 30
+      address: 4
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_dhw_heating_status
+      unique_id: hp_dhw_heating_status
+      scan_interval: 30
+      address: 5
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_dhw_tank_disinfection_status
+      unique_id: hp_dhw_tank_disinfection_status
+      scan_interval: 30
+      address: 6
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_silent_mode_status
+      unique_id: hp_silent_mode_status
+      scan_interval: 30
+      address: 7
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_cooling_status
+      unique_id: hp_cooling_status
+      scan_interval: 30
+      address: 8
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_backup_heater_step1_status
+      unique_id: hp_backup_heater_step1_status
+      scan_interval: 30
+      address: 10
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_backup_heater_step2_status
+      unique_id: hp_backup_heater_step2_status
+      scan_interval: 30
+      address: 11
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_dhw_boost_heater_status
+      unique_id: hp_dhw_boost_heater_status
+      scan_interval: 30
+      address: 12
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_error_status
+      unique_id: hp_error_status
+      scan_interval: 30
+      address: 13
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_emergency_operation_available_space_heating/cooling
+      unique_id: hp_emergency_operation_available_space_heating
+      scan_interval: 30
+      address: 14
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_emergency_operation_available_dhw
+      unique_id: hp_emergency_operation_available_dhw
+      scan_interval: 30
+      address: 15
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+    - name: hp_mix_pump_status
+      unique_id: hp_mix_pump_status
+      scan_interval: 30
+      address: 16
+      slave: !secret lg_heatpump_modbus_slave
+      input_type: discrete_input
+
+  climates:
+    - name: "hp_heating_climate"
+      unique_id: hp_heating_climate
+      address: 3
+      slave: 1
+      input_type: input
+      max_temp: 45
+      min_temp: 15
+      offset: 0
+      precision: 1
+      scale: 0.1
+      target_temp_register: 2
+      temp_step: 0.5
+      temperature_unit: C
+      hvac_onoff_register: 0
+      write_registers: true
+      hvac_mode_register:
+        address: 0
+        values:
+          state_cool: 0
+          state_heat: 4
+          state_auto: 3
+
+    - name: "hp_water_climate"
+      unique_id: hp_water_climate
+      address: 5
+      slave: 1
+      input_type: input
+      max_temp: 55
+      min_temp: 40
+      offset: 0
+      precision: 1
+      scale: 0.1
+      target_temp_register: 8
+      temp_step: 0.5
+      temperature_unit: C
+      hvac_mode_register:
+        address: 5
+        values:
+          state_heat: 1
+
+- name: "WTW"
+  type: tcp
+  host: 192.168.1.52
+  port: 502
+  # delay: 2
+  # timeout: 5
+  sensors:
+    - name: "Rekup To House temperature"
+      unique_id: rekup_to_house_temp
+      scale: 0.1
+      precision: 1
+      address: 4036 # reg 3
+      slave: 20
+      unit_of_measurement: °C
+      device_class: temperature
+      input_type: input
+    - name: rekup_test
+      scan_interval: 10
+      address: 4021
+      slave: 20
+      input_type: holding
+

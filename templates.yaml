@@ -1,0 +1,192 @@
+# -----------------------------------------
+# Template sensors for better readability
+# -----------------------------------------
+
+- sensor:
+    - name: "Net Power"
+      state: >-
+        {{ (states('sensor.electricity_meter_power_consumption') | float -
+            states('sensor.electricity_meter_power_production') | float) }}
+      unit_of_measurement: kW
+      device_class: power
+      state_class: measurement
+
+    - name: "House power usage"
+      state: >-
+        {{ (states('sensor.net_power') | float * 1000 +
+            states('sensor.total_solar') | float) }}
+      unit_of_measurement: W
+      device_class: power
+      state_class: measurement
+
+    - name: "HEGG all in electricity price"
+      unit_of_measurement: "€/kWh"
+      device_class: energy
+      state: >-
+        {{ (states('sensor.energyzero_today_energy_current_hour_price') | float)
+           + 0.17364 | round(4) }}
+
+    - name: "HP Power Total"
+      unique_id: hp.power_total
+      state: >-
+        {{ (states('sensor.shelly3em_channel_a_power') | float +
+            states('sensor.shelly3em_channel_b_power') | float +
+            states('sensor.shelly3em_channel_c_power') | float) }}
+      unit_of_measurement: W
+      device_class: power
+      state_class: measurement
+
+    - name: "HP Power Factor Total"
+      unique_id: hp.power_factor_total
+      state: >-
+        {{
+          (
+            (states('sensor.shelly3em_channel_a_power') | float) *
+            (states('sensor.shelly3em_channel_a_power_factor') | float) +
+            (states('sensor.shelly3em_channel_b_power') | float) *
+            (states('sensor.shelly3em_channel_b_power_factor') | float) +
+            (states('sensor.shelly3em_channel_c_power') | float) *
+            (states('sensor.shelly3em_channel_c_power_factor') | float)
+          )
+          /
+          (
+            states('sensor.shelly3em_channel_a_power') | float +
+            states('sensor.shelly3em_channel_b_power') | float +
+            states('sensor.shelly3em_channel_c_power') | float
+          )
+          | int
+        }}
+      unit_of_measurement: "%"
+      device_class: power_factor
+      state_class: measurement
+
+    - name: "Heat Pump engergy Used"
+      unique_id: hp.energy_used
+      state: >-
+        {{ states('sensor.shelly3em_channel_a_energy') | float +
+           states('sensor.shelly3em_channel_b_energy') | float +
+           states('sensor.shelly3em_channel_c_energy') | float }}
+      unit_of_measurement: kWh
+      device_class: energy
+      state_class: total_increasing
+
+    - name: "Total Power Grid"
+      unique_id: energy_used_grid
+      state: >-
+        {{ states('sensor.electricity_meter_energy_consumption_tarif_1') | float +
+           states('sensor.electricity_meter_energy_consumption_tarif_2') | float }}
+      unit_of_measurement: kWh
+      device_class: energy
+      state_class: total_increasing
+
+    - name: "Total Power House"
+      unique_id: hp.energy_used_house
+      state: >-
+        {{ states('sensor.electricity_meter_energy_consumption_tarif_1') | float -
+           states('sensor.shelly3em_channel_a_energy') | float -
+           states('sensor.shelly3em_channel_b_energy') | float -
+           states('sensor.shelly3em_channel_c_energy') | float -
+           states('sensor.tesla_wall_connector_energy') | float +
+           states('sensor.electricity_meter_energy_consumption_tarif_2') | float }}
+      unit_of_measurement: kWh
+      device_class: energy
+      state_class: total
+
+- sensor:
+    - name: "Electricity price level"
+      unique_id: electricity_price_level
+      icon: mdi:currency-eur
+      state: >-
+        {% set s = 'sensor.nord_pool_nl_current_price' %}
+        {% set p = states(s) | float(0) %}
+
+        {# Get today's prices from the sensor attributes #}
+        {% set raw_today = state_attr(s, 'today') %}
+        {% if raw_today is sequence %}
+          {# Some integrations store list of dicts, others list of numbers #}
+          {% if raw_today and raw_today[0] is mapping %}
+            {% set prices = raw_today | map(attribute='value') | list %}
+          {% else %}
+            {% set prices = raw_today | list %}
+          {% endif %}
+        {% else %}
+          {% set prices = [] %}
+        {% endif %}
+
+        {% if prices | length > 0 %}
+          {% set min_p = prices | min %}
+          {% set max_p = prices | max %}
+          {% set avg_p = (prices | sum / prices | length) %}
+        {% else %}
+          {# Fallback: if we can't read the list, treat current as avg/min/max #}
+          {% set min_p = p %}
+          {% set max_p = p %}
+          {% set avg_p = p %}
+        {% endif %}
+
+        {# Define tiers: cheap / normal / expensive / extreme #}
+        {% if p <= avg_p * 0.8 %}
+          cheap
+        {% elif p <= avg_p * 1.1 %}
+          normal
+        {% elif p <= avg_p * 1.5 %}
+          expensive
+        {% else %}
+          extreme
+        {% endif %}
+
+# Trigger-based template: fetch Nord Pool data every 10 min and on HA start
+- trigger:
+    - trigger: time_pattern
+      minutes: "/10"
+    - trigger: homeassistant
+      event: start
+  action:
+    # Today
+    - action: nordpool.get_prices_for_date
+      data:
+        config_entry: 01KAN98WMKMTD32MBJ29SEWYYS
+        date: "{{ now().date() }}"
+        areas: NL
+        currency: EUR
+      response_variable: today_price
+
+    # Tomorrow
+    - action: nordpool.get_prices_for_date
+      data:
+        config_entry: 01KAN98WMKMTD32MBJ29SEWYYS
+        date: "{{ now().date() + timedelta(days=1) }}"
+        areas: NL
+        currency: EUR
+      response_variable: tomorrow_price
+
+  sensor:
+    - name: "Nord Pool NL prices"
+      unique_id: nord_pool_nl_prices
+      unit_of_measurement: "EUR/kWh"
+      state: >-
+        {% set prices = [] %}
+        {% if today_price is mapping and 'NL' in today_price %}
+          {% set prices = prices + today_price['NL'] %}
+        {% endif %}
+        {% if tomorrow_price is mapping and 'NL' in tomorrow_price %}
+          {% set prices = prices + tomorrow_price['NL'] %}
+        {% endif %}
+
+        {# state = minimum price of the whole period, converted to €/kWh #}
+        {% if prices | length > 0 %}
+          {% set min_price = prices | map(attribute='price') | min %}
+          {{ (min_price / 1000) | float }}
+        {% else %}
+          0
+        {% endif %}
+      attributes:
+        data: >-
+          {% set all = [] %}
+          {% if today_price is mapping and 'NL' in today_price %}
+            {% set all = all + today_price['NL'] %}
+          {% endif %}
+          {% if tomorrow_price is mapping and 'NL' in tomorrow_price %}
+            {% set all = all + tomorrow_price['NL'] %}
+          {% endif %}
+          {{ all if all | length > 0 else [] }}

@@ -1,0 +1,15 @@
+  wastecollector: GAD
+  resources:
+    - restafval
+    - gft
+    - papier
+    - pmd
+  postcode: 1412JJ
+  streetnumber: 32
+  upcomingsensor: 1                # (optional)
+  dateformat: '%d-%m-%Y'           # (optional)
+  dateonly: 0                      # (optional)
+  name: ""                         # (optional)
+  nameprefix: 1                    # (optional)
+  builtinicons: 0                  # (optional)
+  dutch: 0                         # (optional)

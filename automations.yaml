@@ -1,0 +1,4048 @@
+- id: '1709471239353'
+  alias: Switch.Living
+  description: ''
+  triggers:
+  - device_id: a0698dac6746f851b8e6edc5a7b40420
+    domain: zha
+    type: remote_button_short_press
+    subtype: right
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.lights_living_ceiling_helper
+    note: Toggle; turns on at the warmest white.
+  mode: single
+- id: '1709471311737'
+  alias: Switch.Kitchen
+  description: ''
+  trigger:
+  - device_id: a0698dac6746f851b8e6edc5a7b40420
+    domain: zha
+    platform: device
+    type: remote_button_short_press
+    subtype: turn_on
+  condition: []
+  action:
+  - service: light.toggle
+    metadata: {}
+    data: {}
+    target:
+      device_id:
+      - 52a44fe2071c6862de98ef5e8f84d503
+      entity_id: light.silicon_labs_ezsp_lights_kitchen_ceiling
+  mode: single
+- id: '1710180258586'
+  alias: Light.Bathroom
+  description: ''
+  triggers:
+  - device_id: 84282dee0a9138acc663f96e89551995
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.lights_bathroom_ceiling_helper
+    note: Toggle; warmest white when turning on.
+  mode: single
+- id: '1710278158986'
+  alias: Dining.Table
+  description: ''
+  triggers:
+  - device_id: 4d2f4e04a29b5fb3c225ee8daa88f5dd
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.dining_table_light
+    note: Toggle; turns on at the warmest white.
+  mode: single
+- id: '1710278213872'
+  alias: Dining.Spots
+  description: ''
+  triggers:
+  - device_id: 4d2f4e04a29b5fb3c225ee8daa88f5dd
+    domain: zha
+    type: remote_button_short_press
+    subtype: right
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.lights_dining_ceiling
+    note: Dining ceiling (5 spots; playroom removed from the group 17 Oct). Warmest
+      white when turning on.
+  mode: single
+- id: '1710279246244'
+  alias: toilet.light.on
+  description: ''
+  triggers:
+  - type: occupied
+    device_id: 73ada743691376aaa65e5d636241c8a5
+    entity_id: 363fef3424fb0084e59973eb35c93d7e
+    domain: binary_sensor
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 0
+    trigger: device
+  conditions: []
+  actions:
+  - metadata: {}
+    data:
+      transition: 0.5
+      brightness_pct: 100
+      color_temp_kelvin: 2000
+    target:
+      entity_id: light.philips_929003045001_01_light
+    action: light.turn_on
+  mode: single
+- id: '1710279912305'
+  alias: toilet turn off
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.motion_toilet_occupancy
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+    from: 'on'
+    to: 'off'
+  condition: []
+  action:
+  - service: light.turn_off
+    target:
+      entity_id:
+      - light.philips_929003045001_01_light
+    data:
+      transition: 10
+  mode: single
+- id: '1710281602634'
+  alias: Blue Light
+  description: ''
+  triggers:
+  - at: input_datetime.blue_light
+    trigger: time
+  conditions: []
+  actions:
+  - metadata: {}
+    data:
+      rgb_color:
+      - 0
+      - 0
+      - 255
+      transition: 10
+    target:
+      entity_id: light.light_living_wall1up_light
+    action: light.turn_on
+  - delay:
+      hours: 2
+      minutes: 1
+      seconds: 0
+      milliseconds: 0
+  - action: light.turn_off
+    metadata: {}
+    data:
+      transition: 15
+    target:
+      entity_id: light.light_living_wall1up_light
+  mode: single
+- id: '1710370285996'
+  alias: Lights kitchen
+  description: ''
+  triggers:
+  - device_id: a0698dac6746f851b8e6edc5a7b40420
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.silicon_labs_ezsp_lights_kitchen_ceiling
+    note: 'Wall switch toggles the Zigbee group: 6 kitchen spots + pantry strip together
+      (warmest white when turning on). The app controls them separately (Kitchen Spots
+      = spots only, Pantry Light).'
+  mode: single
+- id: '1710438569276'
+  alias: Light playroom
+  description: ''
+  triggers:
+  - device_id: c7d4aec58b0189e4082bc74c6abfaa36
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.light_playroom_ceiling_light
+    note: Toggle; warmest white when turning on. NB the playroom wall switch itself
+      has been offline since ~Dec 2025.
+  mode: single
+- id: '1711717347785'
+  alias: Play Music Tag
+  description: ''
+  use_blueprint:
+    path: luka6000/PlayMusicTag.yaml
+    input:
+      reader_id: 8417d83a2585a305dd10620462e789d1
+      player: media_player.sonos_move
+- id: '1714042257118'
+  alias: Lights Master Bedroom
+  description: ''
+  triggers:
+  - device_id: 212364c265503c2087daf1bf06351f82
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.master_bedroom_spots
+      transition: 2
+    note: Toggle with a 2 s fade; warmest white when turning on.
+  mode: single
+- id: '1718707922688'
+  alias: Bathroom turn light off
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.motion_bathroom_occupancy
+    for:
+      hours: 0
+      minutes: 3
+      seconds: 0
+    from: 'on'
+    to: 'off'
+  condition: []
+  action:
+  - service: light.turn_off
+    data:
+      transition: 10
+    target:
+      entity_id: light.lights_bathroom_ceiling_helper
+  mode: single
+- id: '1718708117435'
+  alias: bathroom light on
+  description: Motion turns the bathroom lights on at the brightness for the time
+    of day (day / evening / night levels, via script.light_toggle_warm with force_on).
+    Only when they are off, so a level someone set by hand is not reset by the next
+    movement. Before Dec 2026 it sent no brightness and the lights came back at whatever
+    level they last remembered (2 %).
+  triggers:
+  - type: occupied
+    device_id: 2e2b3f67d1d866e5f18b281e7a067657
+    entity_id: f9b4eaba70b4e14c2e8698360e7d37dc
+    domain: binary_sensor
+    trigger: device
+  conditions:
+  - condition: state
+    entity_id: light.lights_bathroom_ceiling_helper
+    state: 'off'
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.lights_bathroom_ceiling_helper
+      transition: 0.5
+      force_on: true
+  mode: single
+- id: '1723456513474'
+  alias: Light.Lili
+  description: ''
+  triggers:
+  - device_id: 225d8ec1d48b32dffc5c33342fc0800a
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.light_lili_light
+    note: Was a device_id target; now the light entity. Warmest white when turning
+      on.
+  mode: single
+- id: '1725740747235'
+  alias: Turn Light Closet off
+  description: ''
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.motion_technical_closet_occupancy
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+    from: 'on'
+    to: 'off'
+  condition: []
+  action:
+  - data:
+      transition: 10
+    action: light.turn_off
+    target:
+      entity_id:
+      - light.light_closet_light
+  mode: single
+- id: '1725740799926'
+  alias: closet turn lights on
+  description: ''
+  triggers:
+  - type: occupied
+    device_id: de67d18f87a637c59fc01238201a9ae4
+    entity_id: 7774bbb17db08f09cb8f003b40d368d8
+    domain: binary_sensor
+    trigger: device
+  conditions: []
+  actions:
+  - metadata: {}
+    data:
+      transition: 0.5
+      color_temp_kelvin: 2000
+    target:
+      entity_id:
+      - light.light_closet_light
+    action: light.turn_on
+  mode: single
+- id: '1725957408528'
+  alias: Garage light follows garden lights
+  description: Garage outside light switches on and off together with the garden lights
+    (schedule or wall switch).
+  triggers:
+  - entity_id: light.garden_lights
+    from: 'off'
+    id: garden_on
+    to: 'on'
+    trigger: state
+  - entity_id: light.garden_lights
+    from: 'on'
+    id: garden_off
+    to: 'off'
+    trigger: state
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: garden_on
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.light_garage_outside_light
+    - conditions:
+      - condition: trigger
+        id: garden_off
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.light_garage_outside_light
+  mode: queued
+- id: '1733327090077'
+  alias: Garden lights – schedule
+  description: On 30 min after sunset (only if that is before 22:00), off at 22:00.
+    Front + back garden lamps share one Sonoff (light.garden_lights).
+  triggers:
+  - event: sunset
+    id: sunset
+    offset: +00:30:00
+    trigger: sun
+  - at: '22:00:00'
+    id: off_time
+    trigger: time
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: sunset
+      - before: '22:00:00'
+        condition: time
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.garden_lights
+    - conditions:
+      - condition: trigger
+        id: off_time
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.garden_lights
+  mode: single
+- id: '1734859386963'
+  alias: TV Test
+  description: ''
+  triggers: []
+  conditions: []
+  actions:
+  - action: notify.lg_webos_tv_ef9509
+    metadata: {}
+    data:
+      message: Doorbell
+      title: someone is at the door
+  mode: single
+- id: '1741766501038'
+  alias: Doorbell ringed
+  description: Fires only on button press. Asterisk handles the SIP call cleanly via
+    extensions.conf (Answer+Hangup on 888888), so no vto_cancel_call needed here.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.doorbell_button_pressed
+    to: 'on'
+  actions:
+  - if:
+    - condition: state
+      entity_id: sun.sun
+      state: below_horizon
+    then:
+    - action: media_player.volume_set
+      data:
+        volume_level: 0.6
+      target:
+        entity_id:
+        - media_player.living_room
+        - media_player.main_bedroom
+        - media_player.kitchen_2
+    else:
+    - action: media_player.volume_set
+      data:
+        volume_level: 1
+      target:
+        entity_id:
+        - media_player.living_room
+        - media_player.main_bedroom
+        - media_player.kitchen_2
+  - parallel:
+    - alias: Notify ollie_iphone
+      sequence:
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          title: "\U0001F514 Doorbell"
+          message: Someone is at the front door.
+          data:
+            url: /casa-phone/home#doorbell
+            tag: doorbell-ringing
+            group: doorbell-ringing
+            push:
+              interruption-level: time-sensitive
+            actions:
+            - action: URI
+              title: Answer
+              uri: /casa-phone/home#doorbell
+        note: 'Instant alert without image: no download delay on the phone.'
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          title: "\U0001F514 Doorbell"
+          message: Someone is at the front door. Press and hold for live view.
+          data:
+            entity_id: camera.doorcam
+            url: /casa-phone/home#doorbell
+            tag: doorbell-ringing
+            group: doorbell-ringing
+            push:
+              interruption-level: passive
+              sound: none
+            actions:
+            - action: URI
+              title: Answer
+              uri: /casa-phone/home#doorbell
+        note: Same tag replaces the instant alert silently, now with camera thumbnail
+          + live view on press-and-hold.
+    - alias: Notify iphone_carla
+      sequence:
+      - action: notify.mobile_app_iphone_carla
+        data:
+          title: "\U0001F514 Doorbell"
+          message: Someone is at the front door.
+          data:
+            url: /casa-phone/home#doorbell
+            tag: doorbell-ringing
+            group: doorbell-ringing
+            push:
+              interruption-level: time-sensitive
+            actions:
+            - action: URI
+              title: Answer
+              uri: /casa-phone/home#doorbell
+        note: 'Instant alert without image: no download delay on the phone.'
+      - action: notify.mobile_app_iphone_carla
+        data:
+          title: "\U0001F514 Doorbell"
+          message: Someone is at the front door. Press and hold for live view.
+          data:
+            entity_id: camera.doorcam
+            url: /casa-phone/home#doorbell
+            tag: doorbell-ringing
+            group: doorbell-ringing
+            push:
+              interruption-level: passive
+              sound: none
+            actions:
+            - action: URI
+              title: Answer
+              uri: /casa-phone/home#doorbell
+        note: Same tag replaces the instant alert silently, now with camera thumbnail
+          + live view on press-and-hold.
+    - action: tts.speak
+      metadata: {}
+      data:
+        cache: true
+        language: nl-NL
+        media_player_entity_id: media_player.kitchen_2
+        message: Er is iemand aan de deur
+      target:
+        entity_id: tts.home_assistant_cloud
+    - action: tts.speak
+      metadata: {}
+      data:
+        cache: true
+        language: nl-NL
+        media_player_entity_id: media_player.main_bedroom
+        message: Er is iemand aan de deur
+      target:
+        entity_id: tts.home_assistant_cloud
+    - action: notify.lg_webos_tv_ef9509
+      metadata: {}
+      data:
+        message: Someone is at the door
+      continue_on_error: true
+      note: Fails when the TV is off; must not abort the rest of the automation.
+    - alias: Chime + say moment at the door
+      sequence:
+      - action: rest_command.doorbell_say
+        data:
+          sound: chime
+        continue_on_error: true
+        note: Short ding-dong (/config/sounds/chime.wav) so the visitor hears the
+          press registered.
+      - delay:
+          milliseconds: 1300
+        note: Chime is ~1 s; wait for it to finish so the two sounds do not overlap.
+      - action: rest_command.doorbell_say
+        data:
+          sound: moment
+        continue_on_error: true
+        note: Plays /config/sounds/moment.wav on the doorbell speaker via go2rtc.
+          Must never block the notifications.
+      enabled: false
+      note: 'PAUSED 17 Oct: playing sounds into the doorcam go2rtc session breaks
+        two-way talk until Frigate restarts (VTO allows one backchannel session).
+        Re-enable once announcements use a separate path (e.g. Dahua audio.cgi).'
+  - action: switch.turn_on
+    data: {}
+    target:
+      entity_id: switch.23073rpbfg_screen
+  - alias: Wait some time to avoid button spamming
+    delay:
+      seconds: 15
+  mode: single
+  max_exceeded: silent
+- id: '1744133725991'
+  alias: Turn tv off
+  description: ''
+  triggers: []
+  conditions: []
+  actions:
+  - action: media_player.turn_off
+    metadata: {}
+    data: {}
+    target:
+      device_id:
+      - c0cfbc7df6d904666e7365cf2d70f4ef
+      - 1d07bb9d65bb5b7a11cc95e4f0e97702
+  mode: single
+- id: '1745668533827'
+  alias: V1 turn solar panels off
+  description: ''
+  triggers:
+  - entity_id:
+    - sensor.epex_spot_data_total_price
+    below: 0
+    id: below_zero
+    trigger: numeric_state
+  - entity_id:
+    - sensor.epex_spot_data_total_price
+    above: 0
+    id: above_zero
+    trigger: numeric_state
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: below_zero
+      sequence:
+      - device_id: 86bfdf14a57cde45edb85965d872154f
+        domain: button
+        entity_id: f49b7e9e8e7f457765421fd8595490cc
+        type: press
+      - device_id: 7482a28e13647dad3ba03d7d357940a6
+        domain: button
+        entity_id: 3ecc3e33dfe616c54883f823a97043c0
+        type: press
+      - device_id: bf8c7960d0c533a668e0a3d9b9403f82
+        domain: button
+        entity_id: 16c3341bc4bca1968515d2a68a31cffb
+        type: press
+      - device_id: 8b66b173577ef1d62e46486e120e2079
+        domain: button
+        entity_id: 2e8428d346519d75e5ca19545dfc1e4c
+        type: press
+    - conditions:
+      - condition: trigger
+        id: above_zero
+      sequence:
+      - device_id: 86bfdf14a57cde45edb85965d872154f
+        domain: button
+        entity_id: 6fbfeebb9b209f56d2dea65c1a1c8b7e
+        type: press
+      - device_id: 7482a28e13647dad3ba03d7d357940a6
+        domain: button
+        entity_id: 738998ca63a45f0b2b15f60907017aa7
+        type: press
+      - device_id: bf8c7960d0c533a668e0a3d9b9403f82
+        domain: button
+        entity_id: 66326e3def37bcb142d1b7b8ece48265
+        type: press
+      - device_id: 8b66b173577ef1d62e46486e120e2079
+        domain: button
+        entity_id: 17b018cec707e54e025871f9c1209655
+        type: press
+  mode: single
+- id: '1748695516052'
+  alias: Write Card
+  description: ''
+  triggers: []
+  conditions: []
+  actions:
+  - action: esphome.tagreader_write_music_tag
+    metadata: {}
+    data:
+      music_url: https://open.spotify.com/track/62iG1lk8qtd26ldgzCdRh5?si=0fcffc6467254701
+  mode: single
+- id: '1762620688901'
+  alias: Lights Hallway
+  description: ''
+  triggers:
+  - device_id: ee2d9f5149e60cc8deea5cd5660554ad
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  - device_id: 430fcee6c81f04670f6dfc1572adf09d
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.silicon_labs_ezsp_lights_hallway
+      transition: 0
+    note: Instant toggle; warmest white when turning on.
+  mode: single
+- id: '1763299528718'
+  alias: lights overloop
+  description: ''
+  triggers:
+  - device_id: 638f21117bbbc3304178cb2edca09ec6
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  - device_id: 402b20ab15a4fa1fb2e35d5c75299a2a
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - action: script.light_toggle_warm
+    data:
+      light: light.lights_overloop
+    note: Toggle; warmest white when turning on.
+  mode: single
+- id: '1763303371888'
+  alias: switch zolder
+  description: ''
+  triggers:
+  - device_id: 42b113aa8395cbe6520ee69028165e9d
+    domain: zha
+    type: remote_button_short_press
+    subtype: turn_on
+    trigger: device
+  conditions: []
+  actions:
+  - type: toggle
+    device_id: f074bc0eadbb1f8c257967ee0594fd57
+    entity_id: eaddd47386605c93f2a80a71baf9fa79
+    domain: light
+  mode: single
+- id: '1763896660107'
+  alias: Control heat pump from heating switches
+  description: Turn heat pump on when any switch is on; turn it off when all are off.
+    light.zigbeeswitch_light is the water pump for floor heating. Periodic trigger
+    every 5 minutes acts as a safety net to reconcile state after restarts or missed
+    events. Pump commands use continue_on_error; a command that does not reach the
+    requested state within 30 s increments counter.floor_pump_command_failures (reset
+    daily by the heating watchdog).
+  triggers:
+  - platform: state
+    entity_id:
+    - switch.stepper_test_switch_1
+    - switch.stepper_test_switch_2
+    - switch.stepper_test_switch_3
+    - switch.stepper_test_switch_4
+    - switch.stepper_test_switch_5
+    - switch.stepper_test_switch_6
+    - switch.stepper_test_switch_7
+    - switch.stepper_test_switch_8
+    - switch.ground_floor_heating_switch_switch
+    to:
+    - 'on'
+    - 'off'
+  - platform: time_pattern
+    minutes: /5
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: "{{ expand([\n  'switch.stepper_test_switch_1',\n  'switch.stepper_test_switch_2',\n
+          \ 'switch.stepper_test_switch_3',\n  'switch.stepper_test_switch_4',\n  'switch.stepper_test_switch_5',\n
+          \ 'switch.stepper_test_switch_6',\n  'switch.stepper_test_switch_7',\n  'switch.stepper_test_switch_8',\n
+          \ 'switch.ground_floor_heating_switch_switch'\n]) | selectattr('state',
+          'eq', 'on') | list | count > 0 }}"
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.heat_pump_v2_hp_on_off
+      - action: light.turn_on
+        target:
+          entity_id: light.zigbeeswitch_light
+        continue_on_error: true
+      - wait_template: '{{ is_state(''light.zigbeeswitch_light'', ''on'') }}'
+        timeout: 00:00:30
+        note: 'Added 2026-11-14: count pump commands that do not take effect (TS0011
+          ignored commands for ~43 h on 12-14 Nov).'
+      - if:
+        - '{{ not wait.completed }}'
+        then:
+        - action: counter.increment
+          target:
+            entity_id: counter.floor_pump_command_failures
+    default:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.heat_pump_v2_hp_on_off
+    - action: light.turn_off
+      target:
+        entity_id: light.zigbeeswitch_light
+      continue_on_error: true
+    - wait_template: '{{ is_state(''light.zigbeeswitch_light'', ''off'') }}'
+      timeout: 00:00:30
+    - if:
+      - '{{ not wait.completed }}'
+      then:
+      - action: counter.increment
+        target:
+          entity_id: counter.floor_pump_command_failures
+  mode: restart
+- id: '1763934751449'
+  alias: Cooling – auto start/stop (cheap price + warm house)
+  description: 'Starts cooling when average indoor temp >= 24C and the current EPEX
+    price block is among the cheapest 3 hours of today (12 cheapest 15-min blocks).
+    Stops at <= 22C or when the price block leaves the cheapest-3h set. Water target
+    follows dew point: max room dew point + 1.5C, clamped 15-20C (fallback 18C), set
+    at start and refreshed every 15 min while cooling. Disables the deterministic
+    heating strategy while cooling, re-enables it after. 30-min minimum between mode
+    changes.'
+  triggers:
+  - minutes: /15
+    seconds: '20'
+    trigger: time_pattern
+  - event: start
+    trigger: homeassistant
+  - trigger: state
+    entity_id: input_button.cooling_toggle_manual
+    id: manual
+  - trigger: state
+    entity_id: input_boolean.cooling_week_mode
+    id: week_toggle
+  conditions: []
+  actions:
+  - alias: WEEK MODE housekeeping - keep heating strategy off
+    if:
+    - condition: template
+      value_template: '{{ week_mode and is_state(''automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm'',''on'')
+        }}'
+    then:
+    - action: automation.turn_off
+      target:
+        entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+      data:
+        stop_actions: false
+  - choose:
+    - alias: MANUAL toggle button - start/stop cooling and set 24h override
+      conditions:
+      - condition: template
+        value_template: '{{ trigger.id == ''manual'' }}'
+      sequence:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.cooling_override_until
+        data:
+          timestamp: '{{ (now() + timedelta(days=1)).timestamp() }}'
+      - choose:
+        - conditions:
+          - condition: state
+            entity_id: select.heat_pump_v2_operation_mode
+            state: Cooling
+          sequence:
+          - action: script.turn_on
+            target:
+              entity_id: script.cooling_stop
+          - action: automation.turn_on
+            target:
+              entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+        default:
+        - action: automation.turn_off
+          target:
+            entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+          data:
+            stop_actions: false
+        - action: script.turn_on
+          target:
+            entity_id: script.cooling_start
+    - alias: WEEK MODE on - disable heating strategy, cool if warm
+      conditions:
+      - condition: template
+        value_template: '{{ trigger.id == ''week_toggle'' and week_mode }}'
+      sequence:
+      - action: automation.turn_off
+        target:
+          entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+        data:
+          stop_actions: false
+      - if:
+        - condition: template
+          value_template: '{{ (not cooling_active) and (avg_temp | float(0)) >= 24
+            and (not in_blackout) }}'
+        then:
+        - action: script.turn_on
+          target:
+            entity_id: script.cooling_start
+    - alias: WEEK MODE off - re-enable heating strategy
+      conditions:
+      - condition: template
+        value_template: '{{ trigger.id == ''week_toggle'' and (not week_mode) }}'
+      sequence:
+      - action: automation.turn_on
+        target:
+          entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+    - alias: WEEK MODE - pause cooling (cool enough or expensive hour)
+      conditions:
+      - condition: template
+        value_template: '{{ week_mode and cooling_active and (mode_age_minutes | float(0))
+          >= 30 and ((avg_temp | float(99)) <= 22 or in_blackout) }}'
+      sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.cooling_stop
+    - alias: WEEK MODE - start cooling (warm and not an expensive hour)
+      conditions:
+      - condition: template
+        value_template: '{{ week_mode and (not cooling_active) and (mode_age_minutes
+          | float(0)) >= 30 and (avg_temp | float(0)) >= 24 and (not in_blackout)
+          }}'
+      sequence:
+      - action: automation.turn_off
+        target:
+          entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+        data:
+          stop_actions: false
+      - action: script.turn_on
+        target:
+          entity_id: script.cooling_start
+    - alias: STOP cooling - house cool enough or outside cheapest-3h window
+      conditions:
+      - condition: template
+        value_template: '{{ cooling_active and (not override_active) and (not week_mode)
+          and (mode_age_minutes | float(0)) >= 30 and ((avg_temp | float(99)) <= 22
+          or not now_is_cheap) }}'
+      sequence:
+      - action: script.turn_on
+        target:
+          entity_id: script.cooling_stop
+      - action: automation.turn_on
+        target:
+          entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+      - action: persistent_notification.create
+        data:
+          title: Cooling stopped ({{ now().strftime('%H:%M') }})
+          message: 'Avg indoor: **{{ avg_temp }}C** - Price: EUR {{ now_price | round(4)
+            }}/kWh (cheapest-3h cutoff <= {{ cheap_threshold | round(4) }})
+
+            Reason: {{ ''house <= 22C'' if (avg_temp | float(99)) <= 22 else ''price
+            block left the cheapest 3h of today'' }}
+
+            Heating strategy re-enabled.'
+          notification_id: cooling_auto_control
+    - alias: START cooling - warm house and one of the 3 cheapest hours today
+      conditions:
+      - condition: template
+        value_template: '{{ (not cooling_active) and (not override_active) and (not
+          week_mode) and (mode_age_minutes | float(0)) >= 30 and (day_count | int
+          >= 48) and (avg_temp | float(0)) >= 24 and now_is_cheap }}'
+      sequence:
+      - action: automation.turn_off
+        target:
+          entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+        data:
+          stop_actions: false
+      - action: script.turn_on
+        target:
+          entity_id: script.cooling_start
+      - delay:
+          seconds: 30
+      - action: number.set_value
+        target:
+          entity_id: number.heat_pump_v2_target_temperature
+        data:
+          value: '{{ water_target_cooling }}'
+      - action: persistent_notification.create
+        data:
+          title: Cooling started ({{ now().strftime('%H:%M') }})
+          message: 'Avg indoor: **{{ avg_temp }}C** (start >= 24C) - Price: EUR {{
+            now_price | round(4) }}/kWh (cheapest-3h cutoff <= {{ cheap_threshold
+            | round(4) }})
+
+            Water target: **{{ water_target_cooling }}C** (max dew point {{ max_dewpoint
+            }}C + 1.5C margin)
+
+            Heating strategy disabled while cooling. Stops at <= 22C or when the price
+            block leaves the cheapest 3h of today.'
+          notification_id: cooling_auto_control
+    - alias: 'MAINTAIN - while cooling: keep heating strategy off and refresh dew-point
+        water target'
+      conditions:
+      - condition: template
+        value_template: '{{ cooling_active }}'
+      sequence:
+      - if:
+        - condition: state
+          entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+          state: 'on'
+        then:
+        - action: automation.turn_off
+          target:
+            entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+          data:
+            stop_actions: false
+      - action: number.set_value
+        target:
+          entity_id: number.heat_pump_v2_target_temperature
+        data:
+          value: '{{ water_target_cooling }}'
+  mode: single
+  variables:
+    price_entity: sensor.merged_power_price
+    prices: '{{ state_attr(price_entity, ''data'') | default([], true) }}'
+    today_prices: '{% set d = now().date() | string %}{% set out = namespace(v=[])
+      %}{% for b in prices %}{% if (as_datetime(b[''start_time'']) | as_local).date()
+      | string == d %}{% set out.v = out.v + [b[''price_per_kwh''] | float(0)] %}{%
+      endif %}{% endfor %}{{ out.v }}'
+    day_count: '{{ today_prices | length }}'
+    cheap_threshold: '{% set xs = today_prices %}{% if xs | length < 48 %}{{ -999999
+      }}{% else %}{% set srt = xs | sort %}{{ srt[11] }}{% endif %}'
+    now_price: '{{ states(price_entity) | float(0) }}'
+    now_is_cheap: '{% set s = namespace(sum=[0]*24, cnt=[0]*24) %}{% set today = now().date()|string
+      %}{% for b in prices %}{% set st = as_datetime(b[''start_time''])|as_local %}{%
+      if st.date()|string == today %}{% set hr = st.hour %}{% set p = b[''price_per_kwh'']|float(0)
+      %}{% set s.sum = s.sum[:hr]+[s.sum[hr]+p]+s.sum[hr+1:] %}{% set s.cnt = s.cnt[:hr]+[s.cnt[hr]+1]+s.cnt[hr+1:]
+      %}{% endif %}{% endfor %}{% set avgs = namespace(v=[]) %}{% for hr in range(24)
+      %}{% if s.cnt[hr]>0 %}{% set avgs.v = avgs.v+[{''h'':hr,''a'':s.sum[hr]/s.cnt[hr]}]
+      %}{% endif %}{% endfor %}{% set cheap = (avgs.v|sort(attribute=''a''))[:3]|map(attribute=''h'')|list
+      %}{{ now().hour in cheap }}'
+    avg_temp: '{{ expand([''climate.bathroom'',''climate.bedroom1'',''climate.bedroom2'',''climate.bedroom3'',''climate.ground_floor_2''])
+      | map(attribute=''attributes.current_temperature'') | select(''is_number'')
+      | list | average(0) | round(2) }}'
+    cooling_active: '{{ is_state(''select.heat_pump_v2_operation_mode'', ''Cooling'')
+      }}'
+    mode_age_minutes: '{{ ((now().timestamp() - states.select.heat_pump_v2_operation_mode.last_changed.timestamp())
+      / 60) | round(1) }}'
+    max_dewpoint: '{% set pairs = [[''climate.ground_floor_2'',''sensor.thermometer_living_humidity''],[''climate.bedroom1'',''sensor.thermometre_bedroom1_humidity''],[''climate.bedroom2'',''sensor.thermo_lili_new_humidity''],[''climate.bedroom3'',''sensor.thermometer_bedroom3_humidity''],[''climate.bathroom'',''sensor.thermometer_bathroom_humidity'']]
+      %}{% set out = namespace(v=[]) %}{% for p in pairs %}{% set t = state_attr(p[0],
+      ''current_temperature'') %}{% set rh = states(p[1]) | float(-1) %}{% if t is
+      number and rh > 0 and rh <= 100 %}{% set g = log(rh/100) + (17.62 * t)/(243.12
+      + t) %}{% set out.v = out.v + [(243.12 * g)/(17.62 - g)] %}{% endif %}{% endfor
+      %}{{ (out.v | max) | round(2) if out.v|length else none }}'
+    water_target_cooling: '{% if max_dewpoint in [none, ''none'', ''''] %}18{% else
+      %}{% set v = (max_dewpoint | float(16.5)) + 0.5 %}{% set v = [20, [15, v] |
+      max] | min %}{{ (v * 2) | round(0) / 2 }}{% endif %}'
+    override_active: '{{ now().timestamp() < state_attr(''input_datetime.cooling_override_until'',''timestamp'')
+      | float(0) }}'
+    week_mode: '{{ is_state(''input_boolean.cooling_week_mode'', ''on'') }}'
+    in_blackout: '{% set blocks = state_attr(''sensor.merged_power_price'',''data'')
+      | default([], true) %}{% set today = now().date() | string %}{% set ns = namespace(m=[],
+      e=[], cur=none, n=0) %}{% for b in blocks %}{% set st = as_datetime(b[''start_time''])
+      | as_local %}{% if st.date() | string == today %}{% set ns.n = ns.n + 1 %}{%
+      set p = b[''price_per_kwh''] | float(0) %}{% if 6 <= st.hour < 12 %}{% set ns.m
+      = ns.m + [{''p'': p, ''t'': b[''start_time'']}] %}{% endif %}{% if 17 <= st.hour
+      < 23 %}{% set ns.e = ns.e + [{''p'': p, ''t'': b[''start_time'']}] %}{% endif
+      %}{% endif %}{% if st <= now() %}{% set ns.cur = b[''start_time''] %}{% endif
+      %}{% endfor %}{% set bph = (ns.n / 24) if ns.n > 0 else 4 %}{% set nm = (2 *
+      bph) | round(0, ''ceil'') | int %}{% set ne = (3 * bph) | round(0, ''ceil'')
+      | int %}{% set m_top = (ns.m | sort(attribute=''p''))[-nm:] | map(attribute=''t'')
+      | list %}{% set e_top = (ns.e | sort(attribute=''p''))[-ne:] | map(attribute=''t'')
+      | list %}{{ ns.cur in (m_top + e_top) }}'
+- id: '1770848925231'
+  alias: Wake up
+  description: ''
+  triggers:
+  - trigger: time
+    at: 06:15:00
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+  conditions: []
+  actions:
+  - action: light.turn_on
+    metadata: {}
+    target:
+      entity_id: light.master_bedroom_spots
+    data:
+      transition: 300
+      brightness_pct: 100
+    note: 'Explicit 100 % since 17 Oct: the bedroom spots now end the evening at the
+      night brightness (15 %), and without this the wake-up fade would stop there.'
+  mode: single
+- id: '1772356848784'
+  alias: DHW – plan cheapest night+day hours
+  description: 'Uses Nord Pool 15-min prices to find the cheapest contiguous 90-min
+    window in the night slot (00:00–06:00) and the day slot (10:00–16:00). Writes
+    the chosen start times and modes (max=58°C / comfort=45°C) to input helpers so
+    DHW – run control can execute them. Replans on HA start, every 15 min, and whenever
+    Nord Pool prices update.
+
+
+    FIX (2026-04-08): When tomorrow’s prices become available (~13:00 CET), keep today’s
+    day window (10:00–16:00) active until 16:00 CET before moving to tomorrow. Night
+    window always uses tomorrow when available.
+
+    FIX v2 (2026-05-29): Removed intermediate day_plan_base_ts variable (multi-line
+    block template caused type issues). Inlined the logic directly into day_ws_ts
+    and day_we_ts as single-line expressions to guarantee float type storage.  --  FIX
+    v3 (2026-05-29): coerced night_avg/day_avg/diff with float(0) in diff/night_mode/day_mode
+    and converted them to single-line ternaries. HA re-parses each variable through
+    _parse_result, which returns near-zero numbers (abs < 1e-4, e.g. -5e-06) in scientific
+    notation as STRINGS; the prior bare ops (night_avg - day_avg; diff <= min_diff;
+    night_avg <= day_avg) then did str-vs-float and aborted the run (mode single)
+    whenever a window avg was ~0 or the two windows were within ~1e-4. None still
+    round-trips as None, so the is-none guards are unaffected.'
+  triggers:
+  - at: 00:05:00
+    trigger: time
+  - minutes: /15
+    trigger: time_pattern
+  - event: start
+    trigger: homeassistant
+  - entity_id: sensor.merged_power_price
+    for: 00:00:02
+    trigger: state
+  conditions: []
+  actions:
+  - target:
+      entity_id: input_datetime.dhw_night_start
+    data:
+      datetime: '{{ night_ts | timestamp_custom(''%Y-%m-%d %H:%M:%S'', true) }}'
+    action: input_datetime.set_datetime
+  - target:
+      entity_id: input_datetime.dhw_day_start
+    data:
+      datetime: '{{ day_ts | timestamp_custom(''%Y-%m-%d %H:%M:%S'', true) }}'
+    action: input_datetime.set_datetime
+  - target:
+      entity_id: input_number.dhw_night_avg_price
+    data:
+      value: '{{ [night_avg | float(0), 0] | max if night_avg is not none else 0 }}'
+    action: input_number.set_value
+  - target:
+      entity_id: input_number.dhw_day_avg_price
+    data:
+      value: '{{ [day_avg | float(0), 0] | max if day_avg is not none else 0 }}'
+    action: input_number.set_value
+  - target:
+      entity_id: input_select.dhw_night_mode
+    data:
+      option: '{{ night_mode }}'
+    action: input_select.select_option
+  - target:
+      entity_id: input_select.dhw_day_mode
+    data:
+      option: '{{ day_mode }}'
+    action: input_select.select_option
+  - action: persistent_notification.create
+    data:
+      title: "\U0001F525 DHW plan ({{ plan_date }})"
+      message: "{% set ok = (night_rows_len|int >= blocks_needed) and (day_rows_len|int
+        >= blocks_needed) and (night_bad_gaps|int == 0) and (day_bad_gaps|int == 0)
+        %} **Plan:** {{ plan_date }}  {% if has_tomorrow %}(tomorrow){% else %}(today){%
+        endif %} **Data:** {{ prices_len }} rows  ·  windows ok: {% if ok %}✅{% else
+        %}⚠️{% endif %}\n**\U0001F319 Night window** ({{ night_ws_str }}–{{ night_we_str
+        }}) • Best hour: **{{ night_start_str }}–{{ night_end_str }}** • Avg: **{{
+        night_avg_str }} €/kWh**  ·  Mode: **{{ night_mode }}** • Blocks: {{ night_winner_blocks
+        }}\n**☀️ Day window** ({{ day_ws_str }}–{{ day_we_str }}) • Best hour: **{{
+        day_start_str }}–{{ day_end_str }}** • Avg: **{{ day_avg_str }} €/kWh**  ·
+        \ Mode: **{{ day_mode }}** • Blocks: {{ day_winner_blocks }}\n_Debug:_ night_rows={{
+        night_rows_len }} (bad_gaps={{ night_bad_gaps }}), day_rows={{ day_rows_len
+        }} (bad_gaps={{ day_bad_gaps }})"
+      notification_id: dhw_plan
+  mode: single
+  variables:
+    price_entity: sensor.merged_power_price
+    prices: '{{ state_attr(price_entity, ''data'') | default([], true) }}'
+    block_seconds: 900
+    blocks_needed: 6
+    min_diff: 0.01
+    today_midnight_dt: '{{ as_local(today_at(''00:00'')) }}'
+    tomorrow_midnight_dt: '{{ as_local(today_at(''00:00'') + timedelta(days=1)) }}'
+    today_midnight_ts: '{{ as_timestamp(today_midnight_dt) }}'
+    tomorrow_midnight_ts: '{{ as_timestamp(tomorrow_midnight_dt) }}'
+    has_tomorrow: "{% if prices|length == 0 %}\n  false\n{% else %}\n  {% set last_start
+      = as_local(as_datetime(prices[-1]['start_time'])) %}\n  {{ last_start.date()
+      >= (now().date() + timedelta(days=1)) }}\n{% endif %}"
+    plan_day_start_ts: "{% if has_tomorrow %}\n  {{ tomorrow_midnight_ts | float }}\n{%
+      else %}\n  {{ today_midnight_ts | float }}\n{% endif %}"
+    plan_date: "{% if has_tomorrow %}\n  {{ (now().date() + timedelta(days=1)).isoformat()
+      }}\n{% else %}\n  {{ now().date().isoformat() }}\n{% endif %}"
+    night_ws_ts: '{{ plan_day_start_ts | float }}'
+    night_we_ts: '{{ (plan_day_start_ts | float) + 6*3600 }}'
+    day_ws_ts: '{{ ((today_midnight_ts | float) + 10*3600) if (has_tomorrow and (now().timestamp()
+      | float) < ((today_midnight_ts | float) + 16*3600)) else ((plan_day_start_ts
+      | float) + 10*3600) }}'
+    day_we_ts: '{{ ((today_midnight_ts | float) + 16*3600) if (has_tomorrow and (now().timestamp()
+      | float) < ((today_midnight_ts | float) + 16*3600)) else ((plan_day_start_ts
+      | float) + 16*3600) }}'
+    night_ws_str: '{{ as_local(as_datetime(night_ws_ts)).strftime(''%Y-%m-%d %H:%M'')
+      }}'
+    night_we_str: '{{ as_local(as_datetime(night_we_ts)).strftime(''%H:%M'') }}'
+    day_ws_str: '{{ as_local(as_datetime(day_ws_ts)).strftime(''%Y-%m-%d %H:%M'')
+      }}'
+    day_we_str: '{{ as_local(as_datetime(day_we_ts)).strftime(''%H:%M'') }}'
+    night_rows: "{% set ws = night_ws_ts | float %} {% set we = night_we_ts | float
+      %} {% set out = namespace(v=[]) %} {% for b in prices %}\n  {% set s = as_timestamp(as_datetime(b['start_time']))
+      | float %}\n  {% set e = as_timestamp(as_datetime(b['end_time'])) | float %}\n
+      \ {% if s >= ws and e <= we %}\n    {% set p = (b['price_per_kwh'] | float)
+      %}\n    {% set out.v = out.v + [ dict(s=s, p=p) ] %}\n  {% endif %}\n{% endfor
+      %} {{ out.v | sort(attribute='s') }}"
+    day_rows: "{% set ws = day_ws_ts | float %} {% set we = day_we_ts | float %} {%
+      set out = namespace(v=[]) %} {% for b in prices %}\n  {% set s = as_timestamp(as_datetime(b['start_time']))
+      | float %}\n  {% set e = as_timestamp(as_datetime(b['end_time'])) | float %}\n
+      \ {% if s >= ws and e <= we %}\n    {% set p = (b['price_per_kwh'] | float)
+      %}\n    {% set out.v = out.v + [ dict(s=s, p=p) ] %}\n  {% endif %}\n{% endfor
+      %} {{ out.v | sort(attribute='s') }}"
+    night_rows_len: '{{ night_rows | length }}'
+    day_rows_len: '{{ day_rows | length }}'
+    night_bad_gaps: "{% set r = night_rows %} {% set bad = namespace(c=0) %} {% for
+      i in range(0, (r|length - 1)) %}\n  {% set delta = (r[i+1].s - r[i].s) %}\n
+      \ {% if (delta - block_seconds) | abs > 1 %}\n    {% set bad.c = bad.c + 1 %}\n
+      \ {% endif %}\n{% endfor %} {{ bad.c }}"
+    day_bad_gaps: "{% set r = day_rows %} {% set bad = namespace(c=0) %} {% for i
+      in range(0, (r|length - 1)) %}\n  {% set delta = (r[i+1].s - r[i].s) %}\n  {%
+      if (delta - block_seconds) | abs > 1 %}\n    {% set bad.c = bad.c + 1 %}\n  {%
+      endif %}\n{% endfor %} {{ bad.c }}"
+    night_best: "{% set r = night_rows %} {% set best = namespace(ts=None, avg=None)
+      %} {% if r|length >= blocks_needed %}\n  {% for i in range(0, (r|length - blocks_needed
+      + 1)) %}\n    {% set ok = true %}\n    {% for j in range(0, blocks_needed-1)
+      %}\n      {% set delta = (r[i+j+1].s - r[i+j].s) %}\n      {% if (delta - block_seconds)
+      | abs > 1 %}\n        {% set ok = false %}\n      {% endif %}\n    {% endfor
+      %}\n    {% if ok %}\n      {% set acc = namespace(sum=0) %}\n      {% for j
+      in range(0, blocks_needed) %}\n        {% set acc.sum = acc.sum + r[i+j].p %}\n
+      \     {% endfor %}\n      {% set avg = acc.sum / blocks_needed %}\n      {%
+      if best.avg is none or avg < best.avg %}\n        {% set best.avg = avg %}\n
+      \       {% set best.ts = r[i].s %}\n      {% endif %}\n    {% endif %}\n  {%
+      endfor %}\n{% endif %} {{ dict(ts=best.ts, avg=best.avg) }}"
+    day_best: "{% set r = day_rows %} {% set best = namespace(ts=None, avg=None) %}
+      {% if r|length >= blocks_needed %}\n  {% for i in range(0, (r|length - blocks_needed
+      + 1)) %}\n    {% set ok = true %}\n    {% for j in range(0, blocks_needed-1)
+      %}\n      {% set delta = (r[i+j+1].s - r[i+j].s) %}\n      {% if (delta - block_seconds)
+      | abs > 1 %}\n        {% set ok = false %}\n      {% endif %}\n    {% endfor
+      %}\n    {% if ok %}\n      {% set acc = namespace(sum=0) %}\n      {% for j
+      in range(0, blocks_needed) %}\n        {% set acc.sum = acc.sum + r[i+j].p %}\n
+      \     {% endfor %}\n      {% set avg = acc.sum / blocks_needed %}\n      {%
+      if best.avg is none or avg < best.avg %}\n        {% set best.avg = avg %}\n
+      \       {% set best.ts = r[i].s %}\n      {% endif %}\n    {% endif %}\n  {%
+      endfor %}\n{% endif %} {{ dict(ts=best.ts, avg=best.avg) }}"
+    night_ts: '{{ (night_best.ts if night_best.ts is not none else night_ws_ts) |
+      float }}'
+    day_ts: '{{ (day_best.ts if day_best.ts is not none else day_ws_ts) | float }}'
+    night_avg: '{{ night_best.avg }}'
+    day_avg: '{{ day_best.avg }}'
+    night_winner_blocks: "{% set r = night_rows %} {% set ts = night_best.ts %} {%
+      if ts is none %}\n  (none)\n{% else %}\n  {% set out = namespace(v=[]) %}\n
+      \ {% for x in r if x.s >= ts and x.s < (ts + blocks_needed*block_seconds) %}\n
+      \   {% set out.v = out.v + [ as_local(as_datetime(x.s)).strftime('%H:%M') ~
+      '=' ~ (x.p | round(5)) ] %}\n  {% endfor %}\n  {{ out.v | join(', ') }}\n{%
+      endif %}"
+    day_winner_blocks: "{% set r = day_rows %} {% set ts = day_best.ts %} {% if ts
+      is none %}\n  (none)\n{% else %}\n  {% set out = namespace(v=[]) %}\n  {% for
+      x in r if x.s >= ts and x.s < (ts + blocks_needed*block_seconds) %}\n    {%
+      set out.v = out.v + [ as_local(as_datetime(x.s)).strftime('%H:%M') ~ '=' ~ (x.p
+      | round(5)) ] %}\n  {% endfor %}\n  {{ out.v | join(', ') }}\n{% endif %}"
+    diff: '{{ ''none'' if (night_avg is none or day_avg is none) else (((night_avg
+      | float(0)) - (day_avg | float(0))) | abs) }}'
+    night_mode: '{{ ''comfort'' if (night_avg is none or day_avg is none) else (''max''
+      if (diff | float(0)) <= min_diff else (''max'' if (night_avg | float(0)) <=
+      (day_avg | float(0)) else ''comfort'')) }}'
+    day_mode: '{{ ''comfort'' if (night_avg is none or day_avg is none) else (''max''
+      if (diff | float(0)) <= min_diff else (''max'' if (day_avg | float(0)) < (night_avg
+      | float(0)) else ''comfort'')) }}'
+    night_start_str: '{{ night_ts | timestamp_custom(''%Y-%m-%d %H:%M'', true) }}'
+    day_start_str: '{{ day_ts | timestamp_custom(''%Y-%m-%d %H:%M'', true) }}'
+    night_end_str: '{{ (night_ts + blocks_needed*block_seconds) | timestamp_custom(''%H:%M'',
+      true) }}'
+    day_end_str: '{{ (day_ts + blocks_needed*block_seconds) | timestamp_custom(''%H:%M'',
+      true) }}'
+    night_avg_str: '{% if night_avg is none %}n/a{% else %}{{ (night_avg | float)
+      | round(5) }}{% endif %}'
+    day_avg_str: '{% if day_avg is none %}n/a{% else %}{{ (day_avg | float) | round(5)
+      }}{% endif %}'
+    prices_len: '{{ prices|length }}'
+- id: '1772358974721'
+  alias: DHW – run control
+  description: Executes the DHW heating plan written by 'DHW – plan cheapest night+day
+    hours'. Waits until the planned night or day start time, turns the heat pump DHW
+    mode on at the correct target temperature (temp_max for max mode, temp_comfort
+    for comfort mode), and turns it off after 60 minutes. Temperatures are read from
+    input_number.dhw_temperature_max and input_number.dhw_temperature_comfort. Restarts
+    if the plan is updated mid-run.
+  triggers:
+  - entity_id:
+    - input_datetime.dhw_night_start
+    - input_datetime.dhw_day_start
+    - input_select.dhw_night_mode
+    - input_select.dhw_day_mode
+    - input_number.dhw_temperature_max
+    - input_number.dhw_temperature_comfort
+    platform: state
+  - event: start
+    platform: homeassistant
+  - minutes: '0'
+    platform: time_pattern
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ now_ts >= night_ts and now_ts < night_ts + run_seconds
+          }}'
+      sequence:
+      - action: number.set_value
+        data:
+          value: '{{ temp_max if night_mode == ''max'' else temp_comfort }}'
+        target:
+          entity_id: '{{ target }}'
+      - action: switch.turn_on
+        target:
+          entity_id: '{{ hp }}'
+      - delay:
+          seconds: '{{ (night_ts + run_seconds - now_ts) | round(0) | int }}'
+      - action: switch.turn_off
+        target:
+          entity_id: '{{ hp }}'
+    - conditions:
+      - condition: template
+        value_template: '{{ now_ts >= day_ts and now_ts < day_ts + run_seconds }}'
+      sequence:
+      - action: number.set_value
+        data:
+          value: '{{ temp_max if day_mode == ''max'' else temp_comfort }}'
+        target:
+          entity_id: '{{ target }}'
+      - action: switch.turn_on
+        target:
+          entity_id: '{{ hp }}'
+      - delay:
+          seconds: '{{ (day_ts + run_seconds - now_ts) | round(0) | int }}'
+      - action: switch.turn_off
+        target:
+          entity_id: '{{ hp }}'
+    default:
+    - action: switch.turn_off
+      target:
+        entity_id: '{{ hp }}'
+    - variables:
+        next_slot: '{% set slots = [] %}
+
+          {% if night_ts > 0 %}{% set slots = slots + [dict(name=''night'', ts=night_ts)]
+          %}{% endif %}
+
+          {% if day_ts > 0 %}{% set slots = slots + [dict(name=''day'', ts=day_ts)]
+          %}{% endif %}
+
+          {% set future = slots | selectattr(''ts'', ''>'', now_ts) | list | sort(attribute=''ts'')
+          %}
+
+          {{ future[0] if future | length else none }}'
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ next_slot is not none }}'
+        sequence:
+        - delay:
+            seconds: '{{ (next_slot.ts - now_ts) | round(0) | int }}'
+        - action: number.set_value
+          data:
+            value: "{% if next_slot.name == 'night' %}\n  {{ temp_max if night_mode
+              == 'max' else temp_comfort }}\n{% else %}\n  {{ temp_max if day_mode
+              == 'max' else temp_comfort }}\n{% endif %}"
+          target:
+            entity_id: '{{ target }}'
+        - action: switch.turn_on
+          target:
+            entity_id: '{{ hp }}'
+        - delay:
+            seconds: '{{ run_seconds }}'
+        - action: switch.turn_off
+          target:
+            entity_id: '{{ hp }}'
+  mode: restart
+  variables:
+    day_mode: '{{ states(''input_select.dhw_day_mode'') }}'
+    day_ts: '{{ as_timestamp(states(''input_datetime.dhw_day_start'')) | float(0)
+      }}'
+    hp: switch.heat_pump_v2_dhw_on_off
+    night_mode: '{{ states(''input_select.dhw_night_mode'') }}'
+    night_ts: '{{ as_timestamp(states(''input_datetime.dhw_night_start'')) | float(0)
+      }}'
+    now_ts: '{{ now().timestamp() | float }}'
+    run_seconds: 3600
+    target: number.heat_pump_v2_dhw_target_temperature
+    temp_comfort: '{{ states(''input_number.dhw_temperature_comfort'') | int(50) }}'
+    temp_max: '{{ states(''input_number.dhw_temperature_max'') | int(58) }}'
+- id: '1773049741647'
+  alias: EV Load Balancing - Fast Throttle Down
+  description: Reduce EV charging current quickly when one house phase gets too close
+    to the 25A limit
+  triggers:
+  - entity_id:
+    - sensor.electricity_meter_power_consumption_phase_l1
+    - sensor.electricity_meter_power_consumption_phase_l2
+    - sensor.electricity_meter_power_consumption_phase_l3
+    for:
+      seconds: 3
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+    state: 'on'
+  - condition: state
+    entity_id: binary_sensor.tesla_wall_connector_contactor_closed
+    state: 'on'
+  - condition: state
+    entity_id: switch.blue_thunder_charge
+    state: 'on'
+  actions:
+  - variables:
+      voltage: 230
+      target_phase_kw: 5.29
+      min_charge_amps: 5
+      max_charge_amps: 16
+      current_setting: '{{ states(''number.blue_thunder_charge_current'') | int(16)
+        }}'
+      l1_kw: '{{ states(''sensor.electricity_meter_power_consumption_phase_l1'') |
+        float(0) }}'
+      l2_kw: '{{ states(''sensor.electricity_meter_power_consumption_phase_l2'') |
+        float(0) }}'
+      l3_kw: '{{ states(''sensor.electricity_meter_power_consumption_phase_l3'') |
+        float(0) }}'
+      worst_phase_kw: '{{ [l1_kw, l2_kw, l3_kw] | max }}'
+      ev_phase_kw_now: '{{ (voltage * current_setting / 1000) | float(0) }}'
+      house_worst_kw: '{{ [0, worst_phase_kw - ev_phase_kw_now] | max }}'
+      safe_target_raw: '{{ ((target_phase_kw - house_worst_kw) * 1000 / voltage) |
+        round(0, ''floor'') | int }}'
+      safe_target: '{{ [min_charge_amps, [safe_target_raw, max_charge_amps] | min]
+        | max }}'
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ worst_phase_kw > target_phase_kw }}'
+      - condition: template
+        value_template: '{{ safe_target < current_setting }}'
+      sequence:
+      - target:
+          entity_id: number.blue_thunder_charge_current
+        data:
+          value: '{{ safe_target }}'
+        action: number.set_value
+  mode: restart
+- id: '1773049770847'
+  alias: EV Load Balancing - Slow Ramp Up
+  description: Increase EV charging current slowly when house phase loads are low
+    enough again
+  triggers:
+  - minutes: /2
+    trigger: time_pattern
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+    state: 'on'
+  - condition: state
+    entity_id: binary_sensor.tesla_wall_connector_contactor_closed
+    state: 'on'
+  - condition: state
+    entity_id: switch.blue_thunder_charge
+    state: 'on'
+  actions:
+  - variables:
+      ramp_up_limit_kw: 4.6
+      max_charge_amps: 16
+      current_setting: '{{ states(''number.blue_thunder_charge_current'') | int(16)
+        }}'
+      l1_kw: '{{ states(''sensor.electricity_meter_power_consumption_phase_l1'') |
+        float(0) }}'
+      l2_kw: '{{ states(''sensor.electricity_meter_power_consumption_phase_l2'') |
+        float(0) }}'
+      l3_kw: '{{ states(''sensor.electricity_meter_power_consumption_phase_l3'') |
+        float(0) }}'
+      worst_phase_kw: '{{ [l1_kw, l2_kw, l3_kw] | max }}'
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ worst_phase_kw < ramp_up_limit_kw }}'
+      - condition: template
+        value_template: '{{ current_setting < max_charge_amps }}'
+      sequence:
+      - target:
+          entity_id: number.blue_thunder_charge_current
+        data:
+          value: '{{ current_setting + 1 }}'
+        action: number.set_value
+  mode: single
+- id: '1773353462137'
+  alias: Blue Thunder - smart charging control
+  description: 'Price-based smart charging for the Blue Thunder Tesla Wall Connector.
+    Turns charging on when the current Nord Pool price is at or below the configured
+    max price threshold, off when above. Detects car connection via the Tesla Wall
+    Connector binary sensor OR the VIN sensor (fallback if one is unreliable). Fails
+    safe (charging OFF) when price data is unavailable while a car is connected. Sends
+    a notification to Olivier''s iPhone on every state change. Top-level condition:
+    input_boolean.blue_thunder_smart_charging_enabled must be on (acts as the master
+    arm switch). 24 Oct 2026: start branch skips when the car reports charging/complete
+    (the Tesla API rejects start then: ''is_charging'' / ''complete'', ~400 log errors),
+    switch calls continue on error, and each variable is self-contained (the stored
+    variables block gets sorted alphabetically, so no variable may read another).'
+  triggers:
+  - minutes: /15
+    seconds: 10
+    trigger: time_pattern
+  - entity_id:
+    - sensor.blue_thunder_current_nord_pool_price
+    - sensor.nord_pool_nl_prices
+    - input_boolean.blue_thunder_smart_charging_enabled
+    - input_number.blue_thunder_max_charge_price
+    - sensor.wall_connector_vehicle
+    - binary_sensor.tesla_wall_connector_vehicle_connected
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: input_boolean.blue_thunder_smart_charging_enabled
+    state: 'on'
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ car_connected and price_valid and price_ok }}'
+      - condition: state
+        entity_id: switch.blue_thunder_charge
+        state: 'off'
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: sensor.blue_thunder_charging
+          state:
+          - charging
+          - complete
+        note: Tesla rejects a start command when already charging or at the charge
+          limit.
+      sequence:
+      - action: switch.turn_on
+        continue_on_error: true
+        target:
+          entity_id: switch.blue_thunder_charge
+      - action: notify.send_message
+        data:
+          message: Price {{ price }} ct/kWh ≤ threshold {{ threshold }} ct/kWh
+          title: ⚡ Blue Thunder charging started
+        target:
+          entity_id: notify.ollie_iphone
+    - conditions:
+      - condition: template
+        value_template: '{{ car_connected and (not price_valid or not price_ok) }}'
+      - condition: state
+        entity_id: switch.blue_thunder_charge
+        state: 'on'
+      sequence:
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.blue_thunder_charge
+      - action: notify.send_message
+        data:
+          message: '{% if not price_valid %}Price data unavailable, charging paused
+            for safety{% else %}Price {{ price }} ct/kWh > threshold {{ threshold
+            }} ct/kWh{% endif %}'
+          title: "\U0001F6D1 Blue Thunder charging paused"
+        target:
+          entity_id: notify.ollie_iphone
+  mode: single
+  variables:
+    car_connected: '{{ is_state(''binary_sensor.tesla_wall_connector_vehicle_connected'',
+      ''on'') or states(''sensor.wall_connector_vehicle'') == ''5YJ3E7EB8MF815443''
+      }}'
+    price: '{{ (states(''sensor.blue_thunder_current_nord_pool_price'') | float(0))
+      / 10 }}'
+    price_ok: '{{ has_value(''sensor.blue_thunder_current_nord_pool_price'') and has_value(''input_number.blue_thunder_max_charge_price'')
+      and (states(''sensor.blue_thunder_current_nord_pool_price'') | float(0)) / 10
+      <= states(''input_number.blue_thunder_max_charge_price'') | float(0) }}'
+    price_valid: '{{ has_value(''sensor.blue_thunder_current_nord_pool_price'') and
+      has_value(''input_number.blue_thunder_max_charge_price'') }}'
+    threshold: '{{ states(''input_number.blue_thunder_max_charge_price'') | float(0)
+      }}'
+- id: '1775416038014'
+  alias: Dryer - Started
+  description: Detects when the dryer starts based on power consumption rising above
+    10W
+  triggers:
+  - platform: numeric_state
+    entity_id: sensor.dryer_power_2
+    above: 10
+  conditions:
+  - condition: state
+    entity_id: input_boolean.dryer_running
+    state: 'off'
+  actions:
+  - target:
+      entity_id: input_boolean.dryer_running
+    action: input_boolean.turn_on
+  - data:
+      title: "\U0001F300 Dryer Started"
+      message: The dryer has started.
+    action: notify.notify
+  mode: single
+- id: '1775416043605'
+  alias: Dryer - Finished
+  description: Detects when the dryer finishes based on power consumption dropping
+    below 10W for 1 minute
+  triggers:
+  - below: 10
+    entity_id: sensor.dryer_power_2
+    for:
+      minutes: 1
+    platform: numeric_state
+  conditions:
+  - condition: state
+    entity_id: input_boolean.dryer_running
+    state: 'on'
+  actions:
+  - target:
+      entity_id: input_boolean.dryer_running
+    action: input_boolean.turn_off
+  - data:
+      message: The dryer is done! Don't forget to take out the laundry.
+      title: ✅ Dryer Finished
+    action: notify.notify
+  mode: single
+- id: '1775419343821'
+  alias: Dishwasher – set delayed start from time picker
+  description: When input_datetime.dishwasher_start_time is changed, calculate the
+    seconds until that time and set number.dishwasher_start_in_relative accordingly.
+  triggers:
+  - platform: state
+    entity_id: input_datetime.dishwasher_start_time
+  actions:
+  - target:
+      entity_id: number.dishwasher_start_in_relative
+    data:
+      value: "{% set target = today_at(states('input_datetime.dishwasher_start_time'))
+        %}\n{% if target <= now() %}\n  {% set target = target + timedelta(days=1)
+        %}\n{% endif %}\n{{ ((target - now()).total_seconds()) | int }}"
+    action: number.set_value
+  mode: single
+- id: '1775420027230'
+  alias: Towel Heater — sync timer with switch
+  description: Start the countdown timer when the towel heater turns on, and cancel
+    it when it turns off.
+  triggers:
+  - platform: state
+    entity_id: switch.shelly_pc
+    to: 'on'
+  - platform: state
+    entity_id: switch.shelly_pc
+    to: 'off'
+  actions:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: switch.shelly_pc
+        state: 'on'
+      sequence:
+      - target:
+          entity_id: timer.towel_heater_timer
+        data:
+          duration: 00:15:00
+        action: timer.start
+    - conditions:
+      - condition: state
+        entity_id: switch.shelly_pc
+        state: 'off'
+      sequence:
+      - target:
+          entity_id: timer.towel_heater_timer
+        action: timer.cancel
+  mode: restart
+- id: '1775496896293'
+  alias: WTW – humidity step control
+  description: 'Controls WTW ventilation step (1–3) based on bathroom humidity with
+    hysteresis and a post-shower hold.
+
+
+    Step ladder:
+
+    - >92% → step 3 (shower detected). Holds at step 3 for 30 min before dropping
+    back to 2, preventing premature step-down from sensor bounce. A new shower peak
+    restarts the 30-min hold.
+
+    - >80% AND currently at step 1 → step 2 (moderate humidity rise).
+
+    - <65% → step 1 (threshold lowered from original 75—baseline humidity sits at
+    ~68–72% so 75% was never reached in practice).
+
+
+    The ''below 85'' trigger was removed: step 3→2 is now handled inside the step-3
+    sequence rather than as a separate trigger.'
+  triggers:
+  - platform: numeric_state
+    entity_id: sensor.thermometer_bathroom_humidity
+    above: 92
+  - platform: numeric_state
+    entity_id: sensor.thermometer_bathroom_humidity
+    above: 80
+  - platform: numeric_state
+    entity_id: sensor.thermometer_bathroom_humidity
+    below: 65
+  actions:
+  - choose:
+    - conditions:
+      - condition: numeric_state
+        entity_id: sensor.thermometer_bathroom_humidity
+        above: 92
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.wtw_wtw_modbus_step_setting
+        data:
+          value: '3'
+      - delay: 00:30:00
+      - action: number.set_value
+        target:
+          entity_id: number.wtw_wtw_modbus_step_setting
+        data:
+          value: '2'
+    - conditions:
+      - condition: numeric_state
+        entity_id: sensor.thermometer_bathroom_humidity
+        above: 80
+      - condition: numeric_state
+        entity_id: number.wtw_wtw_modbus_step_setting
+        below: 1.5
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.wtw_wtw_modbus_step_setting
+        data:
+          value: '2'
+    - conditions:
+      - condition: numeric_state
+        entity_id: sensor.thermometer_bathroom_humidity
+        below: 65
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.wtw_wtw_modbus_step_setting
+        data:
+          value: '1'
+  mode: restart
+- id: '1775498317615'
+  alias: Towel heater – cheapest 3 blocks
+  description: 'Turns the towel heater on during the 3 cheapest 15-minute EPEX Spot
+    blocks of the day, with a guaranteed night slot. Selection: 1 cheapest block from
+    00:00–07:00 + 2 cheapest blocks from 07:00–24:00. Runs every 15 minutes to check
+    whether the current block is one of the 3 selected ones. Uses input_boolean.towel_heater_auto_on_price_schedule
+    as a flag to avoid turning off a manually-switched heater.'
+  triggers:
+  - minutes: /15
+    seconds: '5'
+    trigger: time_pattern
+  - event: start
+    trigger: homeassistant
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ in_cheap_block }}'
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.shelly_pc
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.towel_heater_auto_on_price_schedule
+    default:
+    - if:
+      - condition: state
+        entity_id: input_boolean.towel_heater_auto_on_price_schedule
+        state: 'on'
+      then:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.shelly_pc
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.towel_heater_auto_on_price_schedule
+  mode: single
+  variables:
+    price_entity: sensor.merged_power_price
+    prices: '{{ state_attr(price_entity, ''data'') | default([], true) }}'
+    today_date: '{{ now().date().isoformat() }}'
+    night_blocks: "{% set out = namespace(v=[]) %}\n{% for b in prices %}\n  {% set
+      s = as_local(as_datetime(b['start_time'])) %}\n  {% if s.date().isoformat()
+      == today_date and s.hour < 7 %}\n    {% set out.v = out.v + [dict(start=b['start_time'],
+      price=b['price_per_kwh'] | float)] %}\n  {% endif %}\n{% endfor %}\n{{ out.v
+      | sort(attribute='price') }}"
+    day_blocks: "{% set out = namespace(v=[]) %}\n{% for b in prices %}\n  {% set
+      s = as_local(as_datetime(b['start_time'])) %}\n  {% if s.date().isoformat()
+      == today_date and s.hour >= 7 %}\n    {% set out.v = out.v + [dict(start=b['start_time'],
+      price=b['price_per_kwh'] | float)] %}\n  {% endif %}\n{% endfor %}\n{{ out.v
+      | sort(attribute='price') }}"
+    selected_blocks: '{{ (night_blocks[:1] + day_blocks[:2]) }}'
+    now_ts: '{{ now().timestamp() | float }}'
+    in_cheap_block: "{% set hit = namespace(v=false) %}\n{% for b in selected_blocks
+      %}\n  {% set s = as_timestamp(as_datetime(b['start'])) | float %}\n  {% if now_ts
+      >= s and now_ts < s + 900 %}\n    {% set hit.v = true %}\n  {% endif %}\n{%
+      endfor %}\n{{ hit.v }}"
+- id: '1776623658856'
+  alias: TV Bedtime Lock — Enforce
+  description: When TV bedtime lock is active, turn off the TV whenever it turns on.
+  triggers:
+  - platform: state
+    entity_id: media_player.lg_webos_tv_ef9509
+    to:
+    - 'on'
+    - playing
+    - paused
+  conditions:
+  - condition: state
+    entity_id: input_boolean.tv_bedtime_lock
+    state: 'on'
+  actions:
+  - action: notify.mobile_app_ollie_iphone
+    data:
+      title: "\U0001F4FA TV Bedtime Lock"
+      message: The TV was turned on and has been switched off.
+  - action: notify.mobile_app_iphone_carla
+    data:
+      title: "\U0001F4FA TV Bedtime Lock"
+      message: The TV was turned on and has been switched off.
+  - action: script.turn_off_tv
+  mode: single
+- id: '1776623668272'
+  alias: TV Bedtime Lock — Auto Disable
+  description: Automatically disable the TV bedtime lock at the configured wake-up
+    time.
+  triggers:
+  - at: input_datetime.tv_lock_until
+    platform: time
+  conditions:
+  - condition: state
+    entity_id: input_boolean.tv_bedtime_lock
+    state: 'on'
+  actions:
+  - data:
+      entity_id: input_boolean.tv_bedtime_lock
+    action: input_boolean.turn_off
+  mode: single
+- id: '1778951929119'
+  alias: Blue Thunder - force smart charging on plug-in
+  description: 'Safety net: when the Tesla connects to the Wall Connector while smart
+    charging protection is OFF, force it back on and notify. Prevents accidental high-price
+    charging if someone forgot to re-enable protection. Triggers on both the binary
+    connected sensor and the VIN sensor for redundancy in case one is unreliable.'
+  triggers:
+  - entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+    platform: state
+    to: 'on'
+  - entity_id: sensor.wall_connector_vehicle
+    platform: state
+    to: 5YJ3E7EB8MF815443
+  conditions:
+  - condition: state
+    entity_id: input_boolean.blue_thunder_smart_charging_enabled
+    state: 'off'
+  actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.blue_thunder_smart_charging_enabled
+  - action: notify.send_message
+    data:
+      message: 'Blue Thunder: car plugged in with price protection OFF. Auto-armed.'
+      title: ⚠️ Smart charging re-enabled
+    target:
+      entity_id: notify.ollie_iphone
+  mode: single
+- id: '1778951937294'
+  alias: Blue Thunder - re-arm smart charging on disconnect
+  description: Whenever the car disconnects from the Wall Connector, ensure smart
+    charging is enabled for the next session. This way disabling the input_boolean
+    only acts as a one-shot override per charging session — it never silently stays
+    off for the next plug-in.
+  triggers:
+  - entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+    platform: state
+    to: 'off'
+  - entity_id: sensor.wall_connector_vehicle
+    from: 5YJ3E7EB8MF815443
+    platform: state
+  conditions:
+  - condition: state
+    entity_id: input_boolean.blue_thunder_smart_charging_enabled
+    state: 'off'
+  actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.blue_thunder_smart_charging_enabled
+  mode: single
+- id: '1781273502638'
+  alias: "\U0001FAA9 Disco Mode — Living Room"
+  description: 'When input_boolean.disco_mode turns on: snapshot every living-area
+    light, switch off the ones that are not in the disco (dining ceiling, living ceiling,
+    kitchen spots, the 2 KAJPLATS wall spots, wall light 2), then run the colour lights
+    (Wall Lights, Pantry, Playroom and the 3 dining table spots). Every step re-reads
+    the Disco helpers, so they can be changed while it runs: input_select.disco_style
+    (Random = each light its own colour; Together = all the same colour; Chase = colours
+    walk round the lights; Strobe = all one colour, blinking, no fade), input_number.disco_speed
+    (seconds per step), disco_fade (fade time, capped at the speed), disco_brightness,
+    disco_colour_intensity (saturation: 100 = vivid, 30 = pastel), disco_flash (sparkle:
+    at 100, half of the lights dip to 15% on each step; at 0 none do). When turned
+    off (or after 1h auto-off): restore all living-area lights from the snapshot scene.'
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.disco_mode
+    to: 'on'
+    id: start
+  - trigger: state
+    entity_id: input_boolean.disco_mode
+    to: 'off'
+    id: stop
+  - trigger: state
+    entity_id: input_boolean.disco_mode
+    to: 'on'
+    for:
+      hours: 1
+    id: auto_off
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: start
+      sequence:
+      - alias: Snapshot every living-area light (colour and white)
+        action: scene.create
+        data:
+          scene_id: pre_disco_living
+          snapshot_entities:
+          - light.light_living_wall1up_light
+          - light.signify_netherlands_b_v_lcl006_light
+          - light.light_playroom_ceiling_light
+          - light.living_area_dining_spot_1
+          - light.living_area_dining_spot_2
+          - light.living_area_dining_spot_3
+          - light.silicon_labs_ezsp_lights_dinning_ceiling
+          - light.silicon_labs_ezsp_lights_living_ceiling
+          - light.kajplats_gu10_ws_575lm
+          - light.kajplats_gu10_ws_575lm_2
+          - light.wall_light_2_light
+          - light.philips_929003045001_01_light_2
+          - light.philips_929003045001_01_light_3
+          - light.philips_929003045001_02_light
+          - light.philips_929003045001_02_light_3
+          - light.philips_929003045001_03_light
+          - light.philips_929003045001_03_light_2
+      - alias: Turn off the living-area lights that are not in the disco
+        action: light.turn_off
+        target:
+          entity_id:
+          - light.silicon_labs_ezsp_lights_dinning_ceiling
+          - light.silicon_labs_ezsp_lights_living_ceiling
+          - light.lights_kitchen_ceiling_helper
+          - light.kajplats_gu10_ws_575lm
+          - light.kajplats_gu10_ws_575lm_2
+          - light.wall_light_2_light
+        data:
+          transition: 1
+      - alias: 'Colour loop: Random / Together / Chase / Strobe'
+        repeat:
+          while:
+          - condition: state
+            entity_id: input_boolean.disco_mode
+            state: 'on'
+          sequence:
+          - alias: Read the disco settings (changeable while it runs)
+            variables:
+              step: '{{ repeat.index }}'
+              style: '{{ states(''input_select.disco_style'') }}'
+              speed: '{{ states(''input_number.disco_speed'') | float(1.5) }}'
+              fade: '{{ states(''input_number.disco_fade'') | float(1) }}'
+              bri: '{{ states(''input_number.disco_brightness'') | float(100) }}'
+              sat: '{{ states(''input_number.disco_colour_intensity'') | float(100)
+                | int }}'
+              flash: '{{ states(''input_number.disco_flash'') | float(0) }}'
+              base_hue: '{{ range(0, 360) | random }}'
+          - action: light.turn_on
+            target:
+              entity_id: light.light_living_wall1up_light
+            data:
+              brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0, 100)
+                | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max }}{% else
+                %}{{ full }}{% endif %}'
+              hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step * 45
+                + 0 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                }}, {{ sat }}]{% endif %}'
+              transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min }}'
+          - action: light.turn_on
+            target:
+              entity_id: light.signify_netherlands_b_v_lcl006_light
+            data:
+              brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0, 100)
+                | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max }}{% else
+                %}{{ full }}{% endif %}'
+              hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step * 45
+                + 1 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                }}, {{ sat }}]{% endif %}'
+              transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min }}'
+          - action: light.turn_on
+            target:
+              entity_id: light.light_playroom_ceiling_light
+            data:
+              brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0, 100)
+                | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max }}{% else
+                %}{{ full }}{% endif %}'
+              hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step * 45
+                + 2 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                }}, {{ sat }}]{% endif %}'
+              transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min }}'
+          - action: light.turn_on
+            target:
+              entity_id: light.living_area_dining_spot_1
+            data:
+              brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0, 100)
+                | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max }}{% else
+                %}{{ full }}{% endif %}'
+              hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step * 45
+                + 3 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                }}, {{ sat }}]{% endif %}'
+              transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min }}'
+          - action: light.turn_on
+            target:
+              entity_id: light.living_area_dining_spot_2
+            data:
+              brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0, 100)
+                | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max }}{% else
+                %}{{ full }}{% endif %}'
+              hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step * 45
+                + 4 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                }}, {{ sat }}]{% endif %}'
+              transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min }}'
+          - action: light.turn_on
+            target:
+              entity_id: light.living_area_dining_spot_3
+            data:
+              brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0, 100)
+                | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max }}{% else
+                %}{{ full }}{% endif %}'
+              hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step * 45
+                + 5 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                }}, {{ sat }}]{% endif %}'
+              transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min }}'
+          - delay:
+              milliseconds: '{{ (speed * 1000) | int }}'
+    - conditions:
+      - condition: trigger
+        id: stop
+      sequence:
+      - alias: Restore every living-area light from the snapshot
+        action: scene.turn_on
+        target:
+          entity_id: scene.pre_disco_living
+        data:
+          transition: 2
+        continue_on_error: true
+      - delay:
+          seconds: 2
+      - alias: 'Restore again: a Zigbee light sometimes misses the first command'
+        action: scene.turn_on
+        target:
+          entity_id: scene.pre_disco_living
+        data:
+          transition: 1
+        continue_on_error: true
+    - conditions:
+      - condition: trigger
+        id: auto_off
+      sequence:
+      - alias: Auto-off after 1 hour
+        action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.disco_mode
+  mode: restart
+- id: '1782574109668'
+  alias: Venus Battery Price Planner
+  description: 'Applies the price-arbitrage plan from sensor.venus_action (which honors
+    the master toggle and the Heuristic/Optimal strategy) to the Marstek Venus via
+    Modbus TCP (RS485 control mode + force mode + power setpoints). Charges in cheap
+    slots, discharges in expensive slots, standby otherwise. When the master toggle
+    is switched off, releases RS485 control so the battery falls back to its own configured
+    work mode. Re-issues every 15 min. NOTE: Modbus force mode has NO auto-expiry;
+    automation.venus_actuation_watchdog guards against stuck states.'
+  triggers:
+  - id: tick
+    minutes: /15
+    trigger: time_pattern
+  - entity_id: sensor.venus_action
+    id: plan_changed
+    trigger: state
+  - entity_id: input_boolean.venus_auto_planner
+    id: disabled
+    to: 'off'
+    trigger: state
+  - trigger: state
+    entity_id: sensor.venus_lp_plan
+    attribute: solved_at
+    id: lp_resolved
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: disabled
+      sequence:
+      - action: select.select_option
+        data:
+          option: standby
+        target:
+          entity_id: select.marstek_venus_modbus_force_mode
+      - action: switch.turn_off
+        target:
+          entity_id: switch.marstek_venus_modbus_rs485_control_mode
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.venus_auto_planner
+        state: 'on'
+      - condition: state
+        entity_id: sensor.venus_action
+        state: charge
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.marstek_venus_modbus_rs485_control_mode
+      - action: number.set_value
+        target:
+          entity_id: number.marstek_venus_modbus_set_charge_power
+        data:
+          value: '{% set s=states(''input_select.venus_strategy'') %}{% set p=state_attr(''sensor.venus_lp_plan'',''plan'')
+            %}{% set a=state_attr(''sensor.venus_lp_plan'',''anchor'') %}{% set i=(((now()-as_datetime(a)).total_seconds()/900)|int)
+            if a else -1 %}{% set lp = s==''Optimal (LP)'' and p and a and 0<=i<(p|length)
+            and ''power_w'' in p[i] %}{% set w = (p[i].power_w|abs) if lp else states(''input_number.venus_charge_power'')|float(2500)
+            %}{{ [ [ (w/50)|round*50, 50 ]|max, 2500 ]|min }}'
+      - action: select.select_option
+        data:
+          option: charge
+        target:
+          entity_id: select.marstek_venus_modbus_force_mode
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.venus_auto_planner
+        state: 'on'
+      - condition: state
+        entity_id: sensor.venus_action
+        state: discharge
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.marstek_venus_modbus_rs485_control_mode
+      - action: number.set_value
+        target:
+          entity_id: number.marstek_venus_modbus_set_discharge_power
+        data:
+          value: '{% set s=states(''input_select.venus_strategy'') %}{% set p=state_attr(''sensor.venus_lp_plan'',''plan'')
+            %}{% set a=state_attr(''sensor.venus_lp_plan'',''anchor'') %}{% set i=(((now()-as_datetime(a)).total_seconds()/900)|int)
+            if a else -1 %}{% set lp = s==''Optimal (LP)'' and p and a and 0<=i<(p|length)
+            and ''power_w'' in p[i] %}{% set w = (p[i].power_w|abs) if lp else states(''input_number.venus_discharge_power'')|float(800)
+            %}{{ [ [ (w/50)|round*50, 50 ]|max, 2500 ]|min }}'
+      - action: select.select_option
+        data:
+          option: discharge
+        target:
+          entity_id: select.marstek_venus_modbus_force_mode
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.venus_auto_planner
+        state: 'on'
+      - condition: state
+        entity_id: sensor.venus_action
+        state: idle
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.marstek_venus_modbus_rs485_control_mode
+      - action: select.select_option
+        data:
+          option: standby
+        target:
+          entity_id: select.marstek_venus_modbus_force_mode
+  mode: restart
+- id: '1782750566733'
+  alias: HP Mode Manager
+  description: 'Single owner of the heat pump mode: applies the Heat/Cool/Off plan
+    from input_select.hvac_season (live unless input_boolean.hp_manager_dry_run is
+    on, which only logs the plan). Valves: GF=ground_floor_heating_switch_switch,
+    FF=stepper 4/6/7/8. 2026-11-14: removed binary_sensor.heat_pump_v2_cooling_status
+    as trigger (LG register 10009 reads 1 permanently on this unit; cooling is detected
+    via select.heat_pump_v2_operation_mode).'
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_select.hvac_season
+    - input_select.cool_zones
+    - input_select.cool_schedule
+    - switch.heat_pump_v2_dhw_on_off
+    - select.heat_pump_v2_operation_mode
+    - switch.ground_floor_heating_switch_switch
+    - switch.stepper_test_switch_4
+    - switch.stepper_test_switch_6
+    - switch.stepper_test_switch_7
+    - switch.stepper_test_switch_8
+  - trigger: time_pattern
+    minutes: /5
+  - trigger: homeassistant
+    event: start
+  conditions: []
+  actions:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.hp_intent
+    data:
+      option: '{{ intent }}'
+  - if:
+    - condition: template
+      value_template: '{{ not dry and not dhw_running }}'
+    then:
+    - choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ season == ''Off'' }}'
+        sequence:
+        - action: automation.turn_off
+          target:
+            entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+          data:
+            stop_actions: false
+        - action: automation.turn_off
+          target:
+            entity_id: automation.cooling_auto_start_stop
+          data:
+            stop_actions: false
+        - action: climate.turn_off
+          target:
+            entity_id:
+            - climate.bathroom
+            - climate.bedroom1
+            - climate.bedroom2
+            - climate.bedroom3
+            - climate.ground_floor_2
+        - action: select.select_option
+          target:
+            entity_id: select.heat_pump_v2_operation_mode
+          data:
+            option: Heating
+      - conditions:
+        - condition: template
+          value_template: '{{ season == ''Heating'' }}'
+        sequence:
+        - action: automation.turn_off
+          target:
+            entity_id: automation.cooling_auto_start_stop
+          data:
+            stop_actions: false
+        - action: automation.turn_on
+          target:
+            entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+        - action: select.select_option
+          target:
+            entity_id: select.heat_pump_v2_operation_mode
+          data:
+            option: Heating
+        - action: select.select_option
+          target:
+            entity_id: select.heat_pump_v2_control_method
+          data:
+            option: Water inlet temp. control
+        - action: climate.turn_on
+          target:
+            entity_id:
+            - climate.bathroom
+            - climate.bedroom1
+            - climate.bedroom2
+            - climate.bedroom3
+            - climate.ground_floor_2
+      - conditions:
+        - condition: template
+          value_template: '{{ season == ''Cooling'' }}'
+        sequence:
+        - action: automation.turn_off
+          target:
+            entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+          data:
+            stop_actions: false
+        - action: automation.turn_on
+          target:
+            entity_id: automation.cooling_auto_start_stop
+        - if:
+          - condition: template
+            value_template: '{{ sched == ''Continuous'' }}'
+          then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.cooling_week_mode
+          else:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.cooling_week_mode
+        - action: climate.turn_off
+          target:
+            entity_id:
+            - climate.bathroom
+            - climate.bedroom1
+            - climate.bedroom2
+            - climate.bedroom3
+            - climate.ground_floor_2
+        - if:
+          - condition: template
+            value_template: '{{ cooling_active }}'
+          then:
+          - choose:
+            - conditions:
+              - condition: state
+                entity_id: input_select.cool_zones
+                state: Ground floor
+              sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id:
+                  - switch.ground_floor_heating_switch_switch
+              - action: switch.turn_off
+                target:
+                  entity_id:
+                  - switch.stepper_test_switch_4
+                  - switch.stepper_test_switch_6
+                  - switch.stepper_test_switch_7
+                  - switch.stepper_test_switch_8
+            - conditions:
+              - condition: state
+                entity_id: input_select.cool_zones
+                state: First floor
+              sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id:
+                  - switch.stepper_test_switch_4
+                  - switch.stepper_test_switch_6
+                  - switch.stepper_test_switch_7
+                  - switch.stepper_test_switch_8
+              - action: switch.turn_off
+                target:
+                  entity_id:
+                  - switch.ground_floor_heating_switch_switch
+            default:
+            - action: switch.turn_on
+              target:
+                entity_id:
+                - switch.ground_floor_heating_switch_switch
+                - switch.stepper_test_switch_4
+                - switch.stepper_test_switch_6
+                - switch.stepper_test_switch_7
+                - switch.stepper_test_switch_8
+          else:
+          - action: switch.turn_off
+            target:
+              entity_id:
+              - switch.ground_floor_heating_switch_switch
+              - switch.stepper_test_switch_4
+              - switch.stepper_test_switch_6
+              - switch.stepper_test_switch_7
+              - switch.stepper_test_switch_8
+  - if:
+    - condition: template
+      value_template: '{{ dry and intent != prev_intent }}'
+    then:
+    - action: persistent_notification.create
+      data:
+        notification_id: hp_mode_manager
+        title: HP Manager -> {{ intent }}
+        message: season={{ season }} sched={{ sched }} zones={{ zones_sel }} avg={{
+          avg_temp }} cooling_active={{ cooling_active }} zones_calling={{ zones_calling
+          }}
+  mode: restart
+  variables:
+    season: '{{ states(''input_select.hvac_season'') }}'
+    sched: '{{ states(''input_select.cool_schedule'') }}'
+    zones_sel: '{{ states(''input_select.cool_zones'') }}'
+    dhw_running: '{{ is_state(''switch.heat_pump_v2_dhw_on_off'',''on'') }}'
+    thermostats: '{{ [''climate.bathroom'',''climate.bedroom1'',''climate.bedroom2'',''climate.bedroom3'',''climate.ground_floor_2'']
+      }}'
+    real_heaters: '{{ [''switch.ground_floor_heating_switch_switch'',''switch.stepper_test_switch_4'',''switch.stepper_test_switch_6'',''switch.stepper_test_switch_7'',''switch.stepper_test_switch_8'']
+      }}'
+    gf_valve: switch.ground_floor_heating_switch_switch
+    ff_valves: '{{ [''switch.stepper_test_switch_4'',''switch.stepper_test_switch_6'',''switch.stepper_test_switch_7'',''switch.stepper_test_switch_8'']
+      }}'
+    cool_valves: '{% if zones_sel == ''Ground floor'' %}{{ [gf_valve] }}{% elif zones_sel
+      == ''First floor'' %}{{ ff_valves }}{% else %}{{ [gf_valve] + ff_valves }}{%
+      endif %}'
+    zones_calling: '{{ expand(real_heaters) | selectattr(''state'',''eq'',''on'')
+      | list | count > 0 }}'
+    avg_temp: '{{ expand(thermostats) | map(attribute=''attributes.current_temperature'')
+      | select(''is_number'') | list | average(0) | round(2) }}'
+    cooling_active: '{{ is_state(''select.heat_pump_v2_operation_mode'',''Cooling'')
+      }}'
+    should_cool: '{% if season != ''Cooling'' %}false{% elif sched == ''Continuous''
+      %}{{ (avg_temp|float(0) >= 24) or (cooling_active and avg_temp|float(0) > 22)
+      }}{% else %}{{ cooling_active }}{% endif %}'
+    intent: '{% if dhw_running %}dhw{% elif season==''Cooling'' and cooling_active
+      %}cooling{% elif season==''Heating'' and zones_calling %}heating{% else %}idle{%
+      endif %}'
+    thermostats_on: '{{ season == ''Heating'' }}'
+    hp_expected_on: '{{ (season==''Heating'' and zones_calling) or (season==''Cooling''
+      and should_cool) }}'
+    mode_target: '{% if season==''Cooling'' %}Cooling{% elif season==''Heating'' %}Heating{%
+      else %}unchanged{% endif %}'
+    valves_open: '{{ cool_valves if (season==''Cooling'' and should_cool) else []
+      }}'
+    prev_intent: '{{ states(''input_select.hp_intent'') }}'
+    dry: '{{ is_state(''input_boolean.hp_manager_dry_run'',''on'') }}'
+- id: '1782756612005'
+  alias: HP energy-by-mode tariff selector
+  description: Splits the real HP meter into per-mode energy via utility_meter tariff.
+    DHW flag > compressor off=standby/other > op-mode Cooling > Heating.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.heat_pump_v2_dhw_heating
+    - binary_sensor.heat_pump_v2_compressor_running
+    - select.heat_pump_v2_operation_mode
+  - trigger: homeassistant
+    event: start
+  conditions: []
+  actions:
+  - variables:
+      target: '{% if is_state(''binary_sensor.heat_pump_v2_dhw_heating'',''on'') %}dhw{%
+        elif is_state(''binary_sensor.heat_pump_v2_compressor_running'',''off'') %}other{%
+        elif is_state(''select.heat_pump_v2_operation_mode'',''Cooling'') %}cooling{%
+        else %}heating{% endif %}'
+  - condition: template
+    value_template: '{{ target != states(''select.hp_energy_by_mode'') }}'
+  - action: select.select_option
+    target:
+      entity_id: select.hp_energy_by_mode
+    data:
+      option: '{{ target }}'
+  mode: queued
+  max: 10
+- id: '1782939090066'
+  alias: Holiday Mode - activate
+  description: At Holiday Start datetime, turn on the holiday_mode toggle (holiday_mode_apply
+    does the rest).
+  triggers:
+  - trigger: time
+    at: input_datetime.holiday_start
+  conditions:
+  - condition: state
+    entity_id: input_boolean.holiday_mode
+    state: 'off'
+  actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.holiday_mode
+  mode: single
+- id: '1782939092295'
+  alias: Holiday Mode - deactivate
+  description: At Holiday End datetime, turn off the holiday_mode toggle (holiday_mode_apply
+    restores).
+  triggers:
+  - trigger: time
+    at: input_datetime.holiday_end
+  conditions:
+  - condition: state
+    entity_id: input_boolean.holiday_mode
+    state: 'on'
+  actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.holiday_mode
+  mode: single
+- id: '1782939095651'
+  alias: Holiday Mode - WTW bursts
+  description: While on holiday, ventilate at step 1 for two 2h bursts/day (08-10,
+    20-22), off (step 0) otherwise.
+  triggers:
+  - trigger: time
+    at:
+    - 08:00:00
+    - '10:00:00'
+    - '20:00:00'
+    - '22:00:00'
+  conditions:
+  - condition: state
+    entity_id: input_boolean.holiday_mode
+    state: 'on'
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ now().hour in [8, 20] }}'
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.wtw_wtw_modbus_step_setting
+        data:
+          value: 1
+    default:
+    - action: number.set_value
+      target:
+        entity_id: number.wtw_wtw_modbus_step_setting
+      data:
+        value: 0
+  mode: single
+- id: '1782939100310'
+  alias: Holiday Mode - pre-return reheat
+  description: 'Some hours before Holiday End, re-enable DHW planning, restore season,
+    and run one max DHW cycle so the house is ready on arrival. FIX (2026-10-16):
+    dhw_run_control_2 (and the replan automation) are re-enabled only AFTER the 1h
+    reheat cycle — enabling run control first let its top-of-the-hour default branch
+    switch DHW off mid-reheat.'
+  triggers:
+  - trigger: time
+    at: input_datetime.holiday_reheat_at
+  conditions:
+  - condition: state
+    entity_id: input_boolean.holiday_mode
+    state: 'on'
+  actions:
+  - action: automation.turn_on
+    target:
+      entity_id:
+      - automation.dhw_plan_cheapest_night_day_hours
+    note: Only the planner here. Run control is re-enabled at the end, otherwise its
+      default branch (DHW off outside planned slots) kills the reheat cycle at the
+      next top-of-the-hour tick.
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.hvac_season
+    data:
+      option: '{{ states(''input_select.holiday_prev_season'') if states(''input_select.holiday_prev_season'')
+        in [''Heating'',''Cooling'',''Off''] else ''Off'' }}'
+  - action: number.set_value
+    target:
+      entity_id: number.heat_pump_v2_dhw_target_temperature
+    data:
+      value: '{{ states(''input_number.dhw_temperature_max'')|int(58) }}'
+  - action: switch.turn_on
+    target:
+      entity_id: switch.heat_pump_v2_dhw_on_off
+  - delay:
+      hours: 1
+  - action: switch.turn_off
+    target:
+      entity_id: switch.heat_pump_v2_dhw_on_off
+  - action: automation.turn_on
+    target:
+      entity_id:
+      - automation.dhw_run_control_2
+      - automation.dhw_replan_day_if_shower_late
+    note: Re-enabled only after the 1h reheat cycle has finished.
+  mode: single
+- id: '1782939103283'
+  alias: Holiday Mode - presence simulation
+  description: While on holiday and presence sim enabled, irregularly toggle one random
+    light from the Holiday Presence Lights group between dusk and the cutoff; all
+    group lights off at cutoff or when disabled.
+  triggers:
+  - trigger: time_pattern
+    minutes: /13
+    id: tick
+  - trigger: time
+    at: input_datetime.presence_cutoff
+    id: lightsout
+  - trigger: state
+    entity_id: input_boolean.presence_simulation
+    to: 'off'
+    id: disabled
+  - trigger: state
+    entity_id: input_boolean.holiday_mode
+    to: 'off'
+    id: holiday_off
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - lightsout
+        - disabled
+      - condition: state
+        entity_id: input_boolean.holiday_mode
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.holiday_presence_lights
+      note: Only while on holiday. Without this check the 23:30 cutoff switched off
+        the living, kitchen and master bedroom lights every night at home.
+    - conditions:
+      - condition: trigger
+        id: holiday_off
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.holiday_presence_lights
+    - conditions:
+      - condition: trigger
+        id: tick
+      - condition: state
+        entity_id: input_boolean.holiday_mode
+        state: 'on'
+      - condition: state
+        entity_id: input_boolean.presence_simulation
+        state: 'on'
+      - condition: sun
+        after: sunset
+        after_offset: -00:20:00
+      - condition: time
+        before: input_datetime.presence_cutoff
+      - condition: template
+        value_template: '{{ range(100)|random < 55 }}'
+      sequence:
+      - variables:
+          members: '{{ state_attr(''light.holiday_presence_lights'',''entity_id'')
+            or [] }}'
+          pick: '{{ (members | random) if (members | length > 0) else ''none'' }}'
+      - condition: template
+        value_template: '{{ pick != ''none'' }}'
+      - action: light.toggle
+        target:
+          entity_id: '{{ pick }}'
+  mode: single
+- id: '1782939433534'
+  alias: Holiday Mode - apply
+  description: 'Single source of truth: when holiday_mode turns on run the start script,
+    when it turns off run the end script. Works for both the date automations and
+    the manual toggle/dashboard.'
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.holiday_mode
+    to: 'on'
+    id: 'on'
+  - trigger: state
+    entity_id: input_boolean.holiday_mode
+    to: 'off'
+    id: 'off'
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 'on'
+      sequence:
+      - action: script.holiday_mode_start
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - action: script.holiday_mode_end
+  mode: single
+- id: '1783063035106'
+  alias: Venus LP solver watchdog
+  description: Detects a stale or dead LP plan (the AppDaemon optimizer hung or stopped,
+    e.g. after an HA restart) and auto-restarts the AppDaemon app, then notifies.
+    Prevents the battery from silently sitting idle for hours when the solver dies.
+  triggers:
+  - trigger: state
+    entity_id: sensor.venus_lp_plan
+    to:
+    - unknown
+    - unavailable
+    for: 00:30:00
+    id: dead
+  - trigger: time_pattern
+    minutes: /15
+    id: stale_check
+  conditions:
+  - condition: template
+    value_template: '{% set sa = state_attr(''sensor.venus_lp_plan'',''solved_at'')
+      %}{{ sa is none or (now() - as_datetime(sa, now() - timedelta(days=1))).total_seconds()
+      > 2700 }}'
+  actions:
+  - action: hassio.addon_restart
+    data:
+      addon: a0d7b954_appdaemon
+  - action: persistent_notification.create
+    data:
+      notification_id: venus_solver_watchdog
+      title: 'Venus battery: optimizer auto-restarted'
+      message: 'The LP plan went stale (last solve: {{ state_attr(''sensor.venus_lp_plan'',''solved_at'')
+        }}). Restarted the AppDaemon app at {{ now().strftime(''%Y-%m-%d %H:%M'')
+        }}. The plan should refresh within ~3 minutes. If you see this repeatedly,
+        the solver isn''t recovering on its own.'
+  - delay: 00:03:00
+  mode: single
+- id: '1783092337079'
+  alias: Venus actuation watchdog
+  description: 'Self-heals when the battery doesn''t follow the planner (now actuated
+    via Modbus TCP). Escalation: (1) re-send the planner command, (2) reload the Marstek
+    Modbus integration and re-send, (3) push a notification. Re-checks hourly while
+    the problem persists. Also the safety net for Modbus force mode having no auto-expiry.'
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.venus_actuation_mismatch
+    to: 'on'
+    for: 00:03:00
+    id: mismatch
+  - trigger: time_pattern
+    minutes: '5'
+    id: hourly_recheck
+  conditions:
+  - condition: state
+    entity_id: binary_sensor.venus_actuation_mismatch
+    state: 'on'
+    for: 00:03:00
+  actions:
+  - alias: 'Step 1: re-send planner command'
+    action: automation.trigger
+    target:
+      entity_id: automation.venus_battery_price_planner
+  - wait_for_trigger:
+    - trigger: state
+      entity_id: binary_sensor.venus_actuation_mismatch
+      to: 'off'
+    timeout: 00:03:00
+    continue_on_timeout: true
+  - if:
+    - condition: state
+      entity_id: binary_sensor.venus_actuation_mismatch
+      state: 'off'
+    then:
+    - stop: Recovered after re-sending command
+  - alias: 'Step 2: reload Marstek Modbus integration'
+    action: homeassistant.reload_config_entry
+    target:
+      entity_id: sensor.marstek_venus_modbus_battery_soc
+  - delay: 00:01:30
+  - action: automation.trigger
+    target:
+      entity_id: automation.venus_battery_price_planner
+  - wait_for_trigger:
+    - trigger: state
+      entity_id: binary_sensor.venus_actuation_mismatch
+      to: 'off'
+    timeout: 00:03:00
+    continue_on_timeout: true
+  - if:
+    - condition: state
+      entity_id: binary_sensor.venus_actuation_mismatch
+      state: 'off'
+    then:
+    - action: persistent_notification.create
+      data:
+        notification_id: venus_actuation_watchdog
+        title: 'Venus battery: recovered after Modbus reload'
+        message: 'Battery wasn''t following the plan (intended: {{ states(''sensor.venus_action'')
+          }}). Reloading the Marstek Modbus integration fixed it at {{ now().strftime(''%Y-%m-%d
+          %H:%M'') }}.'
+    - stop: Recovered after integration reload
+  - alias: 'Step 3: alert'
+    action: notify.mobile_app_ollie_iphone
+    data:
+      title: ⚠️ Venus battery not responding
+      message: 'Battery is NOT following the plan (intended: {{ states(''sensor.venus_action'')
+        }}, force mode: {{ states(''select.marstek_venus_modbus_force_mode'') }},
+        RS485 control: {{ states(''switch.marstek_venus_modbus_rs485_control_mode'')
+        }}, power: {{ states(''sensor.marstek_venus_modbus_battery_power'') }} W).
+        Re-sending and reloading the Modbus integration didn''t help. Will retry hourly.'
+      data:
+        push:
+          interruption-level: time-sensitive
+  - action: persistent_notification.create
+    data:
+      notification_id: venus_actuation_watchdog
+      title: 'Venus battery: actuation failing'
+      message: Battery not following plan since {{ states.binary_sensor.venus_actuation_mismatch.last_changed.strftime('%H:%M')
+        }}. Command re-send and Modbus integration reload both failed. Retrying hourly.
+  mode: single
+  max_exceeded: silent
+- id: '1772276684633'
+  alias: Deterministic – heating strategy (15m EPEX total price, no LLM)
+  description: 'Price-driven heating strategy using EPEX Spot 15-min data. Modes:
+    hold/cheap_heat/preheat/coast. Improvements: EPEX price source, 30-min hysteresis
+    to prevent coast↔preheat churning, aggressive coast (-1°C zones, 26°C water),
+    morning comfort hold (06:00-09:00). Price source switched to sensor.merged_power_price
+    (EPEX+Nordpool merge, same row schema) on 2026-07-03; watched by automation.price_data_watchdog.'
+  triggers:
+  - minutes: /15
+    seconds: '2'
+    trigger: time_pattern
+  - event: start
+    trigger: homeassistant
+  conditions:
+  - condition: state
+    entity_id: input_boolean.heating_party_override
+    state: 'off'
+    alias: Skip while party override is on
+  actions:
+  - target:
+      entity_id: input_select.heating_strategy
+    data:
+      option: '{{ mode_decision }}'
+    action: input_select.select_option
+  - target:
+      entity_id: input_number.heating_threshold_expensive
+    data:
+      value: '{{ expensive_threshold | float(0) }}'
+    action: input_number.set_value
+  - target:
+      entity_id: input_number.heating_threshold_cheap
+    data:
+      value: '{{ cheap_threshold | float(0) }}'
+    action: input_number.set_value
+  - repeat:
+      for_each: '{{ zones }}'
+      sequence:
+      - variables:
+          ent: '{{ repeat.item.entity_id }}'
+          name: '{{ repeat.item.name }}'
+          zmin: '{{ repeat.item.min | float }}'
+          zmax: '{{ repeat.item.max | float }}'
+          zdef: '{{ repeat.item.default | float }}'
+          current_sp: '{{ state_attr(ent, ''temperature'') | float(zdef) }}'
+          mode_offset: "{% if mode_decision in ['preheat', 'cheap_heat'] %}\n  {%
+            if name == 'ground_floor_2' %} 1.0 {% else %} 0.5 {% endif %}\n{% elif
+            mode_decision == 'coast' %}\n  -1.0\n{% else %}\n  0.0\n{% endif %}"
+          raw_target: '{{ zdef + (mode_offset | float(0)) }}'
+          within_delta: '{% set t = raw_target | float %} {% set lo = current_sp -
+            2.0 %} {% set hi = current_sp + 2.0 %} {{ [hi, [lo, t] | max] | min }}'
+          final_target: '{% set v = within_delta | float %} {% set v = [zmax, [zmin,
+            v] | max] | min %} {{ (v * 2) | round(0) / 2 }}'
+      - target:
+          entity_id: '{{ ent }}'
+        data:
+          temperature: '{{ final_target }}'
+        action: climate.set_temperature
+  - target:
+      entity_id: number.heat_pump_v2_target_temperature
+    data:
+      value: '{{ water_temp_clamped }}'
+    action: number.set_value
+  mode: single
+  variables:
+    price_entity: sensor.merged_power_price
+    prices: '{{ state_attr(price_entity, ''data'') | default([], true) }}'
+    now_ts: '{{ now().timestamp() | float }}'
+    window_hours: 6
+    window_end_ts: '{{ (now() + timedelta(hours=window_hours)).timestamp() | float
+      }}'
+    default_other: 18
+    default_ground: 19
+    zones:
+    - name: bathroom
+      entity_id: climate.bathroom
+      min: 17
+      max: 22
+      default: '{{ default_other }}'
+    - name: bedroom1
+      entity_id: climate.bedroom1
+      min: 16
+      max: 23
+      default: '{{ default_other }}'
+    - name: bedroom2
+      entity_id: climate.bedroom2
+      min: 16
+      max: 23
+      default: '{{ default_other }}'
+    - name: bedroom3
+      entity_id: climate.bedroom3
+      min: 16
+      max: 23
+      default: '{{ default_other }}'
+    - name: ground_floor_2
+      entity_id: climate.ground_floor_2
+      min: 17
+      max: 21
+      default: '{{ default_ground }}'
+    now_price: '{{ states(price_entity) | float(0) }}'
+    window_rows: "{% set n = now_ts | float(0) %} {% set w = window_end_ts | float(0)
+      %} {% set out = namespace(v=[]) %} {% for b in prices %}\n  {% set s = as_timestamp(as_datetime(b['start_time']))
+      | float(0) %}\n  {% set e = as_timestamp(as_datetime(b['end_time'])) | float(0)
+      %}\n  {% if e > n and s < w %}\n    {% set p = b['price_per_kwh'] | float(0)
+      %}\n    {% set out.v = out.v + [ dict(s=s, start=b['start_time'], price=p) ]
+      %}\n  {% endif %}\n{% endfor %} {{ out.v | sort(attribute='s') }}"
+    window_count: '{{ window_rows | length }}'
+    block_seconds: 900
+    window_bad_gaps: "{% set r = window_rows %} {% set bad = namespace(c=0) %} {%
+      for i in range(0, (r|length - 1)) %}\n  {% set delta = (r[i+1].s - r[i].s) %}\n
+      \ {% if (delta - block_seconds) | abs > 1 %}\n    {% set bad.c = bad.c + 1 %}\n
+      \ {% endif %}\n{% endfor %} {{ bad.c }}"
+    expensive_threshold: "{% set xs = window_rows | map(attribute='price') | list
+      %} {% if xs | length < 8 %}\n  {{ 999999 }}\n{% else %}\n  {% set srt = xs |
+      sort %}\n  {% set idx = (0.75 * (srt|length - 1)) | round(0) | int %}\n  {{
+      srt[idx] }}\n{% endif %}"
+    cheap_threshold: "{% set xs = window_rows | map(attribute='price') | list %} {%
+      if xs | length < 8 %}\n  {{ -999999 }}\n{% else %}\n  {% set srt = xs | sort
+      %}\n  {% set idx = (0.25 * (srt|length - 1)) | round(0) | int %}\n  {{ srt[idx]
+      }}\n{% endif %}"
+    now_is_cheap: '{{ (now_price | float(0)) <= (cheap_threshold | float(-999999))
+      }}'
+    now_is_expensive: '{{ (now_price | float(0)) >= (expensive_threshold | float(999999))
+      }}'
+    expensive_soon: "{% set n = now_ts | float(0) %} {% set soon_end = (now() + timedelta(hours=2)).timestamp()
+      | float %} {% set hit = namespace(v=false) %} {% for r in window_rows %}\n  {%
+      if r.s >= n and r.s < soon_end %}\n    {% if r.price >= (expensive_threshold
+      | float(999999)) %}\n      {% set hit.v = true %}\n    {% endif %}\n  {% endif
+      %}\n{% endfor %} {{ hit.v }}"
+    morning_comfort: '{{ now().hour >= 6 and now().hour < 9 }}'
+    current_mode: '{{ states(''input_select.heating_strategy'') }}'
+    mode_age_minutes: '{{ ((now().timestamp() - states.input_select.heating_strategy.last_changed.timestamp())
+      / 60) | round(1) }}'
+    raw_mode_decision: "{% if window_count | int < 8 %}\n  hold\n{% elif now_is_expensive
+      %}\n  coast\n{% elif now_is_cheap %}\n  cheap_heat\n{% elif expensive_soon %}\n
+      \ preheat\n{% else %}\n  hold\n{% endif %}"
+    mode_decision: "{% if morning_comfort %}\n  hold\n{% elif (mode_age_minutes |
+      float(999)) < 30 and (\n  (current_mode == 'coast' and raw_mode_decision in
+      ['preheat', 'cheap_heat']) or\n  (current_mode in ['preheat', 'cheap_heat']
+      and raw_mode_decision == 'coast')\n) %}\n  {{ current_mode }}\n{% else %}\n
+      \ {{ raw_mode_decision }}\n{% endif %}"
+    water_temp_target: "{% set base = 30.0 %}\n{% if mode_decision in ['preheat',
+      'cheap_heat'] %}\n  {{ base + 2.0 }}\n{% elif mode_decision == 'coast' %}\n
+      \ {{ base - 4.0 }}\n{% else %}\n  {{ base }}\n{% endif %}"
+    water_temp_clamped: '{% set v = water_temp_target | float(30) %} {% set v = [35,
+      [25, v] | max] | min %} {{ (v * 2) | round(0) / 2 }}'
+    window_xs: '{{ window_rows | map(attribute=''price'') | list }}'
+    window_min: '{% set xs = window_xs %} {% if xs|length == 0 %} none {% else %}
+      {{ xs | min }} {% endif %}'
+    window_max: '{% set xs = window_xs %} {% if xs|length == 0 %} none {% else %}
+      {{ xs | max }} {% endif %}'
+    window_avg: "{% set xs = window_xs %} {% if xs|length == 0 %}\n  none\n{% else
+      %}\n  {{ (xs | sum) / (xs | length) }}\n{% endif %}"
+    window_end_str: '{{ (now() + timedelta(hours=window_hours)).strftime(''%H:%M'')
+      }}'
+    now_price_str: '{{ (now_price | float(0)) | round(5) }}'
+    expensive_threshold_str: '{{ (expensive_threshold | float(0)) | round(5) }}'
+    cheap_threshold_str: '{{ (cheap_threshold | float(0)) | round(5) }}'
+    window_min_str: '{% if window_min is none %}n/a{% else %}{{ (window_min | float)
+      | round(5) }}{% endif %}'
+    window_avg_str: '{% if window_avg is none %}n/a{% else %}{{ (window_avg | float)
+      | round(5) }}{% endif %}'
+    window_max_str: '{% if window_max is none %}n/a{% else %}{{ (window_max | float)
+      | round(5) }}{% endif %}'
+    low_blocks: "{% set rows = window_rows | sort(attribute='price') %} {% set out
+      = namespace(v=[]) %} {% for r in rows[:4] %}\n  {% set out.v = out.v + [ as_local(as_datetime(r.start)).strftime('%H:%M')
+      ~ '=' ~ (r.price | round(5)) ] %}\n{% endfor %} {{ out.v | join(', ') if out.v|length
+      else '(none)' }}"
+    high_blocks: "{% set rows = window_rows | sort(attribute='price', reverse=true)
+      %} {% set out = namespace(v=[]) %} {% for r in rows[:4] %}\n  {% set out.v =
+      out.v + [ as_local(as_datetime(r.start)).strftime('%H:%M') ~ '=' ~ (r.price
+      | round(5)) ] %}\n{% endfor %} {{ out.v | join(', ') if out.v|length else '(none)'
+      }}"
+    debug_bad: '{{ (window_count | int < 8) or (window_bad_gaps | int > 0) }}'
+- id: '1783101691884'
+  alias: Frost guard – force Heating when house too cold
+  description: Safety net for winter absences (Season Off provides no frost protection).
+    If the house drops below 10°C indoors while it is below 5°C outside (heat pump
+    v2 outdoor sensor) and the season is Off, flip hvac_season to Heating so hp_mode_manager
+    restores heat, and notify.
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.thermometer_living_temperature
+    - sensor.thermo_lili_new_temperature
+    below: 10
+    for:
+      minutes: 15
+    id: indoor_cold
+  - trigger: numeric_state
+    entity_id: sensor.heat_pump_v2_outside_temperature
+    below: 5
+    for:
+      minutes: 15
+    id: outdoor_cold
+  conditions:
+  - condition: numeric_state
+    entity_id: sensor.heat_pump_v2_outside_temperature
+    below: 5
+  - condition: or
+    conditions:
+    - condition: numeric_state
+      entity_id: sensor.thermometer_living_temperature
+      below: 10
+    - condition: numeric_state
+      entity_id: sensor.thermo_lili_new_temperature
+      below: 10
+  - condition: state
+    entity_id: input_select.hvac_season
+    state: 'Off'
+  actions:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.hvac_season
+    data:
+      option: Heating
+  - action: persistent_notification.create
+    data:
+      notification_id: frost_guard
+      title: "\U0001F976 Frost guard activated"
+      message: 'Indoor temp dropped below 10°C (living: {{ states(''sensor.thermometer_living_temperature'')
+        }}°C, Lili: {{ states(''sensor.thermo_lili_new_temperature'') }}°C) with {{
+        states(''sensor.heat_pump_v2_outside_temperature'') | round(1) }}°C outside.
+        hvac_season switched Off → Heating so hp_mode_manager restores heat. If you''re
+        on holiday, Holiday Mode stays on — review when back.'
+  mode: single
+- id: '1783111342129'
+  alias: Venus LP – post-restart solver health check
+  description: After every HA start (e.g. an upgrade), verify the AppDaemon LP solver
+    came back within 12 minutes. If the plan is unavailable or solved_at is stale,
+    restart the AppDaemon app immediately instead of waiting for the 30-45 min solver
+    watchdog. Covers the 2026-07-02 failure mode where AppDaemon reconnected but never
+    restarted its apps.
+  triggers:
+  - trigger: homeassistant
+    event: start
+  conditions: []
+  actions:
+  - delay: 00:12:00
+  - if:
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: sensor.venus_lp_plan
+        state:
+        - unknown
+        - unavailable
+      - condition: template
+        value_template: '{% set sa = state_attr(''sensor.venus_lp_plan'',''solved_at'')
+          %}{{ sa is none or (now() - as_datetime(sa, now() - timedelta(days=1))).total_seconds()
+          > 1200 }}'
+    then:
+    - action: hassio.addon_restart
+      data:
+        addon: a0d7b954_appdaemon
+    - action: persistent_notification.create
+      data:
+        notification_id: venus_post_restart_check
+        title: 'Venus battery: solver restarted after HA boot'
+        message: '12 min after HA started, the LP plan was still stale/missing (state:
+          {{ states(''sensor.venus_lp_plan'') }}, last solve: {{ state_attr(''sensor.venus_lp_plan'',''solved_at'')
+          }}). Restarted AppDaemon at {{ now().strftime(''%Y-%m-%d %H:%M'') }} — plan
+          should refresh in ~3 min.'
+  mode: single
+- id: '1783113548648'
+  alias: Price data watchdog
+  description: Alerts when binary_sensor.price_data_stale stays on for 30 min — i.e.
+    sensor.merged_power_price (the canonical EPEX+Nordpool price feed everything runs
+    on) is unavailable, has <8 blocks in the next 6 h, or its merge is >90 min old.
+    Heating/DHW/battery strategies all degrade to 'hold' silently without this. Auto-dismisses
+    when data recovers.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.price_data_stale
+    to: 'on'
+    for: 00:30:00
+    id: stale
+  - trigger: state
+    entity_id: binary_sensor.price_data_stale
+    to: 'off'
+    id: recovered
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: stale
+      sequence:
+      - action: persistent_notification.create
+        data:
+          notification_id: price_data_watchdog
+          title: ⚡ Price data stale
+          message: 'sensor.merged_power_price is stale (state: {{ states(''sensor.merged_power_price'')
+            }}, rows: {{ state_attr(''sensor.merged_power_price'',''data'') | default([],
+            true) | length }}, merged at: {{ state_attr(''sensor.merged_power_price'',''solved_at'')
+            }}). Heating/DHW/battery planners are degrading to hold/idle. Check the
+            EPEX integration and the AppDaemon price merge.'
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          title: ⚡ Price data stale
+          message: Energy price feed is stale — planners are running blind (degrading
+            to hold). Check EPEX integration / AppDaemon.
+          data:
+            push:
+              interruption-level: time-sensitive
+    - conditions:
+      - condition: trigger
+        id: recovered
+      sequence:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: price_data_watchdog
+  mode: single
+  max_exceeded: silent
+- id: '1783152655373'
+  alias: ROI sensors watchdog - unavailable
+  description: Alerts when an always-powered ROI feed sensor (price, value rate/integral,
+    battery value) is unavailable/unknown for 2+ hours. Solar inverter sensors are
+    handled by the daylight-gated 'Solar array watchdog' because HMS microinverters
+    are panel-powered and go offline every night. Updated 2026-07-05.
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.merged_power_price
+    - sensor.solar_value_rate
+    - sensor.solar_value_earned
+    - sensor.venus_lifetime_value
+    to:
+    - unavailable
+    - unknown
+    for: 02:00:00
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: roi_sensor_watchdog_{{ trigger.entity_id }}
+      title: 'ROI sensor down: {{ state_attr(trigger.entity_id, ''friendly_name'')
+        or trigger.entity_id }}'
+      message: '{{ trigger.entity_id }} has been {{ trigger.to_state.state }} since
+        {{ trigger.to_state.last_changed.strftime(''%H:%M'') }}. Solar/battery ROI
+        tracking is affected — the value integral pauses while sources are down.'
+  - action: notify.mobile_app_ollie_iphone
+    data:
+      title: ⚠️ ROI sensor down
+      message: '{{ state_attr(trigger.entity_id, ''friendly_name'') or trigger.entity_id
+        }} is {{ trigger.to_state.state }} for 2h — solar value tracking affected.'
+  mode: parallel
+  max: 10
+- id: '1783152666490'
+  alias: ROI value tracking frozen watchdog
+  description: 'Daily 21:00 check: if solar produced >1 kWh today but ''Solar value
+    earned'' hasn''t changed in 8h, the value integral is frozen (usually the price
+    sensor died — this is exactly how the old dynamic_energy_cost trackers silently
+    failed). Created 2026-07-04.'
+  triggers:
+  - trigger: time
+    at: '21:00:00'
+  conditions:
+  - condition: numeric_state
+    entity_id: sensor.solar_production_today
+    above: 1000
+  - condition: template
+    value_template: '{{ (now() - states.sensor.solar_value_earned.last_changed).total_seconds()
+      > 8 * 3600 }}'
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: roi_value_frozen_watchdog
+      title: Solar value tracking is FROZEN
+      message: Solar produced {{ (states('sensor.solar_production_today') | float(0)
+        / 1000) | round(1) }} kWh today, but 'Solar value earned' last changed {{
+        relative_time(states.sensor.solar_value_earned.last_changed) }} ago. Check
+        sensor.merged_power_price and sensor.solar_value_rate — this is the same failure
+        mode that silently broke the old dynamic_energy_cost trackers.
+  - action: notify.mobile_app_ollie_iphone
+    data:
+      title: ⚠️ Solar value tracking frozen
+      message: 'Production today: {{ (states(''sensor.solar_production_today'') |
+        float(0) / 1000) | round(1) }} kWh, but no value has been credited in 8h+.
+        Check the price sensor.'
+      data:
+        push:
+          interruption-level: time-sensitive
+  mode: single
+- id: '1783152670883'
+  alias: Battery lifetime value stale watchdog
+  description: 'Daily 12:00 check: venus_lifetime_value should update at least daily
+    (LP daily settlement). If unchanged for 48h+, the AppDaemon solver or its value
+    bookkeeping is stuck. Created 2026-07-04.'
+  triggers:
+  - trigger: time
+    at: '12:00:00'
+  conditions:
+  - condition: template
+    value_template: '{{ (now() - states.sensor.venus_lifetime_value.last_changed).total_seconds()
+      > 48 * 3600 }}'
+  actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: battery_value_stale_watchdog
+      title: Venus lifetime value is stale
+      message: sensor.venus_lifetime_value last changed {{ relative_time(states.sensor.venus_lifetime_value.last_changed)
+        }} ago (should update daily via LP settlement). Check the AppDaemon venus_lp
+        app.
+  - action: notify.mobile_app_ollie_iphone
+    data:
+      title: ⚠️ Battery value tracking stale
+      message: Venus lifetime value hasn't updated in 48h+ — check AppDaemon venus_lp.
+  mode: single
+- id: '1783235271611'
+  alias: Solar array watchdog - daylight only
+  description: HMS microinverters (HMS-2000-4T, HMS-1000-2T, 2× HMS-1800-4T) are panel-powered
+    and go offline every night — that is normal. This alerts only when a yield/power
+    sensor is unavailable for 2+ hours WHILE the sun is up (elevation > 10°). The
+    13:00 recheck catches failures that began overnight (the state trigger fires only
+    once, possibly at night when the condition blocks it). Created 2026-07-05.
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.inverter_1_yieldtotal
+    - sensor.inverter_2_yieldtotal
+    - sensor.roof_top_yieldtotal
+    - sensor.roof_bottom_yieldtotal
+    - sensor.total_solar
+    to:
+    - unavailable
+    - unknown
+    for: 02:00:00
+    id: daytime_failure
+  - trigger: time
+    at: '13:00:00'
+    id: midday_recheck
+  conditions:
+  - condition: numeric_state
+    entity_id: sun.sun
+    attribute: elevation
+    above: 10
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: sensor.inverter_1_yieldtotal
+      state: unavailable
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.inverter_1_yieldtotal
+      state: unknown
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.inverter_2_yieldtotal
+      state: unavailable
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.inverter_2_yieldtotal
+      state: unknown
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.roof_top_yieldtotal
+      state: unavailable
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.roof_top_yieldtotal
+      state: unknown
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.roof_bottom_yieldtotal
+      state: unavailable
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.roof_bottom_yieldtotal
+      state: unknown
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.total_solar
+      state: unavailable
+      for: 02:00:00
+    - condition: state
+      entity_id: sensor.total_solar
+      state: unknown
+      for: 02:00:00
+    note: 'One condition per (sensor, state): HA rejects ''for'' combined with a list
+      of states in a condition, which is what silently disabled this automation (fixed
+      2026-10-16).'
+  actions:
+  - variables:
+      down_list: '{{ [''sensor.inverter_1_yieldtotal'', ''sensor.inverter_2_yieldtotal'',
+        ''sensor.roof_top_yieldtotal'', ''sensor.roof_bottom_yieldtotal'', ''sensor.total_solar'']
+        | reject(''has_value'') | join('', '') }}'
+  - action: persistent_notification.create
+    data:
+      notification_id: solar_array_watchdog
+      title: Solar array sensor down during daylight
+      message: 'Unavailable for 2h+ while the sun is up: {{ down_list }}. The inverters
+        should be powered by the panels right now — check OpenDTU and the arrays.'
+  - action: notify.mobile_app_ollie_iphone
+    data:
+      title: ⚠️ Solar array down (daylight)
+      message: 'Down 2h+ during daylight: {{ down_list }}'
+  mode: single
+  max_exceeded: silent
+- id: '1786103558329'
+  alias: 'NEWPC: release sleep block when timer ends'
+  description: Companion to the 'Block sleep for 30 minutes' script. Releases the
+    sleep block when the timer finishes. Also cancels the timer if the switch is turned
+    off manually, so a later manual 'on' is not cut short by a stale timer.
+  triggers:
+  - event_data:
+      entity_id: timer.newpc_sleep_block
+    event_type: timer.finished
+    id: timer_done
+    trigger: event
+  - entity_id: switch.newpc_block_sleep
+    id: switch_off
+    to: 'off'
+    trigger: state
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: timer_done
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.newpc_block_sleep
+    - conditions:
+      - condition: trigger
+        id: switch_off
+      - condition: state
+        entity_id: timer.newpc_sleep_block
+        state: active
+      sequence:
+      - action: timer.cancel
+        target:
+          entity_id: timer.newpc_sleep_block
+  mode: queued
+- id: '1792243663156'
+  alias: Doorbell reply from notification
+  description: Plays a reply on the doorbell speaker when someone taps 'We're coming'
+    or 'Leave package' in the doorbell notification, then clears the notification
+    on both iPhones. Sounds live in Frigate at /config/sounds/<name>.wav (made by
+    make_doorbell_sounds.sh).
+  triggers:
+  - event_data:
+      action: DOORBELL_COMING
+    event_type: mobile_app_notification_action
+    id: coming
+    trigger: event
+  - event_data:
+      action: DOORBELL_PACKAGE
+    event_type: mobile_app_notification_action
+    id: package
+    trigger: event
+  actions:
+  - action: rest_command.doorbell_say
+    continue_on_error: true
+    data:
+      sound: '{{ trigger.id }}'
+  - parallel:
+    - action: notify.mobile_app_ollie_iphone
+      continue_on_error: true
+      data:
+        data:
+          tag: doorbell-ringing
+        message: clear_notification
+    - action: notify.mobile_app_iphone_carla
+      continue_on_error: true
+      data:
+        data:
+          tag: doorbell-ringing
+        message: clear_notification
+  - alias: Ignore a second tap (e.g. from the other phone) for 10 s
+    delay:
+      seconds: 10
+  max_exceeded: silent
+  mode: single
+- id: '1792250839095'
+  alias: 'Away: warn if lights or music are still on'
+  description: '10 minutes after the last person (Olivier/Carla) leaves home, checks
+    indoor lights (ground floor, bedrooms, attic), the Sonos speakers and the TV.
+    If anything is on, both phones get a notification with a ''Turn everything off''
+    button (handled by ''Away: turn everything off from notification'').'
+  triggers:
+  - entity_id: zone.home
+    for:
+      minutes: 10
+    to: '0'
+    trigger: state
+  conditions: []
+  actions:
+  - variables:
+      light_areas: '{{ [''ground_floor'',''bedrooms'',''attic''] | map(''floor_areas'')
+        | sum(start=[]) | map(''area_entities'') | sum(start=[]) | select(''match'',''light\.'')
+        | unique | select(''is_state'',''on'') | map(''area_name'') | unique | sort
+        | list }}'
+      music: '{{ [''media_player.sonos_living'',''media_player.kitchen'',''media_player.sonos_move'',''media_player.dining_room'',''media_player.bedroom'']
+        | select(''is_state'',''playing'') | map(''state_attr'',''friendly_name'')
+        | list }}'
+      tv_on: '{{ is_state(''media_player.lg_webos_tv_ef9509'', ''on'') }}'
+  - variables:
+      parts: '{% set p = [] %}{% if light_areas %}{% set p = p + [''Lights: '' ~ light_areas
+        | join('', '')] %}{% endif %}{% if music %}{% set p = p + [''Music: '' ~ music
+        | join('', '')] %}{% endif %}{% if tv_on %}{% set p = p + [''TV''] %}{% endif
+        %}{{ p }}'
+    note: 'Separate step: needs light_areas, music and tv_on from the step above (keys
+      in one block render in alphabetical order here).'
+  - condition: template
+    note: 'Nothing on: stay quiet.'
+    value_template: '{{ parts | count > 0 }}'
+  - parallel:
+    - action: notify.mobile_app_ollie_iphone
+      continue_on_error: true
+      data:
+        data:
+          actions:
+          - action: HOUSE_ALL_OFF
+            title: Turn everything off
+          tag: away-check
+          url: /casa-phone/home
+        message: '{{ parts | join('' · '') }}'
+        title: "\U0001F3E0 Nobody home, but things are on"
+    - action: notify.mobile_app_iphone_carla
+      continue_on_error: true
+      data:
+        data:
+          actions:
+          - action: HOUSE_ALL_OFF
+            title: Turn everything off
+          tag: away-check
+          url: /casa-phone/home
+        message: '{{ parts | join('' · '') }}'
+        title: "\U0001F3E0 Nobody home, but things are on"
+  max_exceeded: silent
+  mode: single
+- id: '1792250844302'
+  alias: 'Away: turn everything off from notification'
+  description: 'Runs when someone taps ''Turn everything off'' in the away notification:
+    all indoor lights off + Sonos paused (script.house_all_off), TV off, and the notification
+    is cleared on both phones.'
+  triggers:
+  - event_data:
+      action: HOUSE_ALL_OFF
+    event_type: mobile_app_notification_action
+    trigger: event
+  conditions: []
+  actions:
+  - action: script.house_all_off
+    continue_on_error: true
+  - action: media_player.turn_off
+    continue_on_error: true
+    note: Fails harmlessly when the TV is already off.
+    target:
+      entity_id: media_player.lg_webos_tv_ef9509
+  - parallel:
+    - action: notify.mobile_app_ollie_iphone
+      continue_on_error: true
+      data:
+        data:
+          tag: away-check
+        message: clear_notification
+    - action: notify.mobile_app_iphone_carla
+      continue_on_error: true
+      data:
+        data:
+          tag: away-check
+        message: clear_notification
+  max_exceeded: silent
+  mode: single
+- id: '1792256704278'
+  alias: 'Evening wind-down: dim lights'
+  description: 'Carla''s evening dimming. At ''Evening dimming start'' (default 20:30)
+    every light that is ON in the living area (incl. kitchen, pantry, dining), hallway/landing
+    and master bedroom fades over 30 min to the evening brightness (35 %) at warmest
+    white. At ''Night dimming start'' (22:30) they fade to the night brightness (15
+    %), hallway/landing to the night-light brightness (8 %). Lights are only ever
+    dimmed, never brightened; anything someone turns up afterwards is left alone.
+    Lights switched on later get the same level via script.light_toggle_warm. Settings:
+    Casa dashboard > Living > Dimming. Skipped while disco runs.'
+  triggers:
+  - at: input_datetime.evening_dimming_start
+    id: evening
+    trigger: time
+  - at: input_datetime.night_dimming_start
+    id: night
+    trigger: time
+  conditions:
+  - condition: state
+    entity_id: input_boolean.evening_dimming
+    state: 'on'
+  - condition: state
+    entity_id: input_boolean.disco_mode
+    state: 'off'
+  actions:
+  - note: Individual lights that are on in the three areas. Light groups (helper groups
+      carry entity_id, Zigbee groups carry group_entities) are skipped; their members
+      are in the list themselves.
+    variables:
+      hall: '{{ area_entities(''hallway'') | select(''match'', ''light\.'') | list
+        }}'
+      on_lights: '{% set ns = namespace(l=[]) %}{% for e in [''living_area'', ''hallway'',
+        ''bedroom''] | map(''area_entities'') | sum(start=[]) | unique %}{% if e.startswith(''light.'')
+        and is_state(e, ''on'') and state_attr(e, ''entity_id'') is none and state_attr(e,
+        ''group_entities'') is none %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor
+        %}{{ ns.l }}'
+  - variables:
+      pct_hall: '{{ (states(''input_number.night_light_hallway_brightness'') if trigger.id
+        == ''night'' else states(''input_number.evening_brightness'')) | int(35) }}'
+      pct_rest: '{{ (states(''input_number.night_brightness'') if trigger.id == ''night''
+        else states(''input_number.evening_brightness'')) | int(35) }}'
+  - note: 'Only lights brighter than the target: never brighten anything.'
+    variables:
+      targets_hall: '{% set ns = namespace(l=[]) %}{% for e in on_lights if e in hall
+        and (state_attr(e, ''brightness'') or 0) > pct_hall * 2.55 %}{% set ns.l =
+        ns.l + [e] %}{% endfor %}{{ ns.l }}'
+      targets_rest: '{% set ns = namespace(l=[]) %}{% for e in on_lights if e not
+        in hall and (state_attr(e, ''brightness'') or 0) > pct_rest * 2.55 %}{% set
+        ns.l = ns.l + [e] %}{% endfor %}{{ ns.l }}'
+  - parallel:
+    - if:
+      - condition: template
+        value_template: '{{ targets_rest | count > 0 }}'
+      then:
+      - action: light.turn_on
+        continue_on_error: true
+        data:
+          brightness_pct: '{{ pct_rest }}'
+          color_temp_kelvin: 2000
+          transition: 1800
+        target:
+          entity_id: '{{ targets_rest }}'
+    - if:
+      - condition: template
+        value_template: '{{ targets_hall | count > 0 }}'
+      then:
+      - action: light.turn_on
+        continue_on_error: true
+        data:
+          brightness_pct: '{{ pct_hall }}'
+          color_temp_kelvin: 2000
+          transition: 1800
+        target:
+          entity_id: '{{ targets_hall }}'
+  mode: single
+- id: '1792759291586'
+  alias: WTW – flow controller
+  description: 'Single brain for the WTW (Brink Flair 400). Normal: Modbus Flow mode
+    with the value of sensor.wtw_target_flow (day/night/ramp/humidity logic lives
+    there). Holiday mode: Modbus Step mode, step 1 during 08-10 and 20-22, step 0
+    otherwise (replaces ''Holiday Mode - WTW bursts''). Re-asserts control mode +
+    setpoint every 5 min, so a Brink reset or ESP reboot self-heals.'
+  triggers:
+  - entity_id: sensor.wtw_target_flow
+    trigger: state
+  - entity_id: select.wtw_wtw_modbus_control_mode
+    trigger: state
+  - entity_id: input_boolean.holiday_mode
+    trigger: state
+  - minutes: /5
+    trigger: time_pattern
+  - at:
+    - 08:00:00
+    - '10:00:00'
+    - '20:00:00'
+    - '22:00:00'
+    trigger: time
+  - event: start
+    trigger: homeassistant
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: select.wtw_wtw_modbus_control_mode
+      state:
+      - unavailable
+      - unknown
+  actions:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.holiday_mode
+        state: 'on'
+      sequence:
+      - if:
+        - condition: not
+          conditions:
+          - condition: state
+            entity_id: select.wtw_wtw_modbus_control_mode
+            state: Modbus Step
+        then:
+        - action: select.select_option
+          data:
+            option: Modbus Step
+          target:
+            entity_id: select.wtw_wtw_modbus_control_mode
+      - else:
+        - action: number.set_value
+          data:
+            value: 0
+          target:
+            entity_id: number.wtw_wtw_modbus_step_setting
+        if:
+        - condition: or
+          conditions:
+          - after: 08:00:00
+            before: '10:00:00'
+            condition: time
+          - after: '20:00:00'
+            before: '22:00:00'
+            condition: time
+        then:
+        - action: number.set_value
+          data:
+            value: 1
+          target:
+            entity_id: number.wtw_wtw_modbus_step_setting
+    default:
+    - above: 49
+      below: 401
+      condition: numeric_state
+      entity_id: sensor.wtw_target_flow
+    - if:
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: select.wtw_wtw_modbus_control_mode
+          state: Modbus Flow
+      then:
+      - action: select.select_option
+        data:
+          option: Modbus Flow
+        target:
+          entity_id: select.wtw_wtw_modbus_control_mode
+    - action: number.set_value
+      data:
+        value: '{{ states(''sensor.wtw_target_flow'') | int }}'
+      target:
+        entity_id: number.wtw_wtw_modbus_flow_value
+  max: 3
+  mode: queued
+- id: '1792759294231'
+  alias: WTW – night mode
+  description: Turns WTW night mode on once all indoor lights are off (5 min) between
+    21:00 and 06:00; off at 06:30. Night mode is latched, so a toilet visit at night
+    doesn't end it. The flow itself (night minimum, 03:00-06:30 ramp) is computed
+    in sensor.wtw_target_flow.
+  triggers:
+  - entity_id: binary_sensor.indoor_lights_on
+    for:
+      minutes: 5
+    id: lights_off
+    to: 'off'
+    trigger: state
+  - at: '21:00:00'
+    id: evening
+    trigger: time
+  - at: 06:30:00
+    id: morning
+    trigger: time
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - lights_off
+        - evening
+      - after: '21:00:00'
+        before: 06:00:00
+        condition: time
+      - condition: state
+        entity_id: binary_sensor.indoor_lights_on
+        for:
+          minutes: 5
+        state: 'off'
+      sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.wtw_night_mode
+    - conditions:
+      - condition: trigger
+        id: morning
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.wtw_night_mode
+  mode: single
+- id: '1792966764424'
+  alias: 'Family board: school morning screen'
+  description: 'On school days, keeps the kitchen tablet''s screen on from 07:30 to
+    08:30 for the board''s leave-for-school timer (familyboard config.schoolMorning).
+    A school day is one with a School event on the kids'' calendars, so holidays skip
+    themselves. Source: casa_mucho repo, familyboard/NOTES.md.'
+  triggers:
+  - trigger: time
+    at: 07:30:00
+    id: start
+    note: Matches config.schoolMorning.from in familyboard.
+  - trigger: time
+    at: 08:30:00
+    id: end
+    note: Matches config.schoolMorning.until.
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: start
+      sequence:
+      - action: calendar.get_events
+        target:
+          entity_id:
+          - calendar.isa
+          - calendar.lilian
+        data:
+          start_date_time: '{{ today_at(''00:00'') }}'
+          end_date_time: '{{ today_at(''23:59'') }}'
+        response_variable: cal
+        note: calendar.isa holds both kids' School blocks; calendar.lilian is checked
+          too in case that changes.
+      - condition: template
+        value_template: '{{ cal.values() | map(attribute=''events'') | sum(start=[])
+          | map(attribute=''summary'') | map(''lower'') | select(''search'', ''school'')
+          | list | count > 0 }}'
+        note: No native condition reads calendar event titles for a whole day.
+      - action: number.set_value
+        target:
+          entity_id: number.23073rpbfg_screen_off_timer
+        data:
+          value: 3600
+        note: An hour of no touches before it may switch off; the 08:30 branch puts
+          it back.
+      - action: switch.turn_on
+        target:
+          entity_id: switch.23073rpbfg_screen
+    - conditions:
+      - condition: trigger
+        id: end
+      - condition: numeric_state
+        entity_id: number.23073rpbfg_screen_off_timer
+        above: 3599
+        note: Only undo our own 3600; a timer someone set by hand is left alone. numeric_state,
+          so 3600 and 3600.0 both match.
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.23073rpbfg_screen_off_timer
+        data:
+          value: 30
+  mode: single
+- id: '1794642316579'
+  alias: Heating watchdog – alerts
+  description: 'Notifies Olivier (iPhone + persistent notification) about heating
+    faults: floor pump not running while the HP is on and valves are open (the 12–14
+    Nov failure), controllers offline, room sensors dead, HP error code, rooms far
+    below setpoint. Read-only: never switches anything. Dashboard: /heating-tech/status.
+    Also resets counter.floor_pump_command_failures at midnight and alerts at 3+ failures/day.'
+  triggers:
+  - for:
+      minutes: 15
+    id: pump_missing
+    note: 'Cross-entity condition, so a template trigger. 15 min grace: the control
+      automation retries every 5 min.'
+    trigger: template
+    value_template: '{{ is_state(''switch.heat_pump_v2_hp_on_off'',''on'') and not
+      is_state(''light.zigbeeswitch_light'',''on'') and ([''switch.ground_floor_heating_switch_switch'',''switch.stepper_test_switch_4'',''switch.stepper_test_switch_6'',''switch.stepper_test_switch_7'',''switch.stepper_test_switch_8'']
+      | select(''is_state'',''on'') | list | count > 0) }}'
+  - id: hourly
+    minutes: 7
+    note: Hourly reminder while the pump fault persists.
+    trigger: time_pattern
+  - for:
+      minutes: 2
+    id: pump_ok
+    trigger: template
+    value_template: '{{ not (is_state(''switch.heat_pump_v2_hp_on_off'',''on'') and
+      not is_state(''light.zigbeeswitch_light'',''on'') and ([''switch.ground_floor_heating_switch_switch'',''switch.stepper_test_switch_4'',''switch.stepper_test_switch_6'',''switch.stepper_test_switch_7'',''switch.stepper_test_switch_8'']
+      | select(''is_state'',''on'') | list | count > 0)) }}'
+  - entity_id:
+    - select.heat_pump_v2_operation_mode
+    - switch.stepper_test_switch_4
+    - switch.ground_floor_heating_switch_switch
+    - light.zigbeeswitch_light
+    for:
+      minutes: 10
+    id: device_offline
+    note: 'One entity per controller: HP ESP32, valve ESP32, Aqara GF plug, TS0011
+      pump relay.'
+    to:
+    - unavailable
+    - unknown
+    trigger: state
+  - entity_id:
+    - sensor.thermometer_living_temperature
+    - sensor.thermometer_bathroom_temperature
+    - sensor.thermometer_bedroom3_temperature
+    - sensor.thermo_lili_new_temperature
+    - sensor.thermometre_bedroom1_temperature
+    for:
+      hours: 1
+    id: sensor_dead
+    note: A dead sensor freezes its generic thermostat on the last value (master bedroom
+      stuck at 22.0 since 10 Nov).
+    to:
+    - unavailable
+    - unknown
+    trigger: state
+  - above: 0
+    entity_id: sensor.heat_pump_v2_error_code
+    for:
+      minutes: 2
+    id: hp_error
+    trigger: numeric_state
+  - for:
+      hours: 2
+    id: too_cold
+    note: 'A room 2.5 °C or more below setpoint for 2 h. for: resets on restart, acceptable
+      for an alert.'
+    trigger: template
+    value_template: '{% set rooms = [[''climate.ground_floor_2'',''sensor.thermometer_living_temperature''],[''climate.bathroom'',''sensor.thermometer_bathroom_temperature''],[''climate.bedroom3'',''sensor.thermometer_bedroom3_temperature''],[''climate.bedroom2'',''sensor.thermo_lili_new_temperature''],[''climate.bedroom1'',''sensor.thermometre_bedroom1_temperature'']]
+      %}{% set ns = namespace(n=0) %}{% for r in rooms %}{% set sp = state_attr(r[0],''temperature'')
+      %}{% set t = states(r[1]) | float(none) %}{% if sp is number and t is number
+      and sp - t >= 2.5 %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor %}{{ is_state(''input_select.hvac_season'',''Heating'')
+      and ns.n > 0 }}'
+  - trigger: numeric_state
+    id: pump_cmd_failures
+    entity_id: counter.floor_pump_command_failures
+    above: 2
+    note: 3+ failed pump commands today
+  - trigger: time
+    id: midnight_reset
+    at: 00:00:00
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: trigger
+          id: pump_missing
+        - condition: and
+          conditions:
+          - condition: trigger
+            id: hourly
+          - '{{ pump_missing }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Floor pump is **{{ states('light.zigbeeswitch_light') }}** (for
+            {{ pump_since }}) while the heat pump is on and {{ open_count }} valve(s)
+            are open. Heat isn't reaching the floors. HA retries every 5 min; if this
+            persists, check the TS0011 relay in the technical closet. [Dashboard]({{
+            dash }})
+          notification_id: heating_pump_missing
+          title: "\U0001F534 Floor pump not running"
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          data:
+            push:
+              interruption-level: time-sensitive
+            url: '{{ dash }}'
+          message: Pump {{ states('light.zigbeeswitch_light') }} for {{ pump_since
+            }} while HP is on and {{ open_count }} valve(s) open. Check the relay
+            in the technical closet.
+          title: "\U0001F534 Floor pump not running"
+    - conditions:
+      - condition: trigger
+        id: pump_ok
+      sequence:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: heating_pump_missing
+    - conditions:
+      - condition: trigger
+        id: device_offline
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: '`{{ trigger.entity_id }}` ({{ trigger.to_state.name }}) has been
+            {{ trigger.to_state.state }} for 10 min. [Dashboard]({{ dash }})'
+          notification_id: heating_offline_{{ trigger.entity_id | replace('.','_')
+            }}
+          title: "\U0001F534 Heating controller offline"
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          data:
+            push:
+              interruption-level: time-sensitive
+            url: '{{ dash }}'
+          message: '{{ trigger.to_state.name }} has been {{ trigger.to_state.state
+            }} for 10 min.'
+          title: "\U0001F534 Heating controller offline"
+    - conditions:
+      - condition: trigger
+        id: sensor_dead
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: '{{ trigger.to_state.name }} has been {{ trigger.to_state.state
+            }} for 1 h. Its thermostat keeps regulating on the last value. Likely
+            a battery or pairing issue. [Dashboard]({{ dash }})'
+          notification_id: heating_sensor_{{ trigger.entity_id | replace('.','_')
+            }}
+          title: "\U0001F7E0 Room sensor dead"
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          data:
+            url: '{{ dash }}'
+          message: '{{ trigger.to_state.name }} has been {{ trigger.to_state.state
+            }} for 1 h. Its thermostat is running on a frozen value.'
+          title: "\U0001F7E0 Room sensor dead"
+    - conditions:
+      - condition: trigger
+        id: hp_error
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Heat pump reports error code **{{ states('sensor.heat_pump_v2_error_code')
+            | float(0) | int }}**. [Dashboard]({{ dash }})
+          notification_id: heating_hp_error
+          title: "\U0001F534 Heat pump error"
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          data:
+            push:
+              interruption-level: time-sensitive
+            url: '{{ dash }}'
+          message: Error code {{ states('sensor.heat_pump_v2_error_code') | float(0)
+            | int }}.
+          title: "\U0001F534 Heat pump error"
+    - conditions:
+      - condition: trigger
+        id: too_cold
+      sequence:
+      - variables:
+          cold: '{% set rooms = [[''Ground floor'',''climate.ground_floor_2'',''sensor.thermometer_living_temperature''],[''Bathroom'',''climate.bathroom'',''sensor.thermometer_bathroom_temperature''],[''Isa'',''climate.bedroom3'',''sensor.thermometer_bedroom3_temperature''],[''Lili'',''climate.bedroom2'',''sensor.thermo_lili_new_temperature''],[''Master
+            bedroom'',''climate.bedroom1'',''sensor.thermometre_bedroom1_temperature'']]
+            %}{% set ns = namespace(l=[]) %}{% for r in rooms %}{% set sp = state_attr(r[1],''temperature'')
+            %}{% set t = states(r[2]) | float(none) %}{% if sp is number and t is
+            number and sp - t >= 2.5 %}{% set ns.l = ns.l + [r[0] ~ '' '' ~ t ~ ''
+            / '' ~ sp ~ '' °C''] %}{% endif %}{% endfor %}{{ ns.l | join('', '') }}'
+      - action: persistent_notification.create
+        data:
+          message: 'For 2 h, at least 2.5 °C below setpoint: {{ cold }}. Check pump,
+            valves and water temperature. [Dashboard]({{ dash }})'
+          notification_id: heating_too_cold
+          title: "\U0001F7E0 Rooms far below setpoint"
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          data:
+            url: '{{ dash }}'
+          message: '2 h ≥2.5 °C under setpoint: {{ cold }}'
+          title: "\U0001F7E0 Rooms far below setpoint"
+    - conditions:
+      - condition: trigger
+        id: pump_cmd_failures
+      sequence:
+      - action: persistent_notification.create
+        data:
+          notification_id: heating_pump_cmd_failures
+          title: "\U0001F7E0 Floor pump relay ignoring commands"
+          message: '{{ states(''counter.floor_pump_command_failures'') }} pump commands
+            didn''t take effect today. The Zigbee link to the TS0011 is unreliable.
+            [Dashboard]({{ dash }})'
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          title: "\U0001F7E0 Floor pump relay ignoring commands"
+          message: '{{ states(''counter.floor_pump_command_failures'') }} failed pump
+            commands today.'
+          data:
+            url: '{{ dash }}'
+    - conditions:
+      - condition: trigger
+        id: midnight_reset
+      sequence:
+      - action: counter.reset
+        target:
+          entity_id: counter.floor_pump_command_failures
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: heating_pump_cmd_failures
+  max: 10
+  mode: queued
+  variables:
+    dash: /heating-tech/status
+    open_count: '{{ [''switch.ground_floor_heating_switch_switch'',''switch.stepper_test_switch_4'',''switch.stepper_test_switch_6'',''switch.stepper_test_switch_7'',''switch.stepper_test_switch_8'']
+      | select(''is_state'',''on'') | list | count }}'
+    pump_missing: '{{ is_state(''switch.heat_pump_v2_hp_on_off'',''on'') and not is_state(''light.zigbeeswitch_light'',''on'')
+      and ([''switch.ground_floor_heating_switch_switch'',''switch.stepper_test_switch_4'',''switch.stepper_test_switch_6'',''switch.stepper_test_switch_7'',''switch.stepper_test_switch_8'']
+      | select(''is_state'',''on'') | list | count > 0) }}'
+    pump_since: '{{ relative_time(states.light.zigbeeswitch_light.last_changed) if
+      states.light.zigbeeswitch_light is not none else ''?'' }}'
+- id: '1795336321858'
+  alias: Heating – party override
+  description: 'While input_boolean.heating_party_override is on: price strategy is
+    paused (condition in the strategy automation), ground floor held at 20 °C and
+    heat-pump flow target at 35 °C. Re-applied every 15 min. Turns itself off at 23:59;
+    on switch-off the price strategy runs once to restore normal setpoints. Created
+    2026-11-22 for the kids party.'
+  triggers:
+  - entity_id: input_boolean.heating_party_override
+    id: 'on'
+    to: 'on'
+    trigger: state
+  - entity_id: input_boolean.heating_party_override
+    id: 'off'
+    to: 'off'
+    trigger: state
+  - id: reapply
+    minutes: /15
+    seconds: '30'
+    trigger: time_pattern
+  - at: '23:59:00'
+    id: end_of_day
+    trigger: time
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - 'on'
+        - reapply
+      - condition: state
+        entity_id: input_boolean.heating_party_override
+        state: 'on'
+      sequence:
+      - action: climate.set_temperature
+        data:
+          temperature: 20
+        target:
+          entity_id: climate.ground_floor_2
+      - action: number.set_value
+        data:
+          value: 35
+        target:
+          entity_id: number.heat_pump_v2_target_temperature
+    - conditions:
+      - condition: trigger
+        id: 'off'
+      sequence:
+      - action: automation.trigger
+        data:
+          skip_condition: true
+        target:
+          entity_id: automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm
+    - conditions:
+      - condition: trigger
+        id: end_of_day
+      - condition: state
+        entity_id: input_boolean.heating_party_override
+        state: 'on'
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.heating_party_override
+  max: 5
+  mode: queued
+- id: '1795340724709'
+  alias: Jungle party – tablet button plays sound on Sonos
+  description: 'The jungle party page on the kitchen tablet POSTs {"sound": "<key>"}
+    to this local-only webhook; only known sound keys are accepted.'
+  triggers:
+  - allowed_methods:
+    - POST
+    local_only: true
+    trigger: webhook
+    webhook_id: jungle_party_sound
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.json is mapping and trigger.json.get(''sound'') in
+      [''parrot'',''birds'',''monkey'',''frog'',''snake'',''croc'',''party'',''lion'',''elephant'',''gorilla'',''crickets'',''thunder'',''turtle'',''confetti'']
+      }}'
+  actions:
+  - action: script.jungle_sound
+    data:
+      sound: '{{ trigger.json.sound }}'
+  mode: restart
+- id: '1797328921852'
+  alias: 'Morning: raise lights left on at night level'
+  description: 'At ''Dimming end'' (default 05:00) every light in the living area
+    (incl. kitchen/pantry/dining) and hallway/landing that is still ON at or below
+    the night brightness is raised to 100 %, so a light left on overnight is not still
+    at 8-15 % in the morning. Bedrooms and the bathroom are deliberately left alone:
+    nobody should get 100 % in a bedroom at 05:00. Lights that are off are untouched;
+    they get the day level from script.light_toggle_warm when switched on. Counterpart
+    of ''Evening wind-down: dim lights''.'
+  triggers:
+  - at: input_datetime.dimming_end
+    trigger: time
+  conditions:
+  - condition: state
+    entity_id: input_boolean.evening_dimming
+    state: 'on'
+  - condition: state
+    entity_id: input_boolean.disco_mode
+    state: 'off'
+  actions:
+  - note: Individual lights only (groups skipped, their members are in the list).
+      'Night level' = the higher of the night brightness and the hallway night-light
+      brightness, plus a small margin.
+    variables:
+      targets: '{% set thr = [states(''input_number.night_brightness'') | int(15),
+        states(''input_number.night_light_hallway_brightness'') | int(8)] | max %}{%
+        set ns = namespace(l=[]) %}{% for e in [''living_area'', ''hallway''] | map(''area_entities'')
+        | sum(start=[]) | unique %}{% if e.startswith(''light.'') and is_state(e,
+        ''on'') and state_attr(e, ''entity_id'') is none and state_attr(e, ''group_entities'')
+        is none and (state_attr(e, ''brightness'') or 255) <= thr * 2.55 + 3 %}{%
+        set ns.l = ns.l + [e] %}{% endif %}{% endfor %}{{ ns.l }}'
+  - if:
+    - condition: template
+      value_template: '{{ targets | count > 0 }}'
+    then:
+    - action: light.turn_on
+      continue_on_error: true
+      data:
+        brightness_pct: 100
+        transition: 2
+      target:
+        entity_id: '{{ targets }}'
+  mode: single

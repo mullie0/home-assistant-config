@@ -1,0 +1,312 @@
+###############################################################################
+# DHW SMART CONTROL – Nord Pool 15m (ANCHOR WINDOWS TO NORD POOL DATE)
+# Fixes "Night blocks in window: 0" by NOT using today_at().
+# Instead:
+#   base_day = date of the first Nord Pool block (local)
+#   night window = base_day 00:00–06:00 (local)
+#   day window   = base_day 10:00–16:00 (local)
+###############################################################################
+
+input_datetime:
+  dhw_night_start:
+    name: DHW Night Start
+    has_date: true
+    has_time: true
+  dhw_day_start:
+    name: DHW Day Start
+    has_date: true
+    has_time: true
+
+input_number:
+  dhw_night_avg_price:
+    name: DHW Night Avg Price
+    min: 0
+    max: 10
+    step: 0.0001
+    mode: box
+  dhw_day_avg_price:
+    name: DHW Day Avg Price
+    min: 0
+    max: 10
+    step: 0.0001
+    mode: box
+
+input_select:
+  dhw_night_mode:
+    name: DHW Night Mode
+    options: [max, comfort]
+  dhw_day_mode:
+    name: DHW Day Mode
+    options: [max, comfort]
+
+automation:
+
+  # ###########################################################################
+  # # 1) PLAN NIGHT + DAY HOURS
+  # ###########################################################################
+  # - alias: DHW – plan cheapest night+day hours
+  #   id: dhw_plan_hours
+  #   mode: single
+
+  #   trigger:
+  #     - platform: time
+  #       at: "00:05:00"
+  #     - platform: homeassistant
+  #       event: start
+  #     - platform: state
+  #       entity_id: sensor.nord_pool_nl_prices
+  #       for: "00:00:02"
+
+  #   variables:
+  #     price_entity: sensor.nord_pool_nl_prices
+  #     prices: "{{ state_attr(price_entity, 'data') | default([], true) }}"
+
+  #     block_seconds: 900
+  #     blocks_needed: 4
+  #     min_diff: 0.01
+
+  #     # Base date derived from Nord Pool itself (local time)
+  #     base_day_start_ts: >-
+  #       {% if prices|length > 0 %}
+  #         {% set d0 = as_local(as_datetime(prices[0].start)) %}
+  #         {{ as_timestamp(d0.replace(hour=0, minute=0, second=0, microsecond=0)) }}
+  #       {% else %}
+  #         {{ as_timestamp(now().replace(hour=0, minute=0, second=0, microsecond=0)) }}
+  #       {% endif %}
+
+  #     night_ws_ts: "{{ base_day_start_ts | float }}"
+  #     night_we_ts: "{{ (base_day_start_ts | float) + 6*3600 }}"
+  #     day_ws_ts: "{{ (base_day_start_ts | float) + 10*3600 }}"
+  #     day_we_ts: "{{ (base_day_start_ts | float) + 16*3600 }}"
+
+  #     # ---------- NIGHT ----------
+  #     night_best: >-
+  #       {% set ws = night_ws_ts | float %}
+  #       {% set we = night_we_ts | float %}
+  #       {% set rows = namespace(v=[]) %}
+
+  #       {% for b in prices %}
+  #         {% set s = as_timestamp(as_local(as_datetime(b.start))) | float %}
+  #         {% set e = as_timestamp(as_local(as_datetime(b.end))) | float %}
+  #         {% if s >= ws and e <= we %}
+  #           {% set p = (b.price | float) / 1000 %}
+  #           {% set rows.v = rows.v + [ dict(s=s, p=p) ] %}
+  #         {% endif %}
+  #       {% endfor %}
+
+  #       {% set r = rows.v | sort(attribute='s') %}
+  #       {% set best = namespace(ts=None, avg=999) %}
+
+  #       {% for i in range(0, (r|length - blocks_needed + 1)) %}
+  #         {% set ok = true %}
+  #         {% for j in range(0, blocks_needed-1) %}
+  #           {% if (r[i+j+1].s - r[i+j].s) != block_seconds %}
+  #             {% set ok = false %}
+  #           {% endif %}
+  #         {% endfor %}
+  #         {% if ok %}
+  #           {% set sum = 0 %}
+  #           {% for j in range(0, blocks_needed) %}
+  #             {% set sum = sum + r[i+j].p %}
+  #           {% endfor %}
+  #           {% set avg = sum / blocks_needed %}
+  #           {% if avg < best.avg %}
+  #             {% set best.avg = avg %}
+  #             {% set best.ts = r[i].s %}
+  #           {% endif %}
+  #         {% endif %}
+  #       {% endfor %}
+
+  #       {{ dict(ts=best.ts, avg=best.avg, count=(r|length)) }}
+
+  #     # ---------- DAY ----------
+  #     day_best: >-
+  #       {% set ws = day_ws_ts | float %}
+  #       {% set we = day_we_ts | float %}
+  #       {% set rows = namespace(v=[]) %}
+
+  #       {% for b in prices %}
+  #         {% set s = as_timestamp(as_local(as_datetime(b.start))) | float %}
+  #         {% set e = as_timestamp(as_local(as_datetime(b.end))) | float %}
+  #         {% if s >= ws and e <= we %}
+  #           {% set p = (b.price | float) / 1000 %}
+  #           {% set rows.v = rows.v + [ dict(s=s, p=p) ] %}
+  #         {% endif %}
+  #       {% endfor %}
+
+  #       {% set r = rows.v | sort(attribute='s') %}
+  #       {% set best = namespace(ts=None, avg=999) %}
+
+  #       {% for i in range(0, (r|length - blocks_needed + 1)) %}
+  #         {% set ok = true %}
+  #         {% for j in range(0, blocks_needed-1) %}
+  #           {% if (r[i+j+1].s - r[i+j].s) != block_seconds %}
+  #             {% set ok = false %}
+  #           {% endif %}
+  #         {% endfor %}
+  #         {% if ok %}
+  #           {% set sum = 0 %}
+  #           {% for j in range(0, blocks_needed) %}
+  #             {% set sum = sum + r[i+j].p %}
+  #           {% endfor %}
+  #           {% set avg = sum / blocks_needed %}
+  #           {% if avg < best.avg %}
+  #             {% set best.avg = avg %}
+  #             {% set best.ts = r[i].s %}
+  #           {% endif %}
+  #         {% endif %}
+  #       {% endfor %}
+
+  #       {{ dict(ts=best.ts, avg=best.avg, count=(r|length)) }}
+
+  #     night_ts: "{{ (night_best.ts if night_best.ts is not none else night_ws_ts) | float }}"
+  #     day_ts: "{{ (day_best.ts if day_best.ts is not none else day_ws_ts) | float }}"
+
+  #     night_avg: "{{ night_best.avg | float }}"
+  #     day_avg: "{{ day_best.avg | float }}"
+  #     diff: "{{ (night_avg - day_avg) | abs }}"
+
+  #     night_mode: >-
+  #       {% if diff <= min_diff %}
+  #         max
+  #       {% elif night_avg <= day_avg %}
+  #         max
+  #       {% else %}
+  #         comfort
+  #       {% endif %}
+
+  #     day_mode: >-
+  #       {% if diff <= min_diff %}
+  #         max
+  #       {% elif day_avg < night_avg %}
+  #         max
+  #       {% else %}
+  #         comfort
+  #       {% endif %}
+
+  #   action:
+  #     - service: input_datetime.set_datetime
+  #       target:
+  #         entity_id: input_datetime.dhw_night_start
+  #       data:
+  #         datetime: "{{ night_ts | timestamp_custom('%Y-%m-%d %H:%M:%S') }}"
+
+  #     - service: input_datetime.set_datetime
+  #       target:
+  #         entity_id: input_datetime.dhw_day_start
+  #       data:
+  #         datetime: "{{ day_ts | timestamp_custom('%Y-%m-%d %H:%M:%S') }}"
+
+  #     # Write raw averages (999 means “no valid hour found”)
+  #     - service: input_number.set_value
+  #       target:
+  #         entity_id: input_number.dhw_night_avg_price
+  #       data:
+  #         value: "{{ night_avg }}"
+
+  #     - service: input_number.set_value
+  #       target:
+  #         entity_id: input_number.dhw_day_avg_price
+  #       data:
+  #         value: "{{ day_avg }}"
+
+  #     - service: input_select.select_option
+  #       target:
+  #         entity_id: input_select.dhw_night_mode
+  #       data:
+  #         option: "{{ night_mode }}"
+
+  #     - service: input_select.select_option
+  #       target:
+  #         entity_id: input_select.dhw_day_mode
+  #       data:
+  #         option: "{{ day_mode }}"
+
+  ###########################################################################
+  # 2) REPLAN DAY IF WATER USED AFTER 10:00
+  ###########################################################################
+  - alias: DHW – replan day if shower late
+    id: dhw_replan_day
+    mode: single
+
+    trigger:
+      - platform: state
+        entity_id: sensor.heat_pump_v2_dhw_temperature
+      - platform: time_pattern
+        minutes: "/5"
+
+    condition:
+      - condition: template
+        value_template: "{{ now().hour >= 10 and now().hour < 16 }}"
+
+    variables:
+      water: "{{ states('sensor.heat_pump_v2_dhw_temperature') | float }}"
+      comfort: 45
+      planned: "{{ as_timestamp(states('input_datetime.dhw_day_start')) | float }}"
+      now_ts: "{{ now().timestamp() | float }}"
+
+    action:
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ water < comfort and planned > now_ts }}"
+            sequence:
+              - service: automation.trigger
+                target:
+                  entity_id: automation.dhw_plan_cheapest_night_day_hours
+
+  # ###########################################################################
+  # # 3) RUN CONTROL (ONLY DURING PLANNED HOURS)
+  # ###########################################################################
+  # - alias: DHW – run control
+  #   id: dhw_run_control
+  #   mode: single
+
+  #   trigger:
+  #     - platform: time_pattern
+  #       minutes: "/1"
+
+  #   variables:
+  #     hp: switch.heat_pump_v2_dhw_on_off
+  #     target: number.heat_pump_v2_dhw_target_temperature
+
+  #     night_ts: "{{ as_timestamp(states('input_datetime.dhw_night_start')) | float }}"
+  #     day_ts: "{{ as_timestamp(states('input_datetime.dhw_day_start')) | float }}"
+  #     now_ts: "{{ now().timestamp() | float }}"
+  #     run_seconds: 3600
+
+  #     in_night: "{{ now_ts >= night_ts and now_ts < night_ts + run_seconds }}"
+  #     in_day: "{{ now_ts >= day_ts and now_ts < day_ts + run_seconds }}"
+
+  #     night_mode: "{{ states('input_select.dhw_night_mode') }}"
+  #     day_mode: "{{ states('input_select.dhw_day_mode') }}"
+
+  #     should_run: "{{ in_night or in_day }}"
+
+  #     temp: >-
+  #       {% if in_night %}
+  #         {{ 58 if night_mode == 'max' else 45 }}
+  #       {% elif in_day %}
+  #         {{ 58 if day_mode == 'max' else 45 }}
+  #       {% else %}
+  #         45
+  #       {% endif %}
+
+  #   action:
+  #     - choose:
+  #         - conditions:
+  #             - condition: template
+  #               value_template: "{{ should_run }}"
+  #           sequence:
+  #             - service: number.set_value
+  #               target:
+  #                 entity_id: "{{ target }}"
+  #               data:
+  #                 value: "{{ temp }}"
+  #             - service: switch.turn_on
+  #               target:
+  #                 entity_id: "{{ hp }}"
+  #       default:
+  #         - service: switch.turn_off
+  #           target:
+  #             entity_id: "{{ hp }}"

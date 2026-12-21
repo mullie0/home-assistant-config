@@ -1,0 +1,431 @@
+# Loads default set of integrations. Do not remove.
+default_config:
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+
+modbus:
+  - type: tcp
+    host: 192.168.178.58
+    port: 502
+    name: "lg_modbus"
+    retry_on_empty: true
+    retries: 10
+    sensors: 
+    
+    ##input
+      - name: lg_error_code
+        scan_interval: 120
+        address: 0
+        slave: 1
+        input_type: input
+
+      - name: lg_water_inlet_temp
+        scale: 0.1
+        precision: 1
+        scan_interval: 15
+        address: 2
+        slave: 1
+        unit_of_measurement: °C
+        input_type: input
+
+      - name: lg_water_outlet_temp
+        scale: 0.1
+        precision: 1
+        scan_interval: 15
+        address: 3
+        slave: 1
+        unit_of_measurement: °C
+        input_type: input
+
+      - name: lg_dhw_water_temp
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 5
+        slave: 1
+        unit_of_measurement: °C
+        input_type: input        
+        
+      - name: lg_room_air_temp_circuit1
+        scale: 0.1
+        precision: 1
+        scan_interval: 60
+        address: 7
+        slave: 1
+        unit_of_measurement: °C
+        input_type: input
+        
+      - name: lg_current_flow_rate
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 8
+        slave: 1
+        unit_of_measurement: l/min
+        input_type: input
+
+      - name: lg_outdoor_air_temp
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 12
+        slave: 1
+        unit_of_measurement: °C
+        input_type: input
+        
+      - name: lg_Pipe_in_temp
+        scale: 0.1
+        precision: 1
+        scan_interval: 60
+        address: 16
+        slave: 1
+        unit_of_measurement: °C
+        input_type: input
+        
+      - name: lg_Fan_speed
+        scale: 1
+        precision: 0
+        scan_interval: 60
+        address: 19
+        slave: 1
+        unit_of_measurement: rpm
+        input_type: input
+        
+      - name: lg_high_press
+        scale: 1
+        precision: 0
+        scan_interval: 60
+        address: 22
+        slave: 1
+        unit_of_measurement: mBar
+        input_type: input
+        
+      - name: lg_low_press
+        scale: 1
+        precision: 0
+        scan_interval: 60
+        address: 23
+        slave: 1
+        unit_of_measurement: mBar
+        input_type: input
+        
+      - name: lg_inverter
+        scale: 1
+        precision: 0
+        scan_interval: 30
+        address: 24
+        slave: 1
+        unit_of_measurement: Hz
+        input_type: input
+        
+        ##holding
+      - name: lg_operation_mode
+        scan_interval: 30
+        address: 0
+        slave: 1
+        input_type: holding
+        
+      - name: lg_control_method
+        scan_interval: 30
+        address: 1
+        slave: 1
+        input_type: holding
+        
+      - name: lg_target_temp_circuit1
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 2
+        slave: 1
+        unit_of_measurement: °C
+        input_type: holding
+
+      - name: lg_room_air_temp_circuit1_holding
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 3
+        slave: 1
+        unit_of_measurement: °C
+        input_type: holding
+        
+      - name: lg_shift_value_in_auto_mode_circuit1
+        scan_interval: 30
+        address: 4
+        slave: 1
+        input_type: holding
+        
+      - name: lg_shift_value_in_auto_mode_circuit2
+        scan_interval: 30
+        address: 7
+        slave: 1
+        input_type: holding
+
+      - name: lg_dhw_target_temp
+        scale: 0.1
+        precision: 1
+        scan_interval: 30
+        address: 8
+        slave: 1
+        unit_of_measurement: °C
+        input_type: holding       
+        
+    binary_sensors:
+        ## discrete
+      - name: lg_water_flow_status   
+        scan_interval: 30
+        address: 0
+        slave: 1
+        input_type: discrete_input
+        
+      - name: lg_water_pump_status   
+        scan_interval: 30
+        address: 1
+        slave: 1
+        input_type: discrete_input
+        
+      - name: lg_compressor_status   
+        scan_interval: 30
+        address: 3
+        slave: 1
+        input_type: discrete_input
+        
+      - name: lg_defrosting_status   
+        scan_interval: 30
+        address: 4
+        slave: 1
+        input_type: discrete_input
+        
+      - name: lg_dhw_heating_status
+        scan_interval: 30
+        address: 5
+        slave: 1
+        input_type: discrete_input
+
+      - name: lg_silent_mode_status   
+        scan_interval: 30
+        address: 7
+        slave: 1
+        input_type: discrete_input
+
+      - name: lg_error_status   
+        scan_interval: 30
+        address: 13
+        slave: 1
+        input_type: discrete_input
+        
+    switches:        
+        ##coil
+      - name: lg_enable_disable_heating/cooling
+        address: 0
+        slave: 1
+        write_type: coil
+        verify:
+
+      - name: lg_enable_disable_dhw
+        address: 1
+        slave: 1
+        write_type: coil
+        verify:
+        
+      - name: lg_silent_mode_set
+        address: 2
+        slave: 1
+        write_type: coil
+        verify:
+        
+      - name: lg_trigger_desinfection_operation
+        address: 3
+        slave: 1
+        write_type: coil
+        verify:
+        
+      - name: lg_emergency_stop
+        address: 4
+        slave: 1
+        write_type: coil
+        verify:
+        
+      - name: lg_trigger_emergency_operation
+        address: 5
+        slave: 1
+        write_type: coil
+        verify:
+        
+input_number:
+  box_lg3:
+    name: Numeric Input Box_lg3
+    initial: 21
+    min: 15
+    max: 35
+    step: 0.1
+    mode: box
+  box_lg4:
+    name: Numeric Input Box_lg4
+    initial: 21
+    min: 15
+    max: 25
+    step: 0.1
+    mode: box
+  box_lg5:
+    name: Numeric Input Box_lg5
+    initial: 0
+    min: -5
+    max: 5
+    step: 1
+    mode: box
+  box_lg9:
+    name: Numeric Input Box_lg9
+    initial: 50
+    min: 40
+    max: 58
+    step: 0.1
+    mode: box
+
+  box_tb_min:
+    name: Numeric Input Box_tb_min
+    initial: -20
+    min: -30
+    max: 0
+    step: 0.1
+    mode: box
+  box_tb_max:
+    name: Numeric Input Box_tb_max
+    initial: 8
+    min: 0
+    max: 30
+    step: 0.1
+    mode: box
+  box_target_min:
+    name: Numeric Input Box_target_min
+    initial: 27
+    min: 20
+    max: 50
+    step: 0.1
+    mode: box
+  box_target_max:
+    name: Numeric Input Box_target_max
+    initial: 31
+    min: 20
+    max: 50
+    step: 0.1
+    mode: box
+
+sensor:
+  - platform: filter
+    name: "filtered_buiten_temperature"
+    entity_id: sensor.shellyplusht_buiten_temperature
+    filters:
+      - filter: outlier
+        window_size: 4
+        radius: 4.0
+      - filter: lowpass
+        time_constant: 10
+        precision: 2
+  - platform: filter
+    name: "filtered_buiten_temperature2"
+    entity_id: sensor.shelly1pm_wp_temperature_3
+    filters:
+      - filter: outlier
+        window_size: 2
+        radius: 1.0
+      - filter: lowpass
+        time_constant: 10
+      - filter: time_simple_moving_average
+        window_size: "00:02"
+        precision: 2
+  - platform: filter
+    name: "filtered_kamer_temperature"
+    entity_id: sensor.shelly1pm_kamer_temperature_3
+    filters:
+      - filter: outlier
+        window_size: 2
+        radius: 1.0
+      - filter: lowpass
+        time_constant: 300
+      - filter: time_simple_moving_average
+        window_size: "00:30"
+        precision: 2
+  - platform: filter
+    name: "filtered_wp_kwth_neg"
+    entity_id: sensor.wp_kwth
+    filters:
+      - filter: range
+        lower_bound: -20.0
+        upper_bound: 0.0
+  - platform: filter
+    name: "filtered_wp_kwth"
+    entity_id: sensor.wp_kwth
+    filters:
+      - filter: range
+        lower_bound: 0.0
+        upper_bound: 20.0
+
+  - platform: integration
+    source: sensor.wp_kwth_neg
+    name: wp_neg_thermal_energy
+    round: 2
+  - platform: integration
+    source: sensor.wp_kwth_pos
+    name: wp_pos_thermal_energy
+    round: 2
+
+template:
+  - sensor:
+      - name: temp_stooklijn
+        unique_id: id_temp_stooklijn
+        state: >
+            {% if states('sensor.filtered_buiten_temperature2') | float < states('input_number.box_tb_min') | float  %}
+                {% set lghp_stooklijn = states('input_number.box_target_max') | float %}
+            {% elif states('sensor.filtered_buiten_temperature2') | float > states('input_number.box_tb_max') | float  %}
+                {% set lghp_stooklijn = states('input_number.box_target_min') | float %}
+            {% else %}
+                {% set lghp_stooklijn = (states('input_number.box_target_max') | float - (( states('sensor.filtered_buiten_temperature2') | float - states('input_number.box_tb_min') | float ) * (states('input_number.box_target_max') | float - states('input_number.box_target_min') | float)/(states('input_number.box_tb_max') | float - states('input_number.box_tb_min') | float) )) %} 
+            {% endif %}
+            {{ lghp_stooklijn | float | round(2)  }}
+        unit_of_measurement: °C
+
+  - sensor:
+      - name: temp_wp_aanvoer
+        unique_id: id_temp_wp_aanvoer
+        state: "{{ (states('sensor.shelly1pm_wp_temperature') | float ) | round(2) }}"
+        unit_of_measurement: °C
+
+  - sensor:
+      - name: temp_wp_retour
+        unique_id: id_temp_wp_retour
+        state: "{{ (states('sensor.shelly1pm_wp_temperature_2') | float ) | round(2) }}"
+        unit_of_measurement: °C
+
+  - sensor:
+      - name: wp_kwth
+        unique_id: id_wp_kwth
+        state: >
+            {% if states('sensor.lg_current_flow_rate')| float < 6 %} 
+                {% set lghp_thermal_power = 0.0 | float %}
+            {% else %}
+                {% set lghp_thermal_power = ((states('sensor.temp_wp_aanvoer') | float - states('sensor.temp_wp_retour') | float) * 1.176 * 1.16277 ) | float %}
+            {% endif %}
+                {{ lghp_thermal_power | float | round(2)  }}
+        unit_of_measurement: kW
+
+  - sensor:
+      - name: wp_kwth_pos
+        unique_id: id_wp_kwth_pos
+        state: "{{ (states('sensor.filtered_wp_kwth') | float * 1.0) | round(2) }}"
+        unit_of_measurement: kW
+
+  - sensor:
+      - name: wp_kwth_neg
+        unique_id: id_wp_kwth_neg
+        state: "{{ (states('sensor.filtered_wp_kwth_neg') | float * -1.0) | round(2) }}"
+        unit_of_measurement: kW
+
+  - sensor:
+      - name: wp_cop
+        unique_id: id_wp_cop
+        state: "{{ ((states('sensor.wp_kwth') | float) * 1000 / (states('sensor.kwh_meter_wp_lg_active_power') | float)) | round(2) }}"
+        unit_of_measurement: kWth/kWe

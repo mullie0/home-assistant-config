@@ -1,0 +1,589 @@
+- id: lg_holding3
+  alias: Target water temperatuur
+  description: Instellen gewenste water temperatuur
+  trigger:
+  - platform: state
+    entity_id:
+    - input_number.box_lg3
+  condition: []
+  action:
+  - service: modbus.write_register
+    data:
+      address: 2
+      slave: 1
+      hub: lg_modbus
+      value: '{{ (states.input_number.box_lg3.state) | float * 10  }}'
+  mode: single
+- id: lg_holding4
+  alias: Target kamer temperatuur
+  description: Instellen gewenste kamer temperatuur
+  trigger:
+  - platform: state
+    entity_id:
+    - input_number.box_lg4
+  condition: []
+  action:
+  - service: modbus.write_register
+    data:
+      address: 3
+      slave: 1
+      hub: lg_modbus
+      value: '{{ (states.input_number.box_lg4.state) | float * 10  }}'
+  mode: single
+- id: lg_holding5
+  alias: Target shift temperatuur
+  description: Instellen gewenste verschuiving temperatuur
+  trigger:
+  - platform: state
+    entity_id:
+    - input_number.box_lg5
+  condition: []
+  action:
+  - service: modbus.write_register
+    data:
+      address: 4
+      slave: 1
+      hub: lg_modbus
+      value: '{%set Correctie = states("input_number.box_lg5") | int%} {% if Correctie
+        < 0 %} {% set Correctie = Correctie + 65536 | int(16) %} {% endif %} {{ Correctie
+        }}'
+  mode: single
+- id: lg_holding9
+  alias: Target DHW temperatuur
+  description: Instellen gewenste tapwater temperatuur
+  trigger:
+  - platform: state
+    entity_id:
+    - input_number.box_lg9
+  condition: []
+  action:
+  - service: modbus.write_register
+    data:
+      address: 8
+      slave: 1
+      hub: lg_modbus
+      value: '{{ (states.input_number.box_lg9.state) | float * 10  }}'
+  mode: single
+- id: lg_holding3_update
+  alias: Update LG Target water temperatuur
+  description: Update LG Target water temperatuur
+  trigger:
+  - platform: state
+    entity_id:
+    - sensor.lg_target_temp_circuit1
+  condition: []
+  action:
+  - service: input_number.set_value
+    data:
+      value: '{{ (states.sensor.lg_target_temp_circuit1.state) }}'
+    target:
+      entity_id: input_number.box_lg3
+  mode: single
+- id: lg_holding4_update
+  alias: Update LG Target kamer temperatuur
+  description: Update LG Target kamer temperatuur
+  trigger:
+  - platform: state
+    entity_id:
+    - sensor.lg_room_air_temp_circuit1_holding
+  condition: []
+  action:
+  - service: input_number.set_value
+    data:
+      value: '{{ (states.sensor.lg_room_air_temp_circuit1_holding.state) }}'
+    target:
+      entity_id: input_number.box_lg4
+  mode: single
+- id: lg_holding5_update
+  alias: Update LG Target shift temperatuur
+  description: Update LG Target shift temperatuur
+  trigger:
+  - platform: state
+    entity_id:
+    - sensor.lg_shift_value_in_auto_mode_circuit1
+  condition: []
+  action:
+  - service: input_number.set_value
+    data:
+      value: '{{ (states.sensor.lg_shift_value_in_auto_mode_circuit1.state) }}'
+    target:
+      entity_id: input_number.box_lg5
+  mode: single
+- id: lg_holding9_update
+  alias: Update LG Target DHW temperatuur
+  description: Update LG Target DHW temperatuur
+  trigger:
+  - platform: state
+    entity_id:
+    - sensor.lg_dhw_target_temp
+  condition: []
+  action:
+  - service: input_number.set_value
+    data:
+      value: '{{ (states.sensor.lg_dhw_target_temp.state) }}'
+    target:
+      entity_id: input_number.box_lg9
+  mode: single
+
+- id: '1676731122476'
+  alias: 'Warmtepomp: Stille modus aan/uit'
+  description: 'Warmtepomp: Stille modus aan/uit omschakeling'
+  trigger:
+  - platform: state
+    entity_id:
+    - binary_sensor.lg_defrosting_status
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 0
+    from: 'off'
+    to: 'on'
+    id: 'Trigger_ID01: Defrost gestart'
+  - platform: state
+    entity_id:
+    - switch.lg_silent_mode_set
+    from: unavailable
+    to: 'off'
+    id: 'Trigger_ID02: Silent mode switch komt weer beschikbaar'
+  - platform: numeric_state
+    entity_id: sensor.filtered_buiten_temperature2
+    above: 5
+    id: 'Trigger_ID03: Voortschrijdend gemiddelde Temperatuur buiten boven 5 graden'
+  - platform: numeric_state
+    entity_id: sensor.shelly1pm_wp_temperature_3
+    above: 6
+    id: 'Trigger_ID04: Temperatuur buiten boven 6 graden'
+  - platform: state
+    entity_id:
+    - binary_sensor.lg_compressor_status
+    from: 'off'
+    to: 'on'
+    id: 'Trigger_ID05: Compressor gaat weer aan'
+  - platform: numeric_state
+    entity_id: sensor.filtered_buiten_temperature2
+    id: 'Trigger_ID06: Voortschrijdend gemiddelde Temperatuur buiten onder 2.5 graden'
+    below: 2.5
+  - platform: time
+    at: '13:00:00'
+    id: 'Trigger_ID07: om 13 uur '
+  - platform: numeric_state
+    entity_id: sensor.filtered_buiten_temperature2
+    id: 'Trigger_ID08: Voortschrijdend gemiddelde Temperatuur buiten onder 3.4 graden'
+    below: 3.4
+  - platform: numeric_state
+    entity_id: sensor.shellyplusht_buiten_humidity
+    id: 'Trigger_ID09: Vochtigheid boven 90%'
+    above: 90
+  condition: []
+  action:
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID01: Defrost gestart'
+    then:
+    - service: switch.turn_on
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    - delay:
+        hours: 0
+        minutes: 17
+        seconds: 0
+        milliseconds: 0
+    - service: switch.turn_off
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID02: Silent mode switch komt weer beschikbaar'
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      state: 'off'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      above: 5
+    then:
+    - service: switch.turn_on
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID02: Silent mode switch
+      komt weer beschikbaar'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID03: Voortschrijdend gemiddelde Temperatuur buiten boven 5 graden'
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      state: 'off'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      above: 5
+    then:
+    - service: switch.turn_on
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID03: Voortschrijdend
+      gemiddelde Temperatuur buiten boven 5 graden'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID04: Temperatuur buiten boven 6 graden'
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      state: 'off'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      above: 5
+    then:
+    - service: switch.turn_on
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID04: Temperatuur buiten
+      boven 6 graden'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID05: Compressor gaat weer aan'
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      state: 'off'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      above: 5
+    then:
+    - service: switch.turn_on
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID05: Compressor gaat
+      weer aan en temperatuur > 5'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID06: Voortschrijdend gemiddelde Temperatuur buiten onder 2.5 graden'
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      state: 'on'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      below: 3
+    then:
+    - service: switch.turn_off
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID06: Voortschrijdend
+      gemiddelde Temperatuur buiten onder 2.5 graden'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID07: om 13 uur '
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      for:
+        hours: 21
+        minutes: 0
+        seconds: 0
+      state: 'on'
+    then:
+    - service: switch.turn_off
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    - delay:
+        hours: 2
+        minutes: 5
+        seconds: 0
+        milliseconds: 0
+    - service: switch.turn_on
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID07: om 13 uur '
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID08: Voortschrijdend gemiddelde Temperatuur buiten onder 3.4 graden'
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      state: 'on'
+    - condition: numeric_state
+      entity_id: sensor.shellyplusht_buiten_humidity
+      above: 96
+    then:
+    - service: switch.turn_off
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID08: Voortschrijdend
+      gemiddelde Temperatuur buiten onder 3.4 graden'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID09: Vochtigheid boven 90%'
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      state: 'on'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      below: 3.4
+    then:
+    - service: switch.turn_off
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID09: Vochtigheid boven
+      90%'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID05: Compressor gaat weer aan'
+    - condition: state
+      entity_id: binary_sensor.lg_silent_mode_status
+      state: 'off'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      below: 5
+    then:
+    - service: switch.turn_on
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    - delay:
+        hours: 0
+        minutes: 17
+        seconds: 0
+        milliseconds: 0
+    - service: switch.turn_off
+      data: {}
+      target:
+        entity_id: switch.lg_silent_mode_set
+    alias: 'Perform an action if: When triggered by Trigger_ID05: Compressor gaat
+      weer aan en temperatuur < 5'
+  mode: single
+- id: '1676797926588'
+  alias: 'Warmtepomp: Gewenste temperatuur en aan/uit instellen'
+  description: Warmtepomp Gewenste temperatuur en aan/uit instellen
+  trigger:
+  - platform: time
+    at: 06:00:00
+    id: 'Trigger_ID01: 6 uur ''s morgens'
+  - platform: time
+    at: 08:00:00
+    id: 'Trigger_ID02: 8 uur ''s morgens'
+  - platform: time
+    at: '10:00:00'
+    id: 'Trigger_ID03: 10 uur ''s morgens'
+  - platform: time
+    at: '22:00:00'
+    id: 'Trigger_ID04: 10 uur ''s avonds'
+  - platform: time
+    at: 00:00:00
+    id: 'Trigger_ID05: 12 uur ''s nachts'
+  - platform: time
+    at: 02:00:00
+    id: 'Trigger_ID06: 2 uur ''s nachts'
+  - platform: time
+    at: '10:30:00'
+    id: 'Trigger_ID07: 10:30 uur ''s morgens'
+  - platform: time
+    at: '20:00:00'
+    id: 'Trigger_ID08: 8 uur ''s avonds'
+  condition: []
+  action:
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID01: 6 uur ''s morgens'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      below: 8
+    - condition: numeric_state
+      entity_id: sensor.lg_target_temp_circuit1
+      below: 21
+    - condition: numeric_state
+      entity_id: sensor.shelly1pm_kamer_temperature_3
+      below: 21.5
+    then:
+    - service: input_number.set_value
+      data:
+        value: 21
+      target:
+        entity_id: input_number.box_lg3
+    alias: 'Perform an action if: When triggered by Trigger_ID01: 6 uur ''s morgens'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID02: 8 uur ''s morgens'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      below: 8
+    - condition: numeric_state
+      entity_id: sensor.lg_target_temp_circuit1
+      below: 21
+    - condition: numeric_state
+      entity_id: sensor.shelly1pm_kamer_temperature_3
+      below: 21.5
+    then:
+    - service: input_number.set_value
+      data:
+        value: 21
+      target:
+        entity_id: input_number.box_lg3
+    alias: 'Perform an action if: When triggered by Trigger_ID02: 8 uur ''s morgens'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID03: 10 uur ''s morgens'
+    - condition: numeric_state
+      entity_id: sensor.lg_target_temp_circuit1
+      below: 21
+    then:
+    - service: input_number.set_value
+      data:
+        value: 21
+      target:
+        entity_id: input_number.box_lg3
+    alias: 'Perform an action if: When triggered by Trigger_ID03: 10 uur ''s morgens'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID04: 10 uur ''s avonds'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      above: 4
+    - condition: numeric_state
+      entity_id: sensor.lg_target_temp_circuit1
+      above: 20
+    - condition: numeric_state
+      entity_id: sensor.shelly1pm_kamer_temperature_3
+      above: 22
+    then:
+    - service: input_number.set_value
+      data:
+        value: 20
+      target:
+        entity_id: input_number.box_lg3
+    alias: 'Perform an action if: When triggered by Trigger_ID04: 10 uur ''s avonds'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID05: 12 uur ''s nachts'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      above: 6
+    - condition: numeric_state
+      entity_id: sensor.lg_target_temp_circuit1
+      above: 20
+    - condition: numeric_state
+      entity_id: sensor.shelly1pm_kamer_temperature_3
+      above: 22.5
+    then:
+    - service: input_number.set_value
+      data:
+        value: 20
+      target:
+        entity_id: input_number.box_lg3
+    alias: 'Perform an action if: When triggered by Trigger_ID05: 12 uur ''s nachts'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID06: 2 uur ''s nachts'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      above: 8
+    - condition: numeric_state
+      entity_id: sensor.kwh_meter_wp_lg_active_power
+      above: 200
+    - condition: numeric_state
+      entity_id: sensor.shelly1pm_kamer_temperature_3
+      above: 22
+    then:
+    - service: input_number.set_value
+      data:
+        value: 20
+      target:
+        entity_id: input_number.box_lg3
+    - service: switch.turn_off
+      data: {}
+      target:
+        entity_id: switch.lg_enable_disable_heating_cooling
+    - delay:
+        hours: 0
+        minutes: 5
+        seconds: 0
+        milliseconds: 0
+    - service: switch.turn_on
+      data: {}
+      target:
+        entity_id: switch.lg_enable_disable_heating_cooling
+    alias: 'Perform an action if: When triggered by Trigger_ID06: 2 uur ''s nachts'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID07: 10:30 uur ''s morgens'
+    - condition: numeric_state
+      entity_id: sensor.kwh_meter_wp_lg_active_power
+      below: 200
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      below: 10
+    then:
+    - service: input_number.set_value
+      data:
+        value: 22
+      target:
+        entity_id: input_number.box_lg3
+    - delay:
+        hours: 0
+        minutes: 15
+        seconds: 0
+        milliseconds: 0
+    - service: input_number.set_value
+      data:
+        value: 21
+      target:
+        entity_id: input_number.box_lg3
+    alias: 'Perform an action if: When triggered by Trigger_ID07: 10:30 uur ''s morgens'
+  - if:
+    - condition: trigger
+      id: 'Trigger_ID08: 8 uur ''s avonds'
+    - condition: numeric_state
+      entity_id: sensor.filtered_buiten_temperature2
+      above: 10
+    - condition: numeric_state
+      entity_id: sensor.lg_target_temp_circuit1
+      above: 20
+    - condition: numeric_state
+      entity_id: sensor.shelly1pm_kamer_temperature_3
+      above: 22
+    then:
+    - service: input_number.set_value
+      data:
+        value: 20
+      target:
+        entity_id: input_number.box_lg3
+    alias: 'Perform an action if: When triggered by Trigger_ID08: 8 uur ''s avonds'
+  mode: single
+- id: '1679084935339'
+  alias: Update na herstart
+  description: Update LG
+  trigger:
+  - platform: homeassistant
+    event: start
+  condition: []
+  action:
+  - delay:
+      hours: 0
+      minutes: 5
+      seconds: 0
+      milliseconds: 0
+  - service: input_number.set_value
+    data:
+      value: '{{ (states.sensor.lg_target_temp_circuit1.state) }}'
+    target:
+      entity_id: input_number.box_lg3
+  - service: input_number.set_value
+    data:
+      value: '{{ (states.sensor.lg_dhw_target_temp.state) }}'
+    target:
+      entity_id: input_number.box_lg9
+  - service: input_number.set_value
+    data:
+      value: '{{ (states.sensor.lg_room_air_temp_circuit1_holding.state) }}'
+    target:
+      entity_id: input_number.box_lg4
+  - service: input_number.set_value
+    data:
+      value: '{{ (states.sensor.lg_shift_value_in_auto_mode_circuit1.state) }}'
+    target:
+      entity_id: input_number.box_lg5
+  mode: single

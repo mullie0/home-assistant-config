@@ -1,0 +1,23 @@
+# Add this block to your existing AppDaemon apps.yaml
+# (HA add-on default location: /addon_configs/<appdaemon-slug>/apps/apps.yaml
+#  older installs: /config/appdaemon/apps/apps.yaml)
+#
+# The HA connection (URL + long-lived token) is configured once in
+# appdaemon.yaml under the HASS plugin, NOT here. See README_venus_lp.md.
+
+venus_lp:
+  module: venus_lp
+  class: VenusLP
+
+  # --- all optional; shown with their defaults ---
+  # price_entity: sensor.epex_spot_data_total_price
+  # soc_entity: sensor.venus_e_3_0_battery_level
+  # plan_entity: sensor.venus_lp_plan
+  # interval: 900            # receding-horizon re-solve cadence, seconds
+
+  # entities the solver reads live each solve (override only if you renamed them):
+  # charge_power_entity: input_number.venus_charge_power
+  # discharge_power_entity: input_number.venus_discharge_power
+  # reserve_soc_entity: input_number.venus_reserve_soc
+  # throughput_penalty_entity: input_number.venus_throughput_penalty
+  # terminal_value_entity: input_number.venus_terminal_value

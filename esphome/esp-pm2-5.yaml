@@ -1,0 +1,51 @@
+esphome:
+  name: esp-pm2-5
+
+esp32:
+  board: wemos_d1_mini32
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+
+improv_serial:
+
+ota:
+  - platform: esphome
+    password: "0e355d4a86f13d3791a36b02c8b6cf23"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Esp-Pm2-5 Fallback Hotspot"
+    password: "MQj1HJOR2WSH"
+
+captive_portal:
+
+# Ikea Vindriktning PM2.5 sensor
+uart:
+  rx_pin: D4
+  baud_rate: 9600
+
+sensor:
+  - platform: pm1006
+    pm_2_5:
+      name: "Particulate Matter 2.5µm Concentration"
+
+esp32_ble_tracker:
+  scan_parameters:
+    # We currently use the defaults to ensure Bluetooth
+    # can co-exist with WiFi In the future we may be able to
+    # enable the built-in coexistence logic in ESP-IDF
+    active: true
+
+bluetooth_proxy:
+  active: true
+    

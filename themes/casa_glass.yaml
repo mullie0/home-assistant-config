@@ -1,0 +1,110 @@
+# casa_glass — dark "glass" theme for the Casa / Casa Phone dashboards.
+#
+# Install (2 minutes):
+#   1. Copy this file to /config/themes/casa_glass.yaml
+#   2. Make sure configuration.yaml contains:
+#        frontend:
+#          themes: !include_dir_merge_named themes
+#      (if the line is new: restart Home Assistant once)
+#   3. Developer tools → Actions → run "frontend.reload_themes"
+#
+# Nothing else to do: both Casa dashboards already reference this theme on
+# every view ("theme: casa_glass"), so it is applied ONLY there. Your other
+# dashboards keep whatever theme they have now.
+#
+# The SAME dark palette is defined for both light and dark mode (YAML anchor
+# below), so these views look identical whatever the light/dark setting of the
+# phone/tablet is. (v1 only defined dark mode: in light mode HA ignored it and
+# you got black text on the dark background.)
+
+casa_glass:
+  modes:
+    dark: &casa_glass_palette
+      # ---- palette ----
+      primary-color: "#8ecbff"
+      accent-color: "#ffb86b"
+      rgb-primary-color: "142, 203, 255"
+      rgb-accent-color: "255, 184, 107"
+      light-primary-color: "#b9dfff"
+      dark-primary-color: "#5aa9e8"
+      # ---- surfaces ----
+      primary-background-color: "#0b1220"
+      secondary-background-color: "#0f1a2e"
+      rgb-primary-background-color: "11, 18, 32"
+      card-background-color: "rgba(255, 255, 255, 0.065)"
+      rgb-card-background-color: "20, 31, 52"
+      ha-card-background: "rgba(255, 255, 255, 0.065)"
+      ha-card-border-radius: "22px"
+      ha-card-border-width: "1px"
+      ha-card-border-color: "rgba(255, 255, 255, 0.09)"
+      ha-card-box-shadow: "0 10px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07)"
+      ha-card-backdrop-filter: "blur(18px)"
+      dialog-backdrop-filter: "blur(8px)"
+      mdc-theme-surface: "#111c31"
+      ha-dialog-surface-background: "#111c31"
+      lovelace-background: "radial-gradient(120% 90% at 8% 0%, #1c3058 0%, rgba(28, 48, 88, 0) 55%) fixed, radial-gradient(90% 70% at 95% 100%, #2c1f52 0%, rgba(44, 31, 82, 0) 55%) fixed, linear-gradient(160deg, #0b1220 0%, #0d1526 55%, #090e1a 100%) fixed"
+      # ---- text ----
+      primary-text-color: "#e8eef8"
+      secondary-text-color: "#a3b2cc"
+      text-primary-color: "#ffffff"
+      disabled-text-color: "#5e6d87"
+      rgb-primary-text-color: "232, 238, 248"
+      rgb-secondary-text-color: "163, 178, 204"
+      divider-color: "rgba(255, 255, 255, 0.08)"
+      # ---- header / sidebar ----
+      app-header-background-color: "rgba(11, 18, 32, 0.78)"
+      app-header-text-color: "#e8eef8"
+      app-header-edit-background-color: "#111c31"
+      sidebar-background-color: "#0b1220"
+      sidebar-text-color: "#a3b2cc"
+      sidebar-icon-color: "#a3b2cc"
+      sidebar-selected-text-color: "#8ecbff"
+      sidebar-selected-icon-color: "#8ecbff"
+      # ---- icons & states ----
+      state-icon-color: "#a3b2cc"
+      state-icon-active-color: "#ffd166"
+      state-light-color: "#ffd166"
+      paper-item-icon-color: "#a3b2cc"
+      paper-item-icon-active-color: "#ffd166"
+      # ---- controls ----
+      switch-checked-color: "#8ecbff"
+      switch-checked-button-color: "#8ecbff"
+      switch-checked-track-color: "rgba(142, 203, 255, 0.45)"
+      switch-unchecked-button-color: "#8a98b0"
+      switch-unchecked-track-color: "rgba(255, 255, 255, 0.16)"
+      slider-color: "#8ecbff"
+      slider-secondary-color: "rgba(142, 203, 255, 0.35)"
+      slider-bar-color: "rgba(255, 255, 255, 0.14)"
+      input-fill-color: "rgba(255, 255, 255, 0.06)"
+      input-ink-color: "#e8eef8"
+      input-label-ink-color: "#a3b2cc"
+      input-idle-line-color: "rgba(255, 255, 255, 0.25)"
+      input-hover-line-color: "#8ecbff"
+      input-dropdown-icon-color: "#a3b2cc"
+      mdc-theme-primary: "#8ecbff"
+      mdc-text-field-fill-color: "rgba(255, 255, 255, 0.06)"
+      mdc-text-field-ink-color: "#e8eef8"
+      mdc-text-field-label-ink-color: "#a3b2cc"
+      # ---- tables / lists ----
+      table-row-background-color: "rgba(255, 255, 255, 0.03)"
+      table-row-alternative-background-color: "rgba(255, 255, 255, 0.06)"
+      paper-listbox-background-color: "#111c31"
+      paper-listbox-color: "#e8eef8"
+      markdown-code-background-color: "rgba(255, 255, 255, 0.08)"
+      # ---- Bubble Card ----
+      bubble-main-background-color: "rgba(255, 255, 255, 0.065)"
+      bubble-secondary-background-color: "rgba(255, 255, 255, 0.10)"
+      bubble-accent-color: "rgba(142, 203, 255, 0.95)"
+      bubble-icon-background-color: "rgba(255, 255, 255, 0.10)"
+      bubble-sub-button-background-color: "rgba(255, 255, 255, 0.10)"
+      bubble-border-radius: "22px"
+      bubble-button-border-radius: "22px"
+      bubble-icon-border-radius: "16px"
+      bubble-sub-button-border-radius: "14px"
+      bubble-pop-up-border-radius: "28px"
+      bubble-pop-up-main-background-color: "rgba(255, 255, 255, 0.07)"
+      # ---- Mushroom ----
+      mush-icon-border-radius: "16px"
+      mush-chip-border-radius: "14px"
+      mush-card-primary-font-weight: "600"
+    light: *casa_glass_palette

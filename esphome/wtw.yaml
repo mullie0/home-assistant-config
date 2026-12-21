@@ -1,0 +1,506 @@
+# =============================================================================
+# WTW (Brink Flair 400) — ESPHome Modbus bridge
+# -----------------------------------------------------------------------------
+# Hardware : ESP32 Ethernet board (Esp32-Stick-style, LAN8720 PHY), USB-C powered
+#            (the board does not support the house PoE).
+# Function : Reads status/sensors from the Brink over Modbus RTU and exposes
+#            control (mode, step, flows, bypass) to Home Assistant.
+# Network  : Wired Ethernet, static IP 192.168.1.53 (outside the DHCP pool
+#            192.168.1.120–200 on OPNsense, so no conflict possible).
+# Note     : Entity names keep the "WTW" prefix on purpose — renaming changes the
+#            entity IDs (sensor.wtw_wtw_...) and breaks the HA automations/scripts
+#            (humidity step control, holiday mode).
+# =============================================================================
+
+esphome:
+  name: wtw            # hostname / device name in ESPHome and HA
+  friendly_name: WTW   # prefix for all entity names in HA
+
+esp32:
+  board: esp32dev      # generic ESP32-WROOM module
+  framework:
+    type: arduino
+
+# Serial/network log output (view via ESPHome dashboard → Logs)
+logger:
+
+# Native Home Assistant API. Keep this key unchanged, otherwise HA must
+# re-adopt the device with the new key.
+api:
+  encryption:
+    key: "B8fj6qsTb3Og1/cfTTnFX9ENfiEInA9zXB4P77hu+68="
+
+# Over-the-air updates ("Install → Wirelessly" in the ESPHome dashboard)
+ota:
+  platform: esphome
+  password: "e5487dd1042e73bec4a5977c3d2d754f"
+
+
+# -----------------------------------------------------------------------------
+# Ethernet (LAN8720 PHY)
+# The ESP32 generates the 50 MHz RMII clock itself and outputs it on GPIO17
+# (CLK_OUT). This "clk:" block replaces the old "clk_mode: GPIO17_OUT",
+# which was removed in ESPHome 2026.1.
+# -----------------------------------------------------------------------------
+ethernet:
+  type: LAN8720
+  mdc_pin: GPIO23
+  mdio_pin: GPIO18
+  clk:
+    pin: GPIO17
+    mode: CLK_OUT
+  phy_addr: 1
+  manual_ip:
+    static_ip: 192.168.1.53
+    gateway: 192.168.1.1
+    subnet: 255.255.255.0
+ 
+# -----------------------------------------------------------------------------
+# Modbus RTU link to the Brink
+# Wired to the WTW's Modbus (RS485) connection. GPIO35 is input-only on the
+# ESP32, which is fine for RX. Baud rate/stop bits must match the settings on
+# the Brink.
+# -----------------------------------------------------------------------------
+uart:
+  id: mod_bus
+  tx_pin: 33
+  rx_pin: 35
+  baud_rate: 19200
+  stop_bits: 1
+ 
+modbus:
+  id: modbus1
+ 
+modbus_controller:
+  - id: wtw
+    address: 0x1          # Modbus slave address of the Brink
+    modbus_id: modbus1
+    setup_priority: -10   # start polling only after the rest has initialised
+    update_interval: 5s   # how often all registers below are read
+    # Brink stops answering -> mark "WTW Modbus online" off (values in HA are stale then)
+    on_offline:
+      then:
+        - binary_sensor.template.publish:
+            id: wtw_modbus_online
+            state: OFF
+    on_online:
+      then:
+        - binary_sensor.template.publish:
+            id: wtw_modbus_online
+            state: ON
+ 
+# =============================================================================
+# FAILSAFE — HA is the brain; if HA is gone for 10 minutes, hand control back
+# to the Brink's own program (Device LCD) so it never gets stuck on whatever
+# setpoint HA wrote last. When HA returns, its controller automation switches
+# back to Modbus Flow within 5 minutes.
+# (api has a default reboot_timeout of 15 min; the 10-min threshold fires first.)
+# =============================================================================
+globals:
+  - id: ha_offline_minutes
+    type: int
+    restore_value: false
+    initial_value: '0'
+ 
+interval:
+  - interval: 1min
+    then:
+      - if:
+          condition:
+            api.connected:
+          then:
+            - lambda: 'id(ha_offline_minutes) = 0;'
+          else:
+            - lambda: 'id(ha_offline_minutes) += 1;'
+            - if:
+                condition:
+                  lambda: 'return id(ha_offline_minutes) == 10;'
+                then:
+                  - logger.log:
+                      level: WARN
+                      format: "Home Assistant gone for 10 min: handing control back to the Brink (Device LCD)"
+                  - select.set:
+                      id: wtw_control_mode
+                      option: "Device LCD"
+ 
+binary_sensor:
+  # ON while the Brink answers Modbus. OFF = the sensor values in HA are frozen/stale.
+  - platform: template
+    id: wtw_modbus_online
+    name: "WTW Modbus online"
+    device_class: connectivity
+    entity_category: diagnostic
+ 
+# =============================================================================
+# DIAGNOSTICS — to spot network/firmware problems from HA
+# =============================================================================
+button:
+  # Reboots the ESP32 (not the WTW)
+  - platform: restart
+    name: "WTW Restart"
+ 
+# =============================================================================
+# TEXT SENSORS — status values translated to readable text
+# =============================================================================
+text_sensor:
+  # The IP the board actually has — confirms it's on the network as expected
+  - platform: ethernet_info
+    ip_address:
+      name: "WTW IP Address"
+ 
+  # Bypass valve position (input register 4050).
+  # Codes 1/3 both map to OPEN and 2/4 both to CLOSED, as in the original template.
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    id: wtw_bypass_status_text
+    register_type: read
+    address: 4050
+    raw_encode: NONE
+    name: "WTW Bypass Status"
+    lambda: |-
+      uint16_t int_mode = (data[item->offset] << 8) + data[item->offset+1];
+      ESP_LOGD("main","Parsed operation mode int : %d", int_mode);
+      std::string mode_str;
+      switch (int_mode) {
+        case 0:  mode_str = "INITIALIZATING"; break;
+        case 1:  mode_str = "OPEN"; break;
+        case 2:  mode_str = "CLOSED"; break;
+        case 3:  mode_str = "OPEN"; break;
+        case 4:  mode_str = "CLOSED"; break;
+        default: mode_str = "Unknown"; break;
+      }
+      return mode_str;
+ 
+  # Current ventilation mode of the unit (input register 4022)
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    id: wtw_ventilation_mode
+    register_type: read
+    address: 4022
+    raw_encode: NONE
+    name: "WTW Ventilation mode"
+    lambda: |-
+      uint16_t int_mode = (data[item->offset] << 8) + data[item->offset+1];
+      ESP_LOGD("main","Parsed operation mode int : %d", int_mode);
+      std::string mode_str;
+      switch (int_mode) {
+        case 0:  mode_str = "Holiday"; break;
+        case 1:  mode_str = "Low"; break;
+        case 2:  mode_str = "Normal"; break;
+        case 3:  mode_str = "High"; break;
+        case 4:  mode_str = "Auto"; break;
+        default: mode_str = "Unknown"; break;
+      }
+      return mode_str;
+ 
+# =============================================================================
+# SENSORS — measurements (all read-only input registers)
+# Temperatures come in tenths of a degree → multiply 0.1.
+# Humidity comes in whole percent → no filter needed (verified: 62–77 %).
+# =============================================================================
+sensor:
+  # Seconds since last boot. Drops to 0 on every reboot, so crashes or hangs
+  # show up as a sawtooth in the history graph.
+  - platform: uptime
+    name: "WTW Uptime"
+ 
+  # --- Supply side: air blown into the house -------------------------------
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW To House temperature"
+    id: wtw_to_house_temp
+    register_type: read
+    address: 4036
+    unit_of_measurement: "°C"
+    value_type: S_WORD     # signed, so sub-zero values read correctly
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW To House humidity"
+    id: wtw_to_house_humidity
+    register_type: read
+    address: 4037
+    unit_of_measurement: "%"
+    value_type: S_WORD
+    accuracy_decimals: 1
+ 
+  # --- Exhaust side: air blown out of the house ----------------------------
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW To Outside Temperature"
+    id: wtw_to_outside_temp
+    register_type: read
+    address: 4046
+    unit_of_measurement: "°C"
+    value_type: S_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW To Outside humidity"
+    id: wtw_to_outside_humidity
+    register_type: read
+    address: 4047
+    unit_of_measurement: "%"
+    value_type: S_WORD
+    accuracy_decimals: 1
+ 
+  # --- Fresh outdoor air entering the unit ---------------------------------
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW From Outside Temperature"
+    id: wtw_from_outside_temp
+    register_type: read
+    address: 4081
+    unit_of_measurement: "°C"
+    value_type: S_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+ 
+  # --- Airflows: setpoint vs actual, per fan -------------------------------
+  # A persistent gap between "set" and "actual" can point to clogged filters
+  # or a duct restriction.
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Flow Actual Intake"
+    id: wtw_prutok_in
+    register_type: read
+    address: 4032
+    unit_of_measurement: "m3/h"
+    value_type: S_WORD
+    # Any successful read proves the link works (on_online only fires after an outage)
+    on_value:
+      then:
+        - binary_sensor.template.publish:
+            id: wtw_modbus_online
+            state: ON
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Flow set Intake"
+    id: wtw_prutok_in_set
+    register_type: read
+    address: 4031
+    unit_of_measurement: "m3/h"
+    value_type: S_WORD
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Flow Actual Exhaust"
+    id: wtw_prutok_out
+    register_type: read
+    address: 4042
+    unit_of_measurement: "m3/h"
+    value_type: S_WORD
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Flow set Exhaust"
+    id: wtw_prutok_out_set
+    register_type: read
+    address: 4041
+    unit_of_measurement: "m3/h"
+    value_type: S_WORD
+ 
+# =============================================================================
+# SELECTS — mode choices (holding registers, writable)
+# optimistic: HA shows the new choice immediately instead of waiting for the
+# next read-back.
+# =============================================================================
+select:
+  # Who controls the fans:
+  #   Device LCD  = the Brink's own control panel/switch
+  #   Modbus Step = HA picks step 0–3 via "WTW Modbus step setting" (register 8001)
+  #   Modbus Flow = HA sets an exact m3/h via "WTW Modbus flow value" (register 8002)
+  # In use: Modbus Flow, set by the HA automation "WTW – flow controller"
+  # (Modbus Step during holiday mode). The failsafe above falls back to Device LCD.
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    id: wtw_control_mode
+    name: "WTW Modbus Control Mode"
+    address: 8000
+    value_type: S_WORD
+    optimistic: true
+    optionsmap:
+      "Device LCD": 0
+      "Modbus Step": 1
+      "Modbus Flow": 2
+ 
+  # Bypass valve: Auto uses the temperature thresholds further down;
+  # Closed = always heat recovery; Open = always bypass (summer night cooling).
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Bypass Mode"
+    address: 6100
+    value_type: S_WORD
+    optimistic: true
+    optionsmap:
+      "Auto": 0
+      "Closed": 1
+      "Open": 2
+ 
+# =============================================================================
+# SWITCHES — on/off settings (holding registers, bit 0)
+# entity_category: config → shown under the device's configuration, not on
+# the default dashboard.
+# =============================================================================
+switch:
+  # Bypass boost: raises the airflow while the bypass is open
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Bypass Boost switch"
+    register_type: holding
+    address: 6104
+    bitmask: 1
+    entity_category: config
+    icon: "mdi:toggle-switch"
+ 
+  # Allows the fan-imbalance percentages further down to take effect
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "Imbalans allowed"
+    register_type: holding
+    address: 6033
+    bitmask: 1
+    entity_category: config
+    icon: "mdi:toggle-switch"
+ 
+# =============================================================================
+# NUMBERS — writable setpoints (holding registers)
+# Note: Flow 1–3, imbalance and bypass temperatures are installer settings of
+# the unit. Change them deliberately; don't drive them from automations.
+# "multiply: 10" means HA value × 10 is written to the register (unit stores
+# tenths).
+# =============================================================================
+number:
+  # Fan step when Control Mode = "Modbus Step": 0 = lowest/off position,
+  # 1–3 = the airflows defined in Flow 1–3 below.
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Modbus step setting"
+    id: wtw_step_setting
+    register_type: holding
+    address: 8001
+    value_type: S_WORD
+    min_value: 0
+    max_value: 3
+    mode: slider
+ 
+  # Exact airflow when Control Mode = "Modbus Flow" — written by HA from
+  # sensor.wtw_target_flow. Maximum value for Flair 400 is 400 m3/h.
+  # Ignored in "Modbus Step" mode.
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Modbus flow value"
+    id: wtw_prutok_nastaveni
+    register_type: holding
+    address: 8002
+    value_type: S_WORD
+    min_value: 0
+    max_value: 400
+    mode: slider
+ 
+  # --- Airflow per step (installer settings) -------------------------------
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Flow 1"
+    id: wtw_flow_1
+    register_type: holding
+    address: 6001
+    unit_of_measurement: "m3/h"
+    value_type: S_WORD
+    min_value: 50
+    max_value: 400
+    mode: slider
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Flow 2"
+    id: wtw_flow_2
+    register_type: holding
+    address: 6002
+    unit_of_measurement: "m3/h"
+    value_type: S_WORD
+    min_value: 50
+    max_value: 400
+    mode: slider
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Flow 3"
+    id: wtw_flow_3
+    register_type: holding
+    address: 6003
+    unit_of_measurement: "m3/h"
+    value_type: S_WORD
+    min_value: 50
+    max_value: 400
+    mode: slider
+ 
+  # --- Fan imbalance (only active when "Imbalans allowed" is on) -----------
+  # Shifts the intake or exhaust fan by up to ±15 % relative to the other,
+  # e.g. to make the house slightly under- or overpressured.
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Fan Imbalance Intake"
+    id: wtw_imbalance_intake
+    register_type: holding
+    address: 6035
+    unit_of_measurement: "%"
+    value_type: S_WORD
+    multiply: 10
+    min_value: -15
+    max_value: 15
+    mode: slider
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "WTW Fan Imbalance Exhaust"
+    id: wtw_imbalance_exhaust
+    register_type: holding
+    address: 6036
+    unit_of_measurement: "%"
+    value_type: S_WORD
+    multiply: 10
+    min_value: -15
+    max_value: 15
+    mode: slider
+ 
+  # --- Bypass thresholds (used when Bypass Mode = Auto) --------------------
+  # The bypass opens for free cooling when the house is warmer than
+  # "from dwelling" AND the outdoor air is warmer than "from outside"
+  # (so you don't blow ice-cold air in).
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "Bypass temperature from outside"
+    id: Bypass_temperature_from_outside
+    register_type: holding
+    address: 6102
+    unit_of_measurement: "°C"
+    value_type: S_WORD
+    multiply: 10
+    min_value: 7
+    max_value: 15
+    step: 0.5
+    mode: slider
+ 
+  - platform: modbus_controller
+    modbus_controller_id: wtw
+    name: "Bypass temperature from dwelling"
+    id: Bypass_temperature_from_dwelling
+    register_type: holding
+    address: 6101
+    unit_of_measurement: "°C"
+    value_type: S_WORD
+    multiply: 10
+    min_value: 15
+    max_value: 35
+    step: 0.5
+    mode: slider
+ 

@@ -1,0 +1,539 @@
+substitutions:
+  name: heatpump
+  friendly_name: Heat Pump
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: false
+  project:
+    name: esphome.web
+    version: '1.0'
+
+esp32:
+  board: esp32dev
+  # framework:
+  #   type: arduino
+
+# Enable logging
+logger:
+  # level: VERY_VERBOSE
+  # level: INFO
+
+# Enable Home Assistant API
+api:
+
+# Allow Over-The-Air updates
+ota:
+  platform: esphome
+
+# Wi-Fi configuration
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  manual_ip:
+    static_ip: 192.168.1.52
+    gateway: 192.168.1.254
+    subnet: 255.255.255.0
+
+# UART configuration  
+uart:
+  id: uart_modbus
+  tx_pin: 16
+  rx_pin: 17
+  baud_rate: 9600
+  parity: NONE
+  data_bits: 8
+  stop_bits: 1
+
+# Modbus configuration
+modbus:
+  id: modbus_lg
+  uart_id: uart_modbus
+  send_wait_time: 1500ms
+ 
+modbus_controller:
+  - id: lg
+    address: 0x1
+    modbus_id: modbus_lg
+    setup_priority: -10  
+    update_interval: 15s
+
+button:
+  - platform: restart
+    name: "Heatpump ESP32 restart"
+
+# Switches
+switch:
+  - platform: modbus_controller
+    name: "HP On/Off"
+    modbus_controller_id: lg
+    id: hp_on_off
+    register_type: coil
+    address: 0   #00001
+
+  - platform: modbus_controller
+    name: "DHW On/Off"
+    modbus_controller_id: lg
+    id: sww_on_off
+    register_type: coil
+    address: 1   #00002
+    icon: mdi:shower-head
+
+  - platform: modbus_controller
+    name: "Silent Mode"
+    modbus_controller_id: lg
+    id: silent_mode_switch
+    register_type: coil
+    skip_updates: 3
+    address: 2   #00003
+    icon: mdi:volume-off
+
+  - platform: modbus_controller
+    name: "Trigger Disinfection operation"
+    modbus_controller_id: lg
+    id: trigger_disinfection
+    register_type: coil
+    skip_updates: 2
+    address: 3   #00004
+
+# Binary Sensors
+binary_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Pump Running"
+    id: pump_running
+    register_type: discrete_input
+    #skip_updates: 1
+    address: 1 # 10002
+    icon: mdi:pump
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Compressor Running"
+    id: compressor_running
+    register_type: discrete_input
+    #skip_updates: 1
+    address: 3  # 10004
+    icon: mdi:car-turbocharger
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Defrosting"
+    id: defrosting
+    register_type: discrete_input
+    #skip_updates: 3
+    address: 4  # 10005
+    icon: mdi:snowflake-melt
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "DHW Heating"
+    id: dhw_heating
+    register_type: discrete_input
+    #skip_updates: 1
+    address: 5  # 10006
+    icon: mdi:shower-head
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "DHW disinfection"
+    id: dhw_disinfection
+    register_type: discrete_input
+    #skip_updates: 3
+    address: 6  # 10007
+    icon: mdi:virus-off
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Silent Mode"
+    id: silent_mode_state
+    register_type: discrete_input
+    #skip_updates: 1
+    address: 7 # 10008
+    icon: mdi:volume-off
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Cooling status"
+    id: cooling_status
+    register_type: discrete_input
+    #skip_updates: 1
+    address: 8  # 10009
+    icon: mdi:volume-off
+
+# Sensors
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Error Code"
+    id: error_code
+    register_type: read
+    address: 0 # 30001
+    value_type: S_WORD
+    register_count: 2
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "HP Water return"
+    id: water_temp_retour
+    register_type: read
+    address: 2 # 30003
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    value_type: S_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    icon: mdi:thermometer-chevron-down
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "HP Water inlet"
+    id: hp_water_inlet_temp
+    register_type: read
+    address: 3 # 30004
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    value_type: S_WORD  
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    icon: mdi:thermometer-chevron-up
+    register_count: 2
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "DHW Temperature"
+    id: dhw_temp
+    register_type: read
+    address: 5 # 30006
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    icon: mdi:thermometer-water
+    register_count: 2
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "technical room temperature"
+    id: binnen_temp
+    register_type: read
+    address: 7 # 30008
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    value_type: S_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Flow Rate"
+    id: current_flow_rate
+    register_type: read
+    address: 8 # 30009
+    device_class: "water"
+    state_class: "measurement"
+    unit_of_measurement: "l/min"
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+      - lambda: |-
+          if (x > 5) {
+            return x;
+          } else {
+            return 0.0;
+          }
+    icon: mdi:waves-arrow-right
+    # register_count: 4
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "outside temperature"
+    id: outside_temp
+    register_type: read
+    address: 12 # 30013
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    value_type: S_WORD
+    accuracy_decimals: 1
+    icon: mdi:weather-cloudy
+    filters:
+      - multiply: 0.1
+      - sliding_window_moving_average:
+          window_size: 60
+          send_every: 30
+    #register_count: 4
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Pipe in Temp"
+    id: temp16
+    register_type: read
+    address: 16  # not in manual
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    value_type: S_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  #  This one does not work
+  #  - platform: modbus_controller
+  #    modbus_controller_id: lg
+  #    name: "Pipe Out Temp"
+  #    id: temp17
+  #    register_type: read
+  #    address: 17  # not in manual
+  #    device_class: "temperature"
+  #    unit_of_measurement: "°C"
+  #    state_class: "measurement"
+  #    value_type: S_WORD
+  #    accuracy_decimals: 1
+  #    filters:
+  #      - multiply: 0.1
+
+  # - platform: modbus_controller
+  #   modbus_controller_id: lg
+  #   name: "Suction Temp"
+  #   id: temp18
+  #   register_type: read
+  #   address: 18  # not in manual
+  #   device_class: "temperature"
+  #   unit_of_measurement: "°C"
+  #   state_class: "measurement"
+  #   value_type: S_WORD
+  #   accuracy_decimals: 1
+  #   filters:
+  #     - multiply: 0.1
+
+  # - platform: modbus_controller
+  #   modbus_controller_id: lg
+  #   name: "Compressor Temp"
+  #   id: compressor_temp
+  #   register_type: read
+  #   address: 19  # not in manual
+  #   device_class: "temperature"
+  #   unit_of_measurement: "°C"
+  #   state_class: "measurement"
+  #   value_type: S_WORD
+  #   filters:
+  #     - multiply: 0.1
+  #   accuracy_decimals: 1
+
+  # - platform: modbus_controller
+  #   modbus_controller_id: lg
+  #   name: "Condensor Temp"
+  #   id: condensor_temp
+  #   register_type: read
+  #   address: 20  # not in manual
+  #   device_class: "temperature"
+  #   unit_of_measurement: "°C"
+  #   state_class: "measurement"
+  #   value_type: S_WORD
+  #   accuracy_decimals: 1
+  #   filters:
+  #     - multiply: 0.1
+  #   icon: mdi:hvac
+
+  # - platform: modbus_controller
+  #   modbus_controller_id: lg
+  #   name: "High Press"
+  #   id: high_press
+  #   register_type: read
+  #   address: 22  # not in manual
+  #   value_type: U_WORD
+  #   accuracy_decimals: 0
+  #   device_class: "pressure"
+  #   state_class: "measurement"
+  #   unit_of_measurement: "mbar"
+  #   icon: mdi:meter-electric-outline
+
+  # - platform: modbus_controller
+  #   modbus_controller_id: lg
+  #   name: "Low Press"
+  #   id: low_press
+  #   register_type: read
+  #   address: 23  # not in manual
+  #   value_type: U_WORD
+  #   accuracy_decimals: 0
+  #   device_class: "pressure"
+  #   state_class: "measurement"
+  #   unit_of_measurement: "mbar"
+
+  # - platform: modbus_controller
+  #   modbus_controller_id: lg
+  #   name: "Compressor Hz"
+  #   id: compressor_rpm
+  #   register_type: read
+  #   address: 24  # not in manual
+  #   device_class: "frequency"
+  #   state_class: "measurement"
+  #   unit_of_measurement: "Hz"
+  #   value_type: U_WORD
+  #   accuracy_decimals: 0
+  #   icon: mdi:car-turbocharger
+
+  - platform: template
+    # rounded value of dhw_temp
+    name: "Rounded DHW Temperature"
+    id: rounded_dhw_temp
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    lambda: |-
+      return (float)(floor((id(dhw_temp).state*2)+0.5)/2);
+    update_interval: 30s
+    icon: mdi:thermometer-water
+
+  - platform: template
+    name: "Delta T"
+    id: wp_delta_t
+    device_class: "temperature"
+    state_class: "measurement"
+    unit_of_measurement: "K"
+    accuracy_decimals: 1
+    lambda: |-
+      return (float)(id(corrected_water_temp_aanvoer).state-id(corrected_water_temp_retour).state); 
+    update_interval: 30s
+    icon: mdi:delta
+
+  - platform: template
+    name: "Corrected retour"
+    id: corrected_water_temp_retour
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    lambda: |-
+      return (float)(id(water_temp_retour).state-0.4); 
+    update_interval: 30s
+    icon: mdi:thermometer-chevron-down
+
+  - platform: template
+    name: "Rounded Corrected retour"
+    id: rounded_corrected_water_temp_retour
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    lambda: |-
+      return (float)(floor((id(corrected_water_temp_retour).state*2)+0.5)/2);
+    update_interval: 30s
+    icon: mdi:thermometer-chevron-down
+
+  - platform: template
+    name: "Corrected aanvoer"
+    id: corrected_water_temp_aanvoer
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    lambda: |-
+      return (float)(id(hp_water_inlet_temp).state+0.5); 
+    update_interval: 30s
+    icon: mdi:thermometer-chevron-up
+
+  - platform: template
+    name: "Rounded Corrected aanvoer"
+    id: rounded_corrected_water_temp_aanvoer
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    lambda: |-
+      return (float)(floor((id(corrected_water_temp_aanvoer).state*2)+0.5)/2);
+    update_interval: 30s
+    icon: mdi:thermometer-chevron-up
+
+text_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Bedrijfsmodus"
+    id: bedrijfsmodus
+    register_type: read 
+    address: 1 # 40002
+    raw_encode: NONE
+    #skip_updates: 12
+    #value_type: U_WORD
+    icon: mdi:information-outline
+    lambda: |-
+      uint16_t int_mode = (data[item->offset] << 8) + data[item->offset+1];
+      ESP_LOGD("main","Parsed operation mode int : %d", int_mode);
+      std::string mode_str;
+      switch (int_mode) {
+        case 0:  mode_str = "Standby(OFF)G"; break;
+        case 1:  mode_str = "Cooling"; break;
+        case 2:  mode_str = "Heating"; break;
+        default: mode_str = "Unknown"; break;
+      }
+      return mode_str;
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: 'target temperature'
+    id: target_temperature
+    register_type: holding
+    address: 2  # 40003
+    device_class: "temperature"
+    unit_of_measurement: "°C"    
+    value_type: U_WORD
+    icon: mdi:thermometer-water
+    step: 0.5
+    multiply: 10
+    min_value: 10
+    max_value: 35
+    mode: slider
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "DHW target temperature"
+    id: dhw_target
+    register_type: holding
+    address: 8 # 40009
+    device_class: "temperature"
+    unit_of_measurement: "°C"
+    value_type: U_WORD
+    #skip_updates: 3
+    icon: mdi:thermometer-water
+    step: 1
+    multiply: 10
+    min_value: 40
+    max_value: 58
+    mode: slider
+
+select:
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Operation Mode"
+    address: 0 # 40001
+    value_type: S_WORD
+    optimistic : TRUE
+    optionsmap:
+      "Cooling": 0
+      "Heating": 4
+      "Auto": 3
+
+  - platform: modbus_controller
+    modbus_controller_id: lg
+    name: "Control method"
+    address: 1
+    value_type: S_WORD
+    optimistic : TRUE
+    optionsmap:
+      "Water outlet temp. control": 0
+      'Water inlet temp. control': 1
+      "Room air control": 2

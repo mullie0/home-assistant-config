@@ -1,0 +1,117 @@
+# Floor heating controller, Box B (office, first-floor manifold)
+# Board: Waveshare ESP32-S3-POE-ETH-8DI-8RO
+#
+# Bench-test version: WiFi, the 8 relays as plain switches, and diagnostics.
+# No heating logic yet. Use it to prove the board, the network link and every relay
+# before any 230 V is connected.
+#
+# Needs one entry in the ESPHome secrets.yaml:
+#   floorheat_api_key: a 32-byte base64 key (the ESPHome dashboard generates one for a new device)
+
+substitutions:
+  device_name: floor-heating-office
+  friendly_name: Floor Heating Office
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  min_version: 2025.5.0
+
+esp32:
+  board: esp32-s3-devkitc-1     # module is an ESP32-S3-WROOM-1U-N16R8
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret floorheat_api_key
+
+ota:
+  - platform: esphome
+    encryption:
+
+# BENCH TEST VERSION: WiFi instead of Ethernet, for testing on USB-C power before the
+# network cable is in place. Screw the antenna on first: this module has no built-in one.
+# Uses wifi_ssid / wifi_password from secrets.yaml.
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# The relays hang on an I2C port expander (TCA9554 at 0x20)
+i2c:
+  sda: GPIO42
+  scl: GPIO41
+  frequency: 100kHz
+
+pca9554:
+  - id: relay_hub
+    address: 0x20
+
+# Relays. All off after every boot or power cut; Home Assistant switches them back on.
+# CH1..CH8 as printed on the case. Planned use in this box:
+#   1 = bathroom, 2 = Isa, 3 = Lili, 4 = master bedroom, 5-8 spare
+switch:
+  - platform: gpio
+    name: "Relay 1"
+    id: relay_1
+    restore_mode: ALWAYS_OFF
+    pin: { pca9554: relay_hub, number: 0, mode: OUTPUT, inverted: false }
+  - platform: gpio
+    name: "Relay 2"
+    id: relay_2
+    restore_mode: ALWAYS_OFF
+    pin: { pca9554: relay_hub, number: 1, mode: OUTPUT, inverted: false }
+  - platform: gpio
+    name: "Relay 3"
+    id: relay_3
+    restore_mode: ALWAYS_OFF
+    pin: { pca9554: relay_hub, number: 2, mode: OUTPUT, inverted: false }
+  - platform: gpio
+    name: "Relay 4"
+    id: relay_4
+    restore_mode: ALWAYS_OFF
+    pin: { pca9554: relay_hub, number: 3, mode: OUTPUT, inverted: false }
+  - platform: gpio
+    name: "Relay 5"
+    id: relay_5
+    restore_mode: ALWAYS_OFF
+    pin: { pca9554: relay_hub, number: 4, mode: OUTPUT, inverted: false }
+  - platform: gpio
+    name: "Relay 6"
+    id: relay_6
+    restore_mode: ALWAYS_OFF
+    pin: { pca9554: relay_hub, number: 5, mode: OUTPUT, inverted: false }
+  - platform: gpio
+    name: "Relay 7"
+    id: relay_7
+    restore_mode: ALWAYS_OFF
+    pin: { pca9554: relay_hub, number: 6, mode: OUTPUT, inverted: false }
+  - platform: gpio
+    name: "Relay 8"
+    id: relay_8
+    restore_mode: ALWAYS_OFF
+    pin: { pca9554: relay_hub, number: 7, mode: OUTPUT, inverted: false }
+
+# Diagnostics
+binary_sensor:
+  - platform: status
+    name: "Status"
+
+sensor:
+  - platform: uptime
+    name: "Uptime"
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP address"
+
+button:
+  - platform: restart
+    name: "Restart"
+  - platform: safe_mode
+    name: "Safe mode restart"

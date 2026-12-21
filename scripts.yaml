@@ -1,0 +1,1108 @@
+turn_off_tv:
+  sequence:
+  - action: media_player.turn_off
+    metadata: {}
+    data: {}
+    target:
+      device_id:
+      - c0cfbc7df6d904666e7365cf2d70f4ef
+      - 1d07bb9d65bb5b7a11cc95e4f0e97702
+  alias: Turn off TV
+  description: ''
+turn_off_lights_living:
+  sequence:
+  - action: light.turn_off
+    metadata: {}
+    data:
+      transition: 5
+    target:
+      area_id:
+      - living_area
+  alias: Turn off lights Living
+  description: ''
+write_card:
+  sequence:
+  - action: esphome.tagreader_write_music_tag
+    metadata: {}
+    data:
+      music_info: Aram Sam Sam
+      music_url: https://open.spotify.com/track/2qQt0QeoBY2WR3N9C3aEew?si=97cc9a1d2fca4cf0
+  alias: write card
+  description: ''
+white_light_disco:
+  alias: White-Light Disco MAX
+  sequence:
+  - repeat:
+      count: 100
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ range(0, 2) | random == 0 }}'
+          sequence:
+          - target:
+              device_id:
+              - 352daed29d1eeae1e5c44e18d97496e6
+              - 199079e7f79abdbf31ea19e768baf617
+              - c38119a74d3325ecd11f7cf9dbb3ecde
+            action: light.turn_off
+      - data:
+          brightness: '{{ [1, 50, 128, 200, 255] | random }}'
+          color_temp: '{{ range(200, 400) | random }}'
+        target:
+          device_id:
+          - 352daed29d1eeae1e5c44e18d97496e6
+          - 199079e7f79abdbf31ea19e768baf617
+          - c38119a74d3325ecd11f7cf9dbb3ecde
+          - 9907e10882570b9a262037ef7bf1f83f
+          - 7fdaf4f0cdaf6ad4a999b58be7e265d4
+          - de5a34b0aa96bf3f4185a43d82302034
+          - b8e023eb35accac22690942baf657589
+          - 8261e42a5c12cb88840517fcbbaa3cbf
+          - 05750834a3701377f5e4d29481126728
+          - fb6fa93b8430ddf4ef92779d545dc236
+          - b8288177201ad6688ba9a5a08fbcb409
+          - 45d2efdb542e0a9a0bfc355c153268e4
+          - fdaa04f0bd4872f7c6206c0ad8a81374
+          - bd96909e234cee5129c5a543f7e93d7b
+          - e4495bd3b43f972ee1944ba3ca9168f1
+          - f41bc637b73c1838edc6b5645c4d0616
+          - 1f1f56d107fbdc111e3773eae4a8914e
+          - 147ac31a4af1ac7ecaf4fdacaa68b6ce
+          - ad46b86c693367690400e257e258feb0
+        action: light.turn_on
+      - delay: '00:00:00.5'
+  mode: single
+dramatic_flash_disco:
+  alias: Ultra-Dramatic Flash Attack
+  sequence:
+  - repeat:
+      count: 50
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ range(0, 3) | random == 0 }}'
+          sequence:
+          - target:
+              device_id:
+              - 352daed29d1eeae1e5c44e18d97496e6
+              - 199079e7f79abdbf31ea19e768baf617
+              - c38119a74d3325ecd11f7cf9dbb3ecde
+            action: light.turn_off
+      - data:
+          brightness: '{{ [20, 100, 255] | random }}'
+          color_temp: '{{ range(200, 400) | random }}'
+        target:
+          device_id:
+          - 352daed29d1eeae1e5c44e18d97496e6
+          - 199079e7f79abdbf31ea19e768baf617
+          - c38119a74d3325ecd11f7cf9dbb3ecde
+          - 9907e10882570b9a262037ef7bf1f83f
+          - 7fdaf4f0cdaf6ad4a999b58be7e265d4
+          - de5a34b0aa96bf3f4185a43d82302034
+          - b8e023eb35accac22690942baf657589
+          - 8261e42a5c12cb88840517fcbbaa3cbf
+          - 05750834a3701377f5e4d29481126728
+          - fb6fa93b8430ddf4ef92779d545dc236
+          - b8288177201ad6688ba9a5a08fbcb409
+          - 45d2efdb542e0a9a0bfc355c153268e4
+          - fdaa04f0bd4872f7c6206c0ad8a81374
+          - bd96909e234cee5129c5a543f7e93d7b
+          - e4495bd3b43f972ee1944ba3ca9168f1
+          - f41bc637b73c1838edc6b5645c4d0616
+          - 1f1f56d107fbdc111e3773eae4a8914e
+          - 147ac31a4af1ac7ecaf4fdacaa68b6ce
+          - ad46b86c693367690400e257e258feb0
+        action: light.turn_on
+      - delay: '00:00:00.15'
+      - target:
+          device_id:
+          - 352daed29d1eeae1e5c44e18d97496e6
+          - 199079e7f79abdbf31ea19e768baf617
+          - c38119a74d3325ecd11f7cf9dbb3ecde
+          - 9907e10882570b9a262037ef7bf1f83f
+          - 7fdaf4f0cdaf6ad4a999b58be7e265d4
+          - de5a34b0aa96bf3f4185a43d82302034
+          - b8e023eb35accac22690942baf657589
+          - 8261e42a5c12cb88840517fcbbaa3cbf
+          - 05750834a3701377f5e4d29481126728
+          - fb6fa93b8430ddf4ef92779d545dc236
+          - b8288177201ad6688ba9a5a08fbcb409
+          - 45d2efdb542e0a9a0bfc355c153268e4
+          - fdaa04f0bd4872f7c6206c0ad8a81374
+          - bd96909e234cee5129c5a543f7e93d7b
+          - e4495bd3b43f972ee1944ba3ca9168f1
+          - f41bc637b73c1838edc6b5645c4d0616
+          - 1f1f56d107fbdc111e3773eae4a8914e
+          - 147ac31a4af1ac7ecaf4fdacaa68b6ce
+          - ad46b86c693367690400e257e258feb0
+        action: light.turn_off
+      - delay: '00:00:00.1'
+  mode: single
+bathroom_heater:
+  sequence:
+  - type: turn_on
+    device_id: 0591a5489591bfa3aabef3565467f2f0
+    entity_id: 9256c91894a0ccd8b806a85ea08a01ea
+    domain: switch
+  - delay:
+      hours: 0
+      minutes: 15
+      seconds: 0
+      milliseconds: 0
+  - type: turn_off
+    device_id: 0591a5489591bfa3aabef3565467f2f0
+    entity_id: 9256c91894a0ccd8b806a85ea08a01ea
+    domain: switch
+    metadata:
+      secondary: false
+  alias: Bathroom Heater
+  description: ''
+test_talk:
+  sequence:
+  - action: tts.speak
+    metadata: {}
+    data:
+      cache: true
+      media_player_entity_id: media_player.main_bedroom_2
+      message: hello how are you
+    target:
+      entity_id: tts.home_assistant_cloud
+  alias: test talk
+  description: ''
+coqui_say:
+  alias: Coqui say
+  description: Speak a message using Coqui TTS
+  fields:
+    entity_id:
+      description: Media player to speak on
+      example: media_player.living_room
+    message:
+      description: Text to speak
+      example: The washing machine has finished.
+  sequence:
+  - target:
+      entity_id: '{{ entity_id }}'
+    data:
+      media_content_id: 'http://192.168.1.63:5002/api/tts?text={{ message | urlencode
+        }}
+
+        '
+      media_content_type: music
+    action: media_player.play_media
+'1770848800083':
+  sequence:
+  - action: light.turn_on
+    metadata: {}
+    target:
+      entity_id: light.master_bedroom_spots
+    data:
+      transition: 120
+  alias: Wakeup
+  description: ''
+blue_thunder_set_max_price_and_arm_smart_charging:
+  alias: Blue Thunder - set max price and arm smart charging
+  icon: mdi:ev-station
+  mode: restart
+  fields:
+    max_price:
+      name: Maximum price
+      description: Enter the maximum price you want to pay (same units as sensor.nord_pool_nl_prices)
+      required: true
+      selector:
+        number:
+          min: -10
+          max: 200
+          step: 0.01
+          mode: box
+  sequence:
+  - variables:
+      selected_max_price: '{{ max_price | float }}'
+      slots: '{{ state_attr(''sensor.nord_pool_nl_prices'', ''data'') or [] }}'
+      now_ts: '{{ as_timestamp(now()) }}'
+      end_ts: '{{ as_timestamp(now()) + 12 * 3600 }}'
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.blue_thunder_max_charge_price
+    data:
+      value: '{{ selected_max_price }}'
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.blue_thunder_smart_charging_enabled
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ states(''sensor.wall_connector_vehicle'') == ''5YJ3E7EB8MF815443''
+          }}
+
+          '
+      sequence:
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: "{{ states('sensor.blue_thunder_current_nord_pool_price')
+              | float(999999)\n   <= selected_max_price }}\n"
+          sequence:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.blue_thunder_charge
+        default:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.blue_thunder_charge
+  - action: persistent_notification.create
+    data:
+      notification_id: blue_thunder_charge_plan
+      title: Blue Thunder smart charging armed
+      message: "{% set ns = namespace(next_prices = [], cheap_count = 0) %}\n{% for
+        slot in slots %}\n  {% set start_ts = as_timestamp(slot.start) %}\n  {% if
+        now_ts <= start_ts < end_ts %}\n    {% set price = slot.price | float %}\n
+        \   {% set ns.next_prices = ns.next_prices + [price] %}\n    {% if price <=
+        selected_max_price %}\n      {% set ns.cheap_count = ns.cheap_count + 1 %}\n
+        \   {% endif %}\n  {% endif %}\n{% endfor %}\nSmart charging enabled Max price:
+        {{ '%.2f' | format(selected_max_price) }}\nCharging time next 12h: {{ '%.2f'
+        | format(ns.cheap_count / 4) }} hours\n"
+  description: ''
+blue_thunder_stop_smart_charging:
+  alias: Blue Thunder - stop smart charging
+  icon: mdi:ev-plug-tesla
+  mode: restart
+  sequence:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.blue_thunder_smart_charging_enabled
+  - condition: state
+    entity_id: switch.blue_thunder_charge
+    state: 'on'
+  - action: switch.turn_off
+    target:
+      entity_id: switch.blue_thunder_charge
+  description: ''
+venus_clear_overrides:
+  alias: Venus Clear Overrides
+  icon: mdi:broom
+  mode: restart
+  sequence:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.venus_auto_planner
+  - action: automation.trigger
+    target:
+      entity_id: automation.venus_battery_price_planner
+    data:
+      skip_condition: false
+cooling_start:
+  alias: Cooling – start
+  icon: mdi:snowflake
+  mode: single
+  variables:
+    max_dewpoint: '{% set pairs = [[''climate.ground_floor_2'',''sensor.thermometer_living_humidity''],[''climate.bedroom1'',''sensor.thermometre_bedroom1_humidity''],[''climate.bedroom2'',''sensor.thermo_lili_new_humidity''],[''climate.bedroom3'',''sensor.thermometer_bedroom3_humidity''],[''climate.bathroom'',''sensor.thermometer_bathroom_humidity'']]
+      %}{% set out = namespace(v=[]) %}{% for p in pairs %}{% set t = state_attr(p[0],
+      ''current_temperature'') %}{% set rh = states(p[1]) | float(-1) %}{% if t is
+      number and rh > 0 and rh <= 100 %}{% set g = log(rh/100) + (17.62 * t)/(243.12
+      + t) %}{% set out.v = out.v + [(243.12 * g)/(17.62 - g)] %}{% endif %}{% endfor
+      %}{{ (out.v | max) | round(2) if out.v|length else none }}'
+    water_target_cooling: '{% if max_dewpoint in [none, ''none'', ''''] %}18{% else
+      %}{% set v = (max_dewpoint | float(16.5)) + 0.5 %}{% set v = [20, [15, v] |
+      max] | min %}{{ (v * 2) | round(0) / 2 }}{% endif %}'
+  sequence:
+  - action: climate.turn_off
+    target:
+      entity_id:
+      - climate.bathroom
+      - climate.bedroom3
+      - climate.bedroom1
+      - climate.bedroom2
+      - climate.ground_floor_2
+  - device_id: cd5f144c77ad706c46d53b3a717901f8
+    domain: select
+    entity_id: b6dfd7140fe304f367c1fdca1f9adbb2
+    type: select_option
+    option: Cooling
+  - delay:
+      seconds: 10
+  - action: number.set_value
+    target:
+      entity_id: number.heat_pump_v2_target_temperature
+    data:
+      value: '{{ water_target_cooling }}'
+  - delay:
+      seconds: 10
+  - type: turn_on
+    device_id: da622eb4625665626ff0ef907fdc3008
+    entity_id: 2aa4cd4f527e0b3d9967bb7b4d043281
+    domain: light
+  - device_id: cd5f144c77ad706c46d53b3a717901f8
+    domain: select
+    entity_id: 8dd36364b4c66511ed246cb444031d56
+    type: select_option
+    option: Water inlet temp. control
+cooling_stop:
+  alias: Cooling – stop
+  icon: mdi:fire
+  mode: single
+  sequence:
+  - device_id: cd5f144c77ad706c46d53b3a717901f8
+    domain: number
+    entity_id: 44b9bdc159a5dba6dd2eae1e04639046
+    type: set_value
+    value: 30
+  - device_id: cd5f144c77ad706c46d53b3a717901f8
+    domain: select
+    entity_id: b6dfd7140fe304f367c1fdca1f9adbb2
+    type: select_option
+    option: Heating
+  - device_id: cd5f144c77ad706c46d53b3a717901f8
+    domain: select
+    entity_id: 8dd36364b4c66511ed246cb444031d56
+    type: select_option
+    option: Water inlet temp. control
+  - type: turn_off
+    device_id: cd5f144c77ad706c46d53b3a717901f8
+    entity_id: 155ac8537aa26fa75345af9c53c79351
+    domain: switch
+holiday_mode_start:
+  alias: Holiday Mode - Start
+  icon: mdi:palm-tree
+  mode: single
+  sequence:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.holiday_prev_season
+    data:
+      option: '{{ states(''input_select.hvac_season'') }}'
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.hvac_season
+    data:
+      option: 'Off'
+  - action: automation.turn_off
+    data:
+      stop_actions: false
+    target:
+      entity_id:
+      - automation.dhw_plan_cheapest_night_day_hours
+      - automation.dhw_run_control_2
+      - automation.dhw_replan_day_if_shower_late
+  - action: switch.turn_off
+    target:
+      entity_id: switch.heat_pump_v2_dhw_on_off
+  - action: automation.turn_off
+    data:
+      stop_actions: false
+    target:
+      entity_id: automation.wtw_humidity_step_control
+  - action: number.set_value
+    target:
+      entity_id: number.wtw_wtw_modbus_step_setting
+    data:
+      value: 0
+  - action: switch.turn_off
+    target:
+      entity_id: switch.plug_quooker_switch
+  - action: automation.turn_off
+    data:
+      stop_actions: false
+    target:
+      entity_id: automation.towel_heater_cheapest_3_blocks
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.towel_heater_auto_on_price_schedule
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.blue_thunder_smart_charging_enabled
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.holiday_reheat_at
+    data:
+      timestamp: '{{ as_timestamp(states(''input_datetime.holiday_end'')) - states(''input_number.holiday_reheat_hours'')|float(6)
+        * 3600 }}'
+  - action: persistent_notification.create
+    data:
+      notification_id: holiday_mode
+      title: "\U0001F3DD️ Holiday Mode ON"
+      message: Season→Off, DHW off, WTW off (bursts only), Quooker off, towel heater
+        & EV charging paused. Pre-return reheat at {{ states('input_datetime.holiday_reheat_at')
+        }}.
+holiday_mode_end:
+  alias: Holiday Mode - End
+  icon: mdi:palm-tree
+  mode: single
+  sequence:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.hvac_season
+    data:
+      option: '{{ states(''input_select.holiday_prev_season'') if states(''input_select.holiday_prev_season'')
+        in [''Heating'',''Cooling'',''Off''] else ''Off'' }}'
+  - action: automation.turn_on
+    target:
+      entity_id:
+      - automation.dhw_plan_cheapest_night_day_hours
+      - automation.dhw_run_control_2
+      - automation.dhw_replan_day_if_shower_late
+    note: Must mirror the three automations Holiday Mode - Start turns off; dhw_replan_day_if_shower_late
+      was previously missing here and stayed off after the holiday.
+  - action: number.set_value
+    target:
+      entity_id: number.wtw_wtw_modbus_step_setting
+    data:
+      value: 2
+  - action: automation.turn_on
+    target:
+      entity_id: automation.wtw_humidity_step_control
+  - action: switch.turn_on
+    target:
+      entity_id: switch.plug_quooker_switch
+  - action: automation.turn_on
+    target:
+      entity_id: automation.towel_heater_cheapest_3_blocks
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.blue_thunder_smart_charging_enabled
+  - action: light.turn_off
+    target:
+      entity_id: light.holiday_presence_lights
+  - action: persistent_notification.dismiss
+    data:
+      notification_id: holiday_mode
+venus_manual_override:
+  alias: Venus Manual Override (Modbus)
+  icon: mdi:gesture-tap-button
+  description: Manual battery override via Modbus. Turns off the auto planner (so
+    it doesn't overwrite the override 15 min later), then forces charge/discharge/standby
+    at the given power. Restore automatic control with script.venus_clear_overrides.
+  mode: restart
+  fields:
+    mode:
+      name: Mode
+      required: true
+      selector:
+        select:
+          options:
+          - charge
+          - discharge
+          - standby
+    power:
+      name: Power (W)
+      default: 1000
+      selector:
+        number:
+          min: 0
+          max: 2500
+          step: 50
+          unit_of_measurement: W
+  sequence:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.venus_auto_planner
+  - delay:
+      seconds: 3
+  - action: switch.turn_on
+    target:
+      entity_id: switch.marstek_venus_modbus_rs485_control_mode
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ mode == ''charge'' }}'
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.marstek_venus_modbus_set_charge_power
+        data:
+          value: '{{ power | default(1000) }}'
+    - conditions:
+      - condition: template
+        value_template: '{{ mode == ''discharge'' }}'
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.marstek_venus_modbus_set_discharge_power
+        data:
+          value: '{{ power | default(1000) }}'
+  - action: select.select_option
+    target:
+      entity_id: select.marstek_venus_modbus_force_mode
+    data:
+      option: '{{ mode }}'
+venus_release_to_ai:
+  alias: Venus Release Control
+  icon: mdi:hand-back-left-off
+  description: 'Releases Modbus RS485 control (standby, then control mode off) so
+    the battery falls back to its own configured work mode. Note: if the auto planner
+    toggle is on, the planner re-takes control within 15 minutes.'
+  mode: restart
+  sequence:
+  - action: select.select_option
+    target:
+      entity_id: select.marstek_venus_modbus_force_mode
+    data:
+      option: standby
+  - action: switch.turn_off
+    target:
+      entity_id: switch.marstek_venus_modbus_rs485_control_mode
+newpc_wake_start_gemma4:
+  alias: 'NEWPC: Wake and start Gemma4'
+  description: Wakes the gaming PC if asleep, waits for HASS.Agent to reconnect, then
+    launches KoboldCpp with the Gemma4 RP model.
+  icon: mdi:robot-happy
+  mode: single
+  sequence:
+  - alias: Wake the PC if it is not already online
+    if:
+    - condition: state
+      entity_id: binary_sensor.gaming_rig_online
+      state: 'off'
+    then:
+    - action: button.press
+      target:
+        entity_id: button.gaming_rig_wake
+    - alias: Wait for the PC to come online
+      continue_on_timeout: false
+      timeout:
+        minutes: 3
+      wait_for_trigger:
+      - entity_id: binary_sensor.gaming_rig_online
+        to: 'on'
+        trigger: state
+  - alias: Wait for the HASS.Agent button to become available
+    continue_on_timeout: false
+    timeout:
+      minutes: 3
+    wait_template: '{{ states(''button.newpc_start_gemma4'') not in [''unavailable'',''unknown'']
+      }}'
+  - alias: Settle before launching
+    delay:
+      seconds: 15
+  - action: button.press
+    target:
+      entity_id: button.newpc_start_gemma4
+newpc_wake_start_cydonia:
+  alias: 'NEWPC: Wake and start Cydonia'
+  description: Wakes the gaming PC if asleep, waits for HASS.Agent to reconnect, then
+    launches KoboldCpp with the Cydonia RP model.
+  icon: mdi:robot
+  mode: single
+  sequence:
+  - alias: Wake the PC if it is not already online
+    if:
+    - condition: state
+      entity_id: binary_sensor.gaming_rig_online
+      state: 'off'
+    then:
+    - action: button.press
+      target:
+        entity_id: button.gaming_rig_wake
+    - alias: Wait for the PC to come online
+      continue_on_timeout: false
+      timeout:
+        minutes: 3
+      wait_for_trigger:
+      - entity_id: binary_sensor.gaming_rig_online
+        to: 'on'
+        trigger: state
+  - alias: Wait for the HASS.Agent button to become available
+    continue_on_timeout: false
+    timeout:
+      minutes: 3
+    wait_template: '{{ states(''button.newpc_start_cydonia'') not in [''unavailable'',''unknown'']
+      }}'
+  - alias: Settle before launching
+    delay:
+      seconds: 15
+  - action: button.press
+    target:
+      entity_id: button.newpc_start_cydonia
+newpc_block_sleep_30min:
+  alias: 'NEWPC: Block sleep for 30 minutes'
+  description: Blocks idle sleep and starts a 30 minute timer. The companion automation
+    releases the block when the timer finishes. Re-running restarts the 30 minutes.
+  icon: mdi:timer-sand
+  mode: restart
+  sequence:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.newpc_block_sleep
+  - action: timer.start
+    data:
+      duration: 00:30:00
+    target:
+      entity_id: timer.newpc_sleep_block
+sonos_living_toggle:
+  alias: 'Sonos: toggle speaker with Living soundbar'
+  description: Joins a speaker to the Living soundbar group (it then plays whatever
+    the soundbar plays, TV sound included), or takes it out again if it is already
+    in. Used by the Casa dashboards.
+  fields:
+    speaker:
+      description: Sonos speaker to join to / remove from the Living soundbar
+      name: Speaker
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+  icon: mdi:speaker-multiple
+  mode: queued
+  sequence:
+  - condition: template
+    note: A sleeping Sonos Move is unavailable; joining it would error.
+    value_template: '{{ states(speaker) not in [''unavailable'', ''unknown''] }}'
+  - else:
+    - action: media_player.join
+      data:
+        group_members: '{{ [speaker] }}'
+      target:
+        entity_id: media_player.sonos_living
+    if:
+    - condition: template
+      note: Attribute list membership has no native condition.
+      value_template: '{{ speaker in (state_attr(''media_player.sonos_living'', ''group_members'')
+        or []) }}'
+    then:
+    - action: media_player.unjoin
+      target:
+        entity_id: '{{ speaker }}'
+sonos_living_all_together:
+  alias: 'Sonos: everything with Living soundbar'
+  description: Joins Kitchen and the Sonos Move (when awake) to the Living soundbar.
+  icon: mdi:speaker-multiple
+  mode: single
+  sequence:
+  - variables:
+      members: '{{ [''media_player.kitchen'', ''media_player.sonos_move''] | reject(''is_state'',
+        [''unavailable'', ''unknown'']) | list }}'
+  - condition: template
+    value_template: '{{ members | count > 0 }}'
+  - action: media_player.join
+    data:
+      group_members: '{{ members }}'
+    target:
+      entity_id: media_player.sonos_living
+sonos_living_separate:
+  alias: 'Sonos: separate all from Living soundbar'
+  description: Takes every speaker out of the Living soundbar group so each plays
+    on its own again.
+  icon: mdi:speaker-off
+  mode: single
+  sequence:
+  - variables:
+      members: '{{ (state_attr(''media_player.sonos_living'', ''group_members'') or
+        []) | reject(''eq'', ''media_player.sonos_living'') | list }}'
+  - condition: template
+    value_template: '{{ members | count > 0 }}'
+  - action: media_player.unjoin
+    target:
+      entity_id: '{{ members }}'
+house_all_off:
+  alias: 'House: all lights and music off'
+  description: 'Turns off every light on the living floors (ground floor, bedrooms,
+    attic) and pauses all Sonos speakers. Deliberately NOT the ''Technical Stuff''
+    floor: light.zigbeeswitch_light there is the floor-heating water pump. Outside
+    lights and the doorbell infrared are left alone too. Used by the ''All off'' button
+    on the Casa dashboards and the ''everyone left'' notification. Rewritten Dec 2026
+    after bulbs missed the command: the old version targeted the floors, which sent
+    every bulb the off command 2-3 times at once (bulb + Zigbee group + helper group)
+    with a fade. Now: pass 1 sends one plain off per bulb (Zigbee groups, plus the
+    lights that are in no group), pass 2 a few seconds later repeats it bulb by bulb
+    in small batches, which Zigbee acknowledges and retries.'
+  icon: mdi:power
+  mode: single
+  sequence:
+  - note: Every individual light on the three floors (no helper groups, no Zigbee
+      groups, nothing unavailable). The pump relay is on another floor and is excluded
+      by name as well.
+    variables:
+      singles: '{% set ns = namespace(l=[]) %}{% for f in [''ground_floor'', ''bedrooms'',
+        ''attic''] %}{% for a in floor_areas(f) %}{% for e in area_entities(a) if
+        e.startswith(''light.'') and e != ''light.zigbeeswitch_light'' and state_attr(e,
+        ''entity_id'') is none and state_attr(e, ''group_entities'') is none and states(e)
+        not in [''unavailable'', ''unknown''] %}{% set ns.l = ns.l + [e] %}{% endfor
+        %}{% endfor %}{% endfor %}{{ ns.l | unique | list }}'
+  - note: Zigbee groups whose members are ALL in that list (so a group can never reach
+      anything outside the three floors), and the lights that are in none of those
+      groups.
+    variables:
+      loose: '{% set g = namespace(m=[]) %}{% for s in states.light if s.attributes.group_entities
+        is defined and s.attributes.group_entities | reject(''in'', singles) | list
+        | count == 0 %}{% set g.m = g.m + s.attributes.group_entities %}{% endfor
+        %}{{ singles | reject(''in'', g.m) | list }}'
+      zgroups: '{% set g = namespace(l=[]) %}{% for s in states.light if s.attributes.group_entities
+        is defined and s.attributes.group_entities | count > 0 and s.attributes.group_entities
+        | reject(''in'', singles) | list | count == 0 %}{% set g.l = g.l + [s.entity_id]
+        %}{% endfor %}{{ g.l }}'
+  - parallel:
+    - action: light.turn_off
+      continue_on_error: true
+      note: 'Pass 1: one command per bulb, no fade. Groups go out as one broadcast
+        each.'
+      target:
+        entity_id: '{{ zgroups + loose }}'
+    - action: media_player.media_pause
+      continue_on_error: true
+      note: Sonos integration entities (not the Sonos Cloud / Music Assistant duplicates).
+        A sleeping Move is unavailable and simply skipped.
+      target:
+        entity_id:
+        - media_player.sonos_living
+        - media_player.kitchen
+        - media_player.sonos_move
+        - media_player.dining_room
+        - media_player.bedroom
+  - delay:
+      seconds: 4
+  - note: 'Pass 2: repeat the off bulb by bulb, six at a time. These are acknowledged
+      by each bulb and retried, so this catches what pass 1 missed.'
+    repeat:
+      for_each: '{{ singles | batch(6) | map(''list'') | list }}'
+      sequence:
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: '{{ repeat.item }}'
+  trace:
+    stored_traces: 20
+light_toggle_warm:
+  alias: 'Light: toggle, warmest when turning on'
+  description: 'Toggle for wall switches and dashboard taps: off if on, otherwise
+    on at the warmest white (2000 K; each light clamps to its own warmest). For lights
+    in the living area (incl. kitchen/pantry/dining), hallway/landing, master bedroom,
+    bathroom and the girls'' bedrooms (bedroom_lili, bedroom3) the brightness follows
+    the time of day while ''Evening dimming'' is on: day 100 %, from ''Evening dimming
+    start'' the evening brightness, from ''Night dimming start'' until ''Dimming end''
+    (default 05:00) the night brightness (hallway/landing: the night-light brightness).
+    Other rooms keep their last brightness. With ''Always turn on'' (force_on) it
+    never turns off, for motion automations. Scenes (Clean, Evening, Office) and disco
+    set their own values and don''t use this. Keeps the last 50 runs for debugging.'
+  fields:
+    light:
+      name: Light
+      required: true
+      selector:
+        entity:
+          domain: light
+    transition:
+      default: 0.4
+      name: Transition (s)
+      required: false
+      selector:
+        number:
+          max: 10
+          min: 0
+          step: 0.1
+    force_on:
+      name: Always turn on
+      description: 'Skip the toggle: turn the light on at the level for the time of
+        day even if it is already on. For motion automations.'
+      required: false
+      default: false
+      selector:
+        boolean: {}
+  icon: mdi:lightbulb-on-outline
+  max: 25
+  mode: parallel
+  sequence:
+  - if:
+    - condition: template
+      note: The light comes in as a field, so a native state condition can't name
+        it.
+      value_template: '{{ is_state(light, ''on'') and not (force_on | default(false))
+        }}'
+    then:
+    - action: light.turn_off
+      data:
+        transition: '{{ transition | default(0.4) }}'
+      target:
+        entity_id: '{{ light }}'
+    - stop: Turned off
+  - note: Zigbee groups live in the 'Technical Closet' area, so they are listed explicitly.
+    variables:
+      hall_groups:
+      - light.silicon_labs_ezsp_lights_hallway
+      - light.silicon_labs_ezsp_lights_overloop
+      - light.lights_overloop
+      now_t: '{{ now().strftime(''%H:%M:%S'') }}'
+      zha_groups_in_scope:
+      - light.silicon_labs_ezsp_lights_kitchen_ceiling
+      - light.silicon_labs_ezsp_lights_living_ceiling
+      - light.silicon_labs_ezsp_lights_hallway
+      - light.silicon_labs_ezsp_lights_overloop
+      - light.lights_overloop
+      - light.silicon_labs_ezsp_lights_master_bedroom
+      - light.silicon_labs_ezsp_lights_bathroom
+  - variables:
+      in_scope: '{{ area_id(light) in [''living_area'', ''hallway'', ''bedroom'',
+        ''bathroom'', ''bedroom_lili'', ''bedroom3''] or light in zha_groups_in_scope
+        }}'
+      is_hall: '{{ area_id(light) == ''hallway'' or light in hall_groups }}'
+      phase: '{% if not is_state(''input_boolean.evening_dimming'', ''on'') %}day{%
+        elif now_t >= states(''input_datetime.night_dimming_start'') or now_t < states(''input_datetime.dimming_end'')
+        %}night{% elif now_t >= states(''input_datetime.evening_dimming_start'') %}evening{%
+        else %}day{% endif %}'
+  - variables:
+      level: '{% if phase == ''night'' %}{{ states(''input_number.night_light_hallway_brightness''
+        if is_hall else ''input_number.night_brightness'') | int(15) }}{% elif phase
+        == ''evening'' %}{{ states(''input_number.evening_brightness'') | int(35)
+        }}{% else %}100{% endif %}'
+  - else:
+    - action: light.turn_on
+      data:
+        color_temp_kelvin: 2000
+        transition: '{{ transition | default(0.4) }}'
+      target:
+        entity_id: '{{ light }}'
+    if:
+    - condition: template
+      value_template: '{{ in_scope }}'
+    then:
+    - action: light.turn_on
+      data:
+        brightness_pct: '{{ level }}'
+        color_temp_kelvin: 2000
+        transition: '{{ transition | default(0.4) }}'
+      target:
+        entity_id: '{{ light }}'
+  trace:
+    stored_traces: 50
+lights_on_make_warm:
+  alias: 'Lights: make everything that''s on warm'
+  description: Sets every light that is currently ON (ground floor, bedrooms, attic)
+    to the warmest white (2000 K; each light clamps to its own warmest) over 2 s.
+    Brightness is not touched; lights that are off stay off. Does nothing while disco
+    runs. Used by the 'Warm' buttons on the Casa dashboards.
+  icon: mdi:fire
+  mode: single
+  sequence:
+  - condition: state
+    entity_id: input_boolean.disco_mode
+    state: 'off'
+  - note: Individual lights that are on and can do colour temperature; groups skipped
+      (their members are in the list).
+    variables:
+      on_lights: '{% set ns = namespace(l=[]) %}{% for e in [''ground_floor'', ''bedrooms'',
+        ''attic''] | map(''floor_areas'') | sum(start=[]) | map(''area_entities'')
+        | sum(start=[]) | unique %}{% if e.startswith(''light.'') and is_state(e,
+        ''on'') and state_attr(e, ''entity_id'') is none and state_attr(e, ''group_entities'')
+        is none and ''color_temp'' in (state_attr(e, ''supported_color_modes'') or
+        []) %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}{{ ns.l }}'
+  - condition: template
+    value_template: '{{ on_lights | count > 0 }}'
+  - action: light.turn_on
+    continue_on_error: true
+    data:
+      color_temp_kelvin: 2000
+      transition: 2
+    target:
+      entity_id: '{{ on_lights }}'
+wtw_silence:
+  alias: WTW silence
+  description: WTW to 50 m³/h for 15 min, then ramps back to normal over 15 min. Pressing
+    again restarts the 15 min. Logic lives in sensor.wtw_target_flow; this only sets
+    input_datetime.wtw_silence_until.
+  icon: mdi:fan-off
+  mode: restart
+  sequence:
+  - action: input_datetime.set_datetime
+    data:
+      timestamp: '{{ as_timestamp(now()) + 900 }}'
+    target:
+      entity_id: input_datetime.wtw_silence_until
+wtw_silence_cancel:
+  alias: WTW silence – cancel
+  description: 'Ends WTW silence (including the ramp) immediately: the WTW goes straight
+    back to its normal flow. Moves input_datetime.wtw_silence_until 15 min into the
+    past.'
+  icon: mdi:fan
+  mode: restart
+  sequence:
+  - action: input_datetime.set_datetime
+    data:
+      timestamp: '{{ as_timestamp(now()) - 900 }}'
+    target:
+      entity_id: input_datetime.wtw_silence_until
+sonos_living_preset:
+  alias: 'Sonos: group preset with Living soundbar'
+  description: 'Makes the Living soundbar group exactly `members`: those speakers
+    join, every other speaker in `speakers` is taken out. Sleeping speakers (a Move
+    off its base) are skipped. Used by the family board''s group presets.'
+  fields:
+    members:
+      description: Speakers that should play with the Living soundbar
+      name: Members
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+    speakers:
+      description: Every speaker the preset decides about; the ones not in members
+        are split off
+      name: All speakers
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+  icon: mdi:speaker-multiple
+  mode: restart
+  sequence:
+  - variables:
+      awake: '{{ speakers | reject(''is_state'', [''unavailable'', ''unknown'']) |
+        reject(''eq'', ''media_player.sonos_living'') | list }}'
+      to_join: '{{ awake | select(''in'', members) | list }}'
+      to_split: '{{ awake | reject(''in'', members) | select(''in'', state_attr(''media_player.sonos_living'',
+        ''group_members'') or []) | list }}'
+  - if:
+    - condition: template
+      note: List length has no native condition.
+      value_template: '{{ to_split | count > 0 }}'
+    then:
+    - action: media_player.unjoin
+      target:
+        entity_id: '{{ to_split }}'
+  - if:
+    - condition: template
+      note: List length has no native condition.
+      value_template: '{{ to_join | count > 0 }}'
+    then:
+    - action: media_player.join
+      data:
+        group_members: '{{ to_join }}'
+      target:
+        entity_id: media_player.sonos_living
+jungle_party_on:
+  alias: Jungle party mode ON
+  description: Kitchen tablet to the jungle party page, Kitchen + Sonos Move grouped
+    with Sonos Living for the sounds. Saves tablet screen settings and the Sonos groups/volumes
+    first so 'Jungle party mode OFF' can put them back.
+  fields:
+    age:
+      default: '7'
+      name: Age
+      required: false
+      selector:
+        text: {}
+    name:
+      default: Lili
+      name: Birthday name
+      required: false
+      selector:
+        text: {}
+  icon: mdi:party-popper
+  mode: single
+  sequence:
+  - action: scene.create
+    alias: Remember current tablet screen settings
+    data:
+      scene_id: tablet_before_party
+      snapshot_entities:
+      - number.23073rpbfg_screen_off_timer
+      - number.23073rpbfg_screen_brightness
+  - action: sonos.snapshot
+    alias: Remember Sonos groups and volumes
+    continue_on_error: true
+    data:
+      entity_id:
+      - media_player.sonos_living
+      - media_player.kitchen
+      - media_player.sonos_move
+      with_group: true
+  - action: media_player.join
+    alias: Group Kitchen + Move under Sonos Living
+    continue_on_error: true
+    data:
+      group_members:
+      - media_player.kitchen
+      - media_player.sonos_move
+    target:
+      entity_id: media_player.sonos_living
+  - action: switch.turn_on
+    alias: Screen on, never auto-off, brighter
+    target:
+      entity_id: switch.23073rpbfg_screen
+  - action: number.set_value
+    data:
+      value: 0
+    target:
+      entity_id: number.23073rpbfg_screen_off_timer
+  - action: number.set_value
+    data:
+      value: 220
+    target:
+      entity_id: number.23073rpbfg_screen_brightness
+  - action: fully_kiosk.load_url
+    alias: Load the party page
+    data:
+      device_id: fcc61402d3d5bf7e6ddd0358b2fe848a
+      url: http://homeassistant.local:8123/local/party/index.html?name={{ (name |
+        default('Lili')) | urlencode }}&age={{ (age | default('7')) | urlencode }}&v={{
+        now().timestamp() | int }}
+jungle_party_off:
+  alias: Jungle party mode OFF
+  description: Stops party sounds, restores the Sonos groups/volumes saved by 'Jungle
+    party mode ON', puts the kitchen tablet back on the family board and restores
+    its screen settings.
+  icon: mdi:home-heart
+  mode: single
+  sequence:
+  - action: media_player.media_stop
+    alias: Stop any party sound
+    continue_on_error: true
+    target:
+      entity_id: media_player.sonos_living
+  - action: sonos.restore
+    alias: Restore Sonos groups and volumes
+    continue_on_error: true
+    data:
+      entity_id:
+      - media_player.sonos_living
+      - media_player.kitchen
+      - media_player.sonos_move
+      with_group: true
+  - action: button.press
+    alias: Back to the family board
+    target:
+      entity_id: button.23073rpbfg_load_start_url
+  - action: scene.turn_on
+    alias: Restore screen timer and brightness
+    continue_on_error: true
+    target:
+      entity_id: scene.tablet_before_party
+jungle_sound:
+  alias: Jungle party sound
+  description: Plays one of the jungle party sound files (/config/www/party/sounds/<sound>.mp3)
+    on Sonos Living; while party mode is on, Kitchen and Sonos Move are grouped with
+    it. A new sound interrupts the previous one.
+  fields:
+    sound:
+      name: Sound
+      required: true
+      selector:
+        select:
+          options:
+          - parrot
+          - birds
+          - monkey
+          - frog
+          - snake
+          - croc
+          - party
+          - lion
+          - elephant
+          - gorilla
+          - crickets
+          - thunder
+          - turtle
+          - confetti
+  icon: mdi:paw
+  mode: restart
+  sequence:
+  - action: media_player.play_media
+    data:
+      media_content_id: http://192.168.1.10:8123/local/party/sounds/{{ sound }}.mp3
+      media_content_type: music
+    target:
+      entity_id: media_player.sonos_living

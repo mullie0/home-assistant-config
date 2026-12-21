@@ -1,0 +1,13 @@
+rest_command:
+  ollama_prompt:
+    url: "http://192.168.1.63:11434/api/generate"
+    method: POST
+    content_type: "application/json"
+    timeout: 600
+    payload: >
+      {
+        "model": "llama3.1:8b",
+        "prompt": {{ prompt | tojson }},
+        "format": "json",
+        "stream": false
+      }

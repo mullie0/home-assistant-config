@@ -31,6 +31,24 @@ won't rejoin. The source of the undecryptable messages is still unknown.
 - Cost: different entity names (rename needed, see below), device triggers in automations must be
   redone, one more app to maintain.
 
+## The coordinator: ZigStar Olizig (CC2652P)
+
+Olivier's stick is most likely a ZigStar **Olizig** (photo 21 Dec): TI CC2652P radio (+20 dBm),
+ESP32 for the LAN side, PoE (802.3af) or USB-C power, external antenna. ZigStar retired it (the
+successor is the UZG-01), but it is still supported by both Z2M and ZHA.
+
+Before use:
+1. **Coordinator firmware:** flash the current Koenkk Z-Stack coordinator build for the CC2652P
+   (the `CC1352P2_CC2652P_other` variant) from github.com/Koenkk/Z-Stack-firmware. It is probably
+   years old now. Flash it over USB with the ZigStar multi-tool or `cc2538-bsl`.
+2. **LAN/ESP32 firmware:** update the ZigStar LAN firmware too, set a fixed IP and pick LAN mode
+   (PoE if a PoE port or injector is at hand, otherwise USB-C power + Ethernet).
+3. **Wipe the old network on it** (erase NVRAM while flashing). Then it can't carry an old copy of
+   any network, which also rules it out as the source of the junk messages.
+4. Don't run it at the full +20 dBm: most bulbs transmit far weaker, so a very loud coordinator
+   hears less than it shouts. Start around +5 to +10 dBm.
+5. In Z2M, connect with `tcp://<ip>:6638` and adapter `zstack`.
+
 ## The new network
 
 - **Channel:** not 25 (the Yellow keeps it during the move). The Yellow's energy scan shows 24 as
@@ -77,4 +95,4 @@ devices. No decision needed now.
 
 - Do the two cheap tests first? (recommended)
 - Z2M on the ZigStar, gradual (recommended), or a one-evening rebuild?
-- Which ZigStar model it is and its firmware, to check it before use.
+- Confirm it's the Olizig (the board says "ZigStar Olizig" next to the Ethernet port) and whether a PoE port is available.

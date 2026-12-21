@@ -43,3 +43,18 @@ model_cache/
 dahua-pre-serial-backup-*
 *.bak-*
 *.bak
+# Also seen in /config (21 Dec 2026): keys, ESPHome builder state, big asset folders
+.git.old*/
+*.key
+*.pem
+tesla_fleet.key
+temp
+.esphome/
+.device-builder*
+.receiver_peers.json
+.offloader_pairings.json
+.DS_Store
+www/
+tts/
+image/
+zigbee.db*

@@ -1,0 +1,12 @@
+# Add to the AppDaemon apps.yaml (next to venus_lp). Shadow mode: publishes
+# sensor.venus_lp_plan_2027 only, does not control the battery.
+venus_lp_2027:
+  module: venus_lp_2027
+  class: VenusLP2027
+  import_price_entity: sensor.power_price_import
+  export_price_entity: sensor.power_price_feed_in      # from 1 Jan: sensor.power_price_export_value
+  house_power_entity: sensor.house_power_usage
+  solar_power_entity: sensor.total_solar
+  live_plan_entity: sensor.venus_lp_plan
+  plan_entity: sensor.venus_lp_plan_2027
+  export_allowed_entity: input_boolean.venus_battery_export_allowed

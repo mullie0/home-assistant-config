@@ -1,0 +1,35 @@
+# Home Assistant /config: never commit secrets, runtime state or bulky data.
+secrets.yaml
+*.secret
+.storage/
+.cloud/
+.HA_VERSION
+.ha_run.lock
+home-assistant_v2.db*
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.log.*
+home-assistant.log*
+deps/
+tts/
+backups/
+www/snapshots/
+.uuid
+known_devices.yaml
+ip_bans.yaml
+__pycache__/
+*.pyc
+custom_components/*/
+!custom_components/.gitkeep
+zigbee.db
+esphome/.esphome/
+esphome/secrets.yaml
+image/
+media/
+blueprints/automation/homeassistant/
+blueprints/script/homeassistant/
+# AppDaemon runtime data
+appdaemon/apps/*.json
+appdaemon/apps/*.json.tmp

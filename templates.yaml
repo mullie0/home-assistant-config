@@ -190,3 +190,128 @@
             {% set all = all + tomorrow_price['NL'] %}
           {% endif %}
           {{ all if all | length > 0 else [] }}
+
+# -----------------------------------------
+# 2027 energy prices (end of saldering): import / feed-in / export value per quarter-hour.
+# Plan and Hegg tariff facts: docs/energy-2027/README.md
+# -----------------------------------------
+# Casa Mucho 2027 energy plan, Move 1: import / feed-in / export-value price series.
+# Raw price per quarter-hour from EPEX (ENTSO-E); Nord Pool fills any slot EPEX misses.
+# Hegg terms (annual bill Oct 2026, Nov 2026 statement): import = EPEX x 1.21 + inkoopvergoeding
+# (~0.0224 incl VAT now) + energy tax; feed-in = EPEX incl VAT - verkoopvergoeding 0.01678 incl VAT.
+# Systeembeheerkosten is a fixed EUR ~1.30/day, not per kWh, so it is not in these prices.
+# All tariff parameters live in input_number / input_boolean / input_datetime helpers (price_*).
+- triggers:
+    - trigger: time_pattern
+      minutes: "/15"
+      seconds: 5
+    - trigger: state
+      entity_id:
+        - sensor.epex_spot_data_market_price
+        - sensor.nord_pool_nl_prices
+        - input_number.price_hegg_markup_ex_vat
+        - input_number.price_hegg_markup_pct
+        - input_number.price_vat_pct
+        - input_number.price_energy_tax_2026_incl_vat
+        - input_number.price_energy_tax_2027_incl_vat
+        - input_boolean.price_feed_in_incl_vat
+        - input_boolean.price_feed_in_incl_markup
+        - input_number.price_feed_in_fee_incl_vat
+        - input_datetime.price_saldering_end
+    - trigger: homeassistant
+      event: start
+    - trigger: event
+      event_type: event_template_reloaded
+  variables:
+    px: |-
+        {%- set ep = state_attr('sensor.epex_spot_data_market_price', 'data') or [] -%}
+        {%- set np = state_attr('sensor.nord_pool_nl_prices', 'data') or [] -%}
+        {%- set ns = namespace(by={}, diff=0.0, n_np=0) -%}
+        {%- for r in ep if r.price_per_kwh is number -%}
+          {%- set k = as_timestamp(r.start_time) | int -%}
+          {%- set ns.by = dict(ns.by, **{k | string: {'k': k, 'p': r.price_per_kwh, 'src': 'epex'}}) -%}
+        {%- endfor -%}
+        {%- for r in np if r.price is number -%}
+          {%- set k = as_timestamp(r.start) | int -%}
+          {%- set p = r.price / 1000 -%}
+          {%- if (k | string) in ns.by -%}
+            {%- set ns.diff = [ns.diff, (ns.by[k | string].p - p) | abs] | max -%}
+          {%- else -%}
+            {%- set ns.by = dict(ns.by, **{k | string: {'k': k, 'p': p, 'src': 'nordpool'}}) -%}
+            {%- set ns.n_np = ns.n_np + 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- set rows = ns.by.values() | list | sort(attribute='k') -%}
+        {%- set pct = states('input_number.price_hegg_markup_pct') | float(0) / 100 -%}
+        {%- set mk = states('input_number.price_hegg_markup_ex_vat') | float(0) -%}
+        {%- set vat = 1 + states('input_number.price_vat_pct') | float(21) / 100 -%}
+        {%- set eb26 = states('input_number.price_energy_tax_2026_incl_vat') | float(0) -%}
+        {%- set eb27 = states('input_number.price_energy_tax_2027_incl_vat') | float(0) -%}
+        {%- set fi_vat = is_state('input_boolean.price_feed_in_incl_vat', 'on') -%}
+        {%- set fi_mk = is_state('input_boolean.price_feed_in_incl_markup', 'on') -%}
+        {%- set fi_fee = states('input_number.price_feed_in_fee_incl_vat') | float(0) -%}
+        {%- set sal_end = state_attr('input_datetime.price_saldering_end', 'timestamp') | float(1798758000) -%}
+        {%- set now_ts = as_timestamp(now()) -%}
+        {%- set o = namespace(raw=[], imp=[], feed=[], expv=[], cur=none) -%}
+        {%- for r in rows -%}
+          {%- set st = (r.k | as_datetime | as_local).isoformat() -%}
+          {%- set en = ((r.k + 900) | as_datetime | as_local).isoformat() -%}
+          {%- set eb = eb27 if (r.k | as_datetime | as_local).year >= 2027 else eb26 -%}
+          {%- set supply = r.p * (1 + pct) + mk -%}
+          {%- set imp = (supply * vat + eb) | round(5) -%}
+          {%- set feed = ((supply if fi_mk else r.p) * (vat if fi_vat else 1) - fi_fee) | round(5) -%}
+          {%- set expv = imp if r.k < sal_end else feed -%}
+          {%- set o.raw = o.raw + [{'start_time': st, 'end_time': en, 'price_per_kwh': r.p | round(5), 'source': r.src}] -%}
+          {%- set o.imp = o.imp + [{'start_time': st, 'end_time': en, 'price_per_kwh': imp}] -%}
+          {%- set o.feed = o.feed + [{'start_time': st, 'end_time': en, 'price_per_kwh': feed}] -%}
+          {%- set o.expv = o.expv + [{'start_time': st, 'end_time': en, 'price_per_kwh': expv}] -%}
+          {%- if r.k <= now_ts < r.k + 900 -%}
+            {%- set o.cur = {'raw': r.p | round(5), 'source': r.src, 'imp': imp, 'feed': feed, 'expv': expv, 'saldering': r.k < sal_end} -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ {'cur': o.cur, 'raw': o.raw, 'imp': o.imp, 'feed': o.feed, 'expv': o.expv, 'slots': rows | count, 'nordpool_fill': ns.n_np, 'max_source_diff': ns.diff | round(5)} }}
+  sensor:
+    - name: "Power price raw"
+      unique_id: power_price_raw
+      icon: mdi:chart-line
+      unit_of_measurement: EUR/kWh
+      state_class: measurement
+      availability: "{{ px.cur is not none }}"
+      state: "{{ px.cur.raw if px.cur else none }}"
+      attributes:
+        source: "{{ px.cur.source if px.cur else none }}"
+        slots: "{{ px.slots }}"
+        nordpool_fill_slots: "{{ px.nordpool_fill }}"
+        max_source_diff: "{{ px.max_source_diff }}"
+        data: "{{ px.raw }}"
+    - name: "Power price import"
+      unique_id: power_price_import
+      icon: mdi:transmission-tower-import
+      unit_of_measurement: EUR/kWh
+      state_class: measurement
+      availability: "{{ px.cur is not none }}"
+      state: "{{ px.cur.imp if px.cur else none }}"
+      attributes:
+        source: "{{ px.cur.source if px.cur else none }}"
+        data: "{{ px.imp }}"
+    - name: "Power price feed-in"
+      unique_id: power_price_feed_in
+      icon: mdi:transmission-tower-export
+      unit_of_measurement: EUR/kWh
+      state_class: measurement
+      availability: "{{ px.cur is not none }}"
+      state: "{{ px.cur.feed if px.cur else none }}"
+      attributes:
+        source: "{{ px.cur.source if px.cur else none }}"
+        data: "{{ px.feed }}"
+    - name: "Power price export value"
+      unique_id: power_price_export_value
+      icon: mdi:scale-balance
+      unit_of_measurement: EUR/kWh
+      state_class: measurement
+      availability: "{{ px.cur is not none }}"
+      state: "{{ px.cur.expv if px.cur else none }}"
+      attributes:
+        saldering_active: "{{ px.cur.saldering if px.cur else none }}"
+        source: "{{ px.cur.source if px.cur else none }}"
+        data: "{{ px.expv }}"

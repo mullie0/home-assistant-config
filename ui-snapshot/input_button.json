@@ -1,0 +1,18 @@
+{
+  "key": "input_button",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "review_ha_logs",
+        "name": "Review HA Logs",
+        "icon": "mdi:server-outline"
+      },
+      {
+        "id": "cooling_toggle_manual",
+        "name": "Cooling toggle (manual)",
+        "icon": "mdi:snowflake-melt"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "key": "timer",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "towel_heater_timer",
+        "name": "Towel Heater Timer",
+        "icon": "mdi:heat-wave",
+        "duration": "0:15:00",
+        "restore": false
+      },
+      {
+        "id": "newpc_sleep_block",
+        "name": "NEWPC Sleep Block",
+        "icon": "mdi:timer-sand",
+        "duration": "0:30:00",
+        "restore": true
+      }
+    ]
+  }
+}

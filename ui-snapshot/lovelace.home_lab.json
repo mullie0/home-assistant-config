@@ -1,0 +1,2769 @@
+{
+  "key": "lovelace.home_lab",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "icon": "mdi:server-network",
+          "max_columns": 3,
+          "path": "overview",
+          "sections": [
+            {
+              "cards": [
+                {
+                  "heading": "Casa Mucho homelab",
+                  "icon": "mdi:server-network",
+                  "type": "heading"
+                },
+                {
+                  "content": "{% set ns = namespace(i=[]) %}{% for n in ['nuc','nuc2'] %}{% if not is_state('binary_sensor.' ~ n ~ '_status','on') %}{% set ns.i = ns.i + ['🔴 **' ~ n ~ '** is offline'] %}{% endif %}{% if states('sensor.' ~ n ~ '_memory_usage_percentage')|float(0) > 90 %}{% set ns.i = ns.i + ['🟠 **' ~ n ~ '** memory at ' ~ states('sensor.' ~ n ~ '_memory_usage_percentage')|float|round(0)|int ~ '%'] %}{% endif %}{% if is_state('update.' ~ n ~ '_software_update','on') %}{% set ns.i = ns.i + ['🟡 **' ~ n ~ '** has Proxmox package updates waiting'] %}{% endif %}{% if states('sensor.' ~ n ~ '_last_backup') in ['unknown','unavailable'] %}{% set ns.i = ns.i + ['🟡 **' ~ n ~ '**: Proxmox reports no guest backups'] %}{% endif %}{% endfor %}{% for name, e in [('OPNsense','binary_sensor.nuc_opnsense'),('docker','binary_sensor.nuc_docker'),('AdGuard','binary_sensor.nuc_adguard'),('Hermes','binary_sensor.hermes_status'),('HermesManaged','binary_sensor.hermesmanaged_status'),('rekenmaatje','binary_sensor.rekenmaatje_status'),('AdGuard 2','binary_sensor.nuc2_adguard2'),('fileserver','binary_sensor.fileserver_status'),('SillyTavern','binary_sensor.nuc2_sillytavern')] %}{% if not is_state(e,'on') %}{% set ns.i = ns.i + ['🔴 **' ~ name ~ '** is not running'] %}{% endif %}{% endfor %}{% for name, e in [('nuc local-lvm','sensor.storage_local_lvm_storage_usage_percentage_2'),('nuc local','sensor.storage_local_storage_usage_percentage_2'),('nuc2 local-lvm','sensor.storage_local_lvm_storage_usage_percentage_3'),('nuc2 local','sensor.storage_local_storage_usage_percentage_3')] %}{% if states(e)|float(0) > 85 %}{% set ns.i = ns.i + ['🟠 **' ~ name ~ '** storage at ' ~ states(e) ~ '%'] %}{% endif %}{% endfor %}{% if not is_state('binary_sensor.pve_status','on') %}{% set ns.i = ns.i + ['⚪ Cluster member **pve** is offline: the cluster runs on 2 of 3 votes'] %}{% endif %}{% if not is_state('sensor.frigate_status','running') and states('sensor.frigate_status') not in ['unknown'] %}{% set ns.i = ns.i + ['🔴 **Frigate** status: ' ~ states('sensor.frigate_status')] %}{% endif %}{% if ns.i | count == 0 %}### ✅ All systems normal\n{% else %}### Needs attention\n{% for x in ns.i %}- {{ x }}\n{% endfor %}{% endif %}",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "type": "markdown"
+                }
+              ],
+              "column_span": 3,
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "badges": [
+                    {
+                      "color": "green",
+                      "entity": "binary_sensor.nuc_status",
+                      "show_state": true,
+                      "type": "entity"
+                    },
+                    {
+                      "entity": "sensor.nuc_uptime",
+                      "show_icon": true,
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "nuc",
+                  "icon": "mdi:server",
+                  "type": "heading"
+                },
+                {
+                  "heading": "NUC 1 · i5-10210U · 32 GB",
+                  "heading_style": "subtitle",
+                  "type": "heading"
+                },
+                {
+                  "entity": "sensor.nuc_cpu_usage",
+                  "features": [
+                    {
+                      "hours_to_show": 24,
+                      "type": "trend-graph"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:cpu-64-bit",
+                  "name": "CPU",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.nuc_memory_usage_percentage",
+                  "features": [
+                    {
+                      "max": 100,
+                      "min": 0,
+                      "type": "bar-gauge"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:memory",
+                  "name": "Memory",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.storage_local_lvm_storage_usage_percentage_2",
+                  "features": [
+                    {
+                      "max": 100,
+                      "min": 0,
+                      "type": "bar-gauge"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:harddisk",
+                  "name": "VM disks (local-lvm)",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.storage_local_storage_usage_percentage_2",
+                  "features": [
+                    {
+                      "max": 100,
+                      "min": 0,
+                      "type": "bar-gauge"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:folder-cog",
+                  "name": "System (local)",
+                  "type": "tile"
+                },
+                {
+                  "entity": "update.nuc_software_update",
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "name": "Proxmox packages",
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "badges": [
+                    {
+                      "color": "green",
+                      "entity": "binary_sensor.nuc2_status",
+                      "show_state": true,
+                      "type": "entity"
+                    },
+                    {
+                      "entity": "sensor.nuc2_uptime",
+                      "show_icon": true,
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "nuc2",
+                  "icon": "mdi:server",
+                  "type": "heading"
+                },
+                {
+                  "heading": "NUC 2 · 16 GB",
+                  "heading_style": "subtitle",
+                  "type": "heading"
+                },
+                {
+                  "entity": "sensor.nuc2_cpu_usage",
+                  "features": [
+                    {
+                      "hours_to_show": 24,
+                      "type": "trend-graph"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:cpu-64-bit",
+                  "name": "CPU",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.nuc2_memory_usage_percentage",
+                  "features": [
+                    {
+                      "max": 100,
+                      "min": 0,
+                      "type": "bar-gauge"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:memory",
+                  "name": "Memory",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.storage_local_lvm_storage_usage_percentage_3",
+                  "features": [
+                    {
+                      "max": 100,
+                      "min": 0,
+                      "type": "bar-gauge"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:harddisk",
+                  "name": "VM disks (local-lvm)",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.storage_local_storage_usage_percentage_3",
+                  "features": [
+                    {
+                      "max": 100,
+                      "min": 0,
+                      "type": "bar-gauge"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:folder-cog",
+                  "name": "System (local)",
+                  "type": "tile"
+                },
+                {
+                  "entity": "update.nuc2_software_update",
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "name": "Proxmox packages",
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Services",
+                  "icon": "mdi:apps",
+                  "type": "heading"
+                },
+                {
+                  "heading": "Frigate (on docker CT)",
+                  "heading_style": "subtitle",
+                  "type": "heading"
+                },
+                {
+                  "entity": "sensor.frigate_status",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:cctv",
+                  "name": "Frigate",
+                  "type": "tile"
+                },
+                {
+                  "entity": "update.frigate_server",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "name": "Frigate version",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.frigate_detection_fps",
+                  "features": [
+                    {
+                      "hours_to_show": 24,
+                      "type": "trend-graph"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:motion-sensor",
+                  "name": "Detection FPS",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.frigate_ov_inference_speed",
+                  "features": [
+                    {
+                      "hours_to_show": 24,
+                      "type": "trend-graph"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:speedometer",
+                  "name": "Inference (OpenVINO)",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.frigate_core_i5_10210u_cpu_1_60ghz_igpu_gpu_load",
+                  "features": [
+                    {
+                      "max": 100,
+                      "min": 0,
+                      "type": "bar-gauge"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:expansion-card",
+                  "name": "iGPU load",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.frigate_uptime",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:timer-outline",
+                  "name": "Frigate uptime",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.doorcam_camera_fps",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:doorbell-video",
+                  "name": "Doorbell cam FPS",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.backyard_camera_fps",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:cctv",
+                  "name": "Backyard cam FPS",
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Guests on nuc",
+                  "icon": "mdi:cube-outline",
+                  "type": "heading"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.nuc_opnsense','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.nuc_opnsense",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:router-network",
+                  "icon_color": "{% if is_state('binary_sensor.nuc_opnsense','on') %}green{% else %}red{% endif %}",
+                  "primary": "OPNsense · Router & firewall",
+                  "secondary": "VM 106 · {% if is_state('binary_sensor.nuc_opnsense','on') %}CPU {{ states('sensor.opnsense_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.opnsense_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.opnsense_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.nuc_opnsense') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.nuc_docker','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.nuc_docker",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:docker",
+                  "icon_color": "{% if is_state('binary_sensor.nuc_docker','on') %}green{% else %}red{% endif %}",
+                  "primary": "docker · Frigate · Portainer",
+                  "secondary": "CT 100 · {% if is_state('binary_sensor.nuc_docker','on') %}CPU {{ states('sensor.docker_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.docker_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.docker_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.nuc_docker') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.nuc_adguard','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.nuc_adguard",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:shield-check",
+                  "icon_color": "{% if is_state('binary_sensor.nuc_adguard','on') %}green{% else %}red{% endif %}",
+                  "primary": "AdGuard · DNS filtering (primary)",
+                  "secondary": "CT 103 · {% if is_state('binary_sensor.nuc_adguard','on') %}CPU {{ states('sensor.adguard_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.adguard_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.adguard_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.nuc_adguard') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.hermes_status','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.hermes_status",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:robot-happy",
+                  "icon_color": "{% if is_state('binary_sensor.hermes_status','on') %}green{% else %}red{% endif %}",
+                  "primary": "Hermes · Sofia · Syncthing (Obsidian)",
+                  "secondary": "CT 110 · {% if is_state('binary_sensor.hermes_status','on') %}CPU {{ states('sensor.hermes_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.hermes_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.hermes_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.hermes_status') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.hermesmanaged_status','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.hermesmanaged_status",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:robot-outline",
+                  "icon_color": "{% if is_state('binary_sensor.hermesmanaged_status','on') %}green{% else %}red{% endif %}",
+                  "primary": "HermesManaged",
+                  "secondary": "CT 111 · {% if is_state('binary_sensor.hermesmanaged_status','on') %}CPU {{ states('sensor.hermesmanaged_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.hermesmanaged_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.hermesmanaged_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.hermesmanaged_status') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.rekenmaatje_status','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.rekenmaatje_status",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:calculator-variant",
+                  "icon_color": "{% if is_state('binary_sensor.rekenmaatje_status','on') %}green{% else %}red{% endif %}",
+                  "primary": "rekenmaatje · Number-practice app",
+                  "secondary": "CT 120 · {% if is_state('binary_sensor.rekenmaatje_status','on') %}CPU {{ states('sensor.rekenmaatje_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.rekenmaatje_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.rekenmaatje_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.rekenmaatje_status') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "",
+                  "entity": "binary_sensor.openclaw_ai_status",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:brain",
+                  "icon_color": "{% if is_state('binary_sensor.openclaw_ai_status','on') %}green{% else %}disabled{% endif %}",
+                  "primary": "openclaw-ai",
+                  "secondary": "VM 109 · {% if is_state('binary_sensor.openclaw_ai_status','on') %}CPU {{ states('sensor.openclaw_ai_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.openclaw_ai_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.openclaw_ai_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.openclaw_ai_status') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Guests on nuc2",
+                  "icon": "mdi:cube-outline",
+                  "type": "heading"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.nuc2_adguard2','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.nuc2_adguard2",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:shield-check-outline",
+                  "icon_color": "{% if is_state('binary_sensor.nuc2_adguard2','on') %}green{% else %}red{% endif %}",
+                  "primary": "AdGuard 2 · DNS filtering (secondary)",
+                  "secondary": "CT 104 · {% if is_state('binary_sensor.nuc2_adguard2','on') %}CPU {{ states('sensor.adguard2_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.adguard2_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.adguard2_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.nuc2_adguard2') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.fileserver_status','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.fileserver_status",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:folder-network",
+                  "icon_color": "{% if is_state('binary_sensor.fileserver_status','on') %}green{% else %}red{% endif %}",
+                  "primary": "fileserver · File shares",
+                  "secondary": "CT 108 · {% if is_state('binary_sensor.fileserver_status','on') %}CPU {{ states('sensor.fileserver_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.fileserver_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.fileserver_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.fileserver_status') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "{% if not is_state('binary_sensor.nuc2_sillytavern','on') %}mdi:alert{% endif %}",
+                  "entity": "binary_sensor.nuc2_sillytavern",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:chat-processing",
+                  "icon_color": "{% if is_state('binary_sensor.nuc2_sillytavern','on') %}green{% else %}red{% endif %}",
+                  "primary": "SillyTavern",
+                  "secondary": "CT 107 · {% if is_state('binary_sensor.nuc2_sillytavern','on') %}CPU {{ states('sensor.sillytavern_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.sillytavern_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.sillytavern_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.nuc2_sillytavern') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "",
+                  "entity": "binary_sensor.nuc2_comfywebui",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:image-auto-adjust",
+                  "icon_color": "{% if is_state('binary_sensor.nuc2_comfywebui','on') %}green{% else %}disabled{% endif %}",
+                  "primary": "ComfyUI",
+                  "secondary": "CT 105 · {% if is_state('binary_sensor.nuc2_comfywebui','on') %}CPU {{ states('sensor.comfywebui_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.comfywebui_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.comfywebui_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.nuc2_comfywebui') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "",
+                  "entity": "binary_sensor.nuc2_hasstemp",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:home-assistant",
+                  "icon_color": "{% if is_state('binary_sensor.nuc2_hasstemp','on') %}green{% else %}disabled{% endif %}",
+                  "primary": "hasstemp · Test Home Assistant",
+                  "secondary": "VM 102 · {% if is_state('binary_sensor.nuc2_hasstemp','on') %}CPU {{ states('sensor.hasstemp_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.hasstemp_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.hasstemp_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.nuc2_hasstemp') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                },
+                {
+                  "badge_color": "red",
+                  "badge_icon": "",
+                  "entity": "binary_sensor.nuc2_testing",
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "hold_action": {
+                    "action": "navigate",
+                    "navigation_path": "/home-lab/controls"
+                  },
+                  "icon": "mdi:flask-outline",
+                  "icon_color": "{% if is_state('binary_sensor.nuc2_testing','on') %}green{% else %}disabled{% endif %}",
+                  "primary": "testing",
+                  "secondary": "CT 101 · {% if is_state('binary_sensor.nuc2_testing','on') %}CPU {{ states('sensor.testing_cpu_usage')|float(0)|round(0)|int }}% · RAM {{ states('sensor.testing_memory_usage_percentage')|float(0)|round(0)|int }}%{% set u = as_datetime(states('sensor.testing_uptime'), none) %}{% if u %} · up {{ relative_time(u) }}{% endif %}{% elif states('binary_sensor.nuc2_testing') in ['unavailable','unknown'] %}No data{% else %}Stopped{% endif %}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "custom:mushroom-template-card"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Network (OPNsense)",
+                  "icon": "mdi:swap-vertical",
+                  "type": "heading"
+                },
+                {
+                  "entity": "sensor.opnsense_network_input",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:download-network",
+                  "name": "OPNsense in (since boot)",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.opnsense_network_output",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:upload-network",
+                  "name": "OPNsense out (since boot)",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.docker_network_input",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:download-network",
+                  "name": "docker in",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.fileserver_network_output",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:upload-network",
+                  "name": "fileserver out",
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Last 48 hours",
+                  "icon": "mdi:chart-line",
+                  "type": "heading"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "sensor.nuc_cpu_usage",
+                      "name": "nuc"
+                    },
+                    {
+                      "entity": "sensor.nuc2_cpu_usage",
+                      "name": "nuc2"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 4
+                  },
+                  "hours_to_show": 48,
+                  "title": "Node CPU",
+                  "type": "history-graph"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "sensor.nuc_memory_usage_percentage",
+                      "name": "nuc"
+                    },
+                    {
+                      "entity": "sensor.nuc2_memory_usage_percentage",
+                      "name": "nuc2"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 4
+                  },
+                  "hours_to_show": 48,
+                  "title": "Node memory",
+                  "type": "history-graph"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "sensor.docker_cpu_usage",
+                      "name": "docker"
+                    },
+                    {
+                      "entity": "sensor.opnsense_cpu_usage",
+                      "name": "OPNsense"
+                    },
+                    {
+                      "entity": "sensor.hermes_cpu_usage",
+                      "name": "Hermes"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 4
+                  },
+                  "hours_to_show": 48,
+                  "title": "Busiest guests: CPU",
+                  "type": "history-graph"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "binary_sensor.nuc_opnsense",
+                      "name": "OPNsense"
+                    },
+                    {
+                      "entity": "binary_sensor.nuc_docker",
+                      "name": "docker"
+                    },
+                    {
+                      "entity": "binary_sensor.nuc_adguard",
+                      "name": "AdGuard"
+                    },
+                    {
+                      "entity": "binary_sensor.hermes_status",
+                      "name": "Hermes"
+                    },
+                    {
+                      "entity": "binary_sensor.hermesmanaged_status",
+                      "name": "HermesManaged"
+                    },
+                    {
+                      "entity": "binary_sensor.rekenmaatje_status",
+                      "name": "rekenmaatje"
+                    },
+                    {
+                      "entity": "binary_sensor.nuc2_adguard2",
+                      "name": "AdGuard 2"
+                    },
+                    {
+                      "entity": "binary_sensor.fileserver_status",
+                      "name": "fileserver"
+                    },
+                    {
+                      "entity": "binary_sensor.nuc2_sillytavern",
+                      "name": "SillyTavern"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 4
+                  },
+                  "hours_to_show": 48,
+                  "title": "Guest status",
+                  "type": "history-graph"
+                }
+              ],
+              "column_span": 3,
+              "type": "grid"
+            }
+          ],
+          "title": "Overview",
+          "type": "sections"
+        },
+        {
+          "icon": "mdi:gesture-tap-button",
+          "max_columns": 2,
+          "path": "controls",
+          "sections": [
+            {
+              "cards": [
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc_status",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "nuc",
+                  "icon": "mdi:server",
+                  "type": "heading"
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.nuc_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart-alert",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Reboot node",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Reboot nuc? Every guest on it goes down until it is back. This also restarts OPNsense, so the house loses internet for a few minutes."
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.nuc_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.nuc_shutdown",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:power",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Shut down node",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Shut down nuc? It will NOT come back on its own; someone has to press the power button. OPNsense goes down with it, so the house has no internet until nuc is back."
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.nuc_shutdown"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc_opnsense",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "OPNsense  ·  VM 106",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:router-network",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.opnsense_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start OPNsense?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.opnsense_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_opnsense",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.opnsense_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "OPNsense is the router: the house is offline for a few minutes. Restart OPNsense?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.opnsense_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_opnsense",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.opnsense_shutdown",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Shut down",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "OPNsense is the router: the house stays offline until you start it again, and Home Assistant may not be reachable remotely to do that. Shut down OPNsense?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.opnsense_shutdown"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_opnsense",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.opnsense_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of OPNsense?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.opnsense_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc_docker",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "docker  ·  CT 100",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:docker",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.docker_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start docker?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.docker_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_docker",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.docker_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Frigate (cameras) and Portainer go down with it. Restart docker?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.docker_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_docker",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.docker_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Frigate (cameras) and Portainer go down with it. Stop docker?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.docker_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_docker",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.docker_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of docker?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.docker_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc_adguard",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "AdGuard  ·  CT 103",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:shield-check",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.adguard_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start AdGuard?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.adguard_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_adguard",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.adguard_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Primary DNS for the house; clients fall back to AdGuard 2 if configured. Restart AdGuard?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.adguard_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_adguard",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.adguard_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Primary DNS for the house; clients fall back to AdGuard 2 if configured. Stop AdGuard?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.adguard_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc_adguard",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.adguard_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of AdGuard?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.adguard_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.hermes_status",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "Hermes  ·  CT 110",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:robot-happy",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.hermes_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start Hermes?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hermes_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.hermes_status",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.hermes_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart Hermes?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hermes_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.hermes_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.hermes_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Stop Hermes?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hermes_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.hermes_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.hermes_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of Hermes?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hermes_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.hermesmanaged_status",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "HermesManaged  ·  CT 111",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:robot-outline",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.hermesmanaged_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start HermesManaged?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hermesmanaged_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.hermesmanaged_status",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.hermesmanaged_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart HermesManaged?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hermesmanaged_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.hermesmanaged_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.hermesmanaged_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Stop HermesManaged?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hermesmanaged_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.hermesmanaged_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.hermesmanaged_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of HermesManaged?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hermesmanaged_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.rekenmaatje_status",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "rekenmaatje  ·  CT 120",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:calculator-variant",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.rekenmaatje_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start rekenmaatje?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.rekenmaatje_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.rekenmaatje_status",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.rekenmaatje_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart rekenmaatje?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.rekenmaatje_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.rekenmaatje_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.rekenmaatje_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Stop rekenmaatje?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.rekenmaatje_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.rekenmaatje_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.rekenmaatje_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of rekenmaatje?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.rekenmaatje_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.openclaw_ai_status",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "openclaw-ai  ·  VM 109",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:brain",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.openclaw_ai_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start openclaw-ai?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.openclaw_ai_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.openclaw_ai_status",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.openclaw_ai_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart openclaw-ai?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.openclaw_ai_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.openclaw_ai_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.openclaw_ai_shut_down",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Shut down",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Shut down openclaw-ai?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.openclaw_ai_shut_down"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.openclaw_ai_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.openclaw_ai_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of openclaw-ai?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.openclaw_ai_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc2_status",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "nuc2",
+                  "icon": "mdi:server",
+                  "type": "heading"
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.nuc2_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart-alert",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Reboot node",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Reboot nuc2? Every guest on it goes down until it is back."
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.nuc2_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.nuc2_shutdown",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:power",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Shut down node",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Shut down nuc2? It will NOT come back on its own; someone has to press the power button."
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.nuc2_shutdown"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc2_adguard2",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "AdGuard 2  ·  CT 104",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:shield-check-outline",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.adguard2_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start AdGuard 2?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.adguard2_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_adguard2",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.adguard2_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart AdGuard 2?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.adguard2_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_adguard2",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.adguard2_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Stop AdGuard 2?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.adguard2_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_adguard2",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.adguard2_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of AdGuard 2?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.adguard2_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.fileserver_status",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "fileserver  ·  CT 108",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:folder-network",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.fileserver_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start fileserver?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.fileserver_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.fileserver_status",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.fileserver_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart fileserver?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.fileserver_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.fileserver_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.fileserver_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Stop fileserver?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.fileserver_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.fileserver_status",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.fileserver_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of fileserver?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.fileserver_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc2_sillytavern",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "SillyTavern  ·  CT 107",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:chat-processing",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.sillytavern_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start SillyTavern?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.sillytavern_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_sillytavern",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.sillytavern_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart SillyTavern?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.sillytavern_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_sillytavern",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.sillytavern_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Stop SillyTavern?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.sillytavern_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_sillytavern",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.sillytavern_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of SillyTavern?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.sillytavern_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc2_comfywebui",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "ComfyUI  ·  CT 105",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:image-auto-adjust",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.comfywebui_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start ComfyUI?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.comfywebui_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_comfywebui",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.comfywebui_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart ComfyUI?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.comfywebui_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_comfywebui",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.comfywebui_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Stop ComfyUI?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.comfywebui_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_comfywebui",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.comfywebui_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of ComfyUI?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.comfywebui_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc2_hasstemp",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "hasstemp  ·  VM 102",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:home-assistant",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.hasstemp_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start hasstemp?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hasstemp_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_hasstemp",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.hasstemp_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart hasstemp?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hasstemp_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_hasstemp",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.hasstemp_shutdown",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Shut down",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Shut down hasstemp?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hasstemp_shutdown"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_hasstemp",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.hasstemp_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of hasstemp?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.hasstemp_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                },
+                {
+                  "badges": [
+                    {
+                      "entity": "binary_sensor.nuc2_testing",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "testing  ·  CT 101",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:flask-outline",
+                  "type": "heading"
+                },
+                {
+                  "color": "green",
+                  "entity": "button.testing_start",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:play",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Start",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Start testing?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.testing_start"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_testing",
+                      "state_not": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "orange",
+                  "entity": "button.testing_restart",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:restart",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Restart",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Restart testing?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.testing_restart"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_testing",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "red",
+                  "entity": "button.testing_stop",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:stop",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Stop",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Stop testing?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.testing_stop"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.nuc2_testing",
+                      "state": "on"
+                    }
+                  ]
+                },
+                {
+                  "color": "blue",
+                  "entity": "button.testing_create_snapshot",
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": 2
+                  },
+                  "hide_state": true,
+                  "icon": "mdi:camera-outline",
+                  "icon_tap_action": {
+                    "action": "none"
+                  },
+                  "name": "Snapshot",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Create a Proxmox snapshot of testing?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.testing_create_snapshot"
+                    }
+                  },
+                  "type": "tile",
+                  "vertical": true
+                }
+              ],
+              "type": "grid"
+            }
+          ],
+          "title": "Controls",
+          "type": "sections"
+        }
+      ]
+    }
+  }
+}

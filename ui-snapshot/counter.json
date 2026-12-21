@@ -1,0 +1,97 @@
+{
+  "key": "counter",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "board_touches",
+        "name": "Board touches",
+        "icon": "mdi:gesture-tap",
+        "initial": 0,
+        "step": 1,
+        "restore": true,
+        "maximum": null,
+        "minimum": null
+      },
+      {
+        "id": "board_tab_today",
+        "name": "Board tab today",
+        "icon": "mdi:calendar-today",
+        "initial": 0,
+        "step": 1,
+        "restore": true,
+        "maximum": null,
+        "minimum": null
+      },
+      {
+        "id": "board_tab_lights",
+        "name": "Board tab lights",
+        "icon": "mdi:lightbulb",
+        "initial": 0,
+        "step": 1,
+        "restore": true,
+        "maximum": null,
+        "minimum": null
+      },
+      {
+        "id": "board_tab_music",
+        "name": "Board tab music",
+        "icon": "mdi:music",
+        "initial": 0,
+        "step": 1,
+        "restore": true,
+        "maximum": null,
+        "minimum": null
+      },
+      {
+        "id": "board_tab_house",
+        "name": "Board tab house",
+        "icon": "mdi:home",
+        "initial": 0,
+        "step": 1,
+        "restore": true,
+        "maximum": null,
+        "minimum": null
+      },
+      {
+        "id": "board_play",
+        "name": "Board play",
+        "icon": "mdi:play-circle",
+        "initial": 0,
+        "step": 1,
+        "restore": true,
+        "maximum": null,
+        "minimum": null
+      },
+      {
+        "id": "board_light",
+        "name": "Board light",
+        "icon": "mdi:lightbulb-on",
+        "initial": 0,
+        "step": 1,
+        "restore": true,
+        "maximum": null,
+        "minimum": null
+      },
+      {
+        "id": "board_tab_library",
+        "name": "Board tab library",
+        "icon": "mdi:bookshelf",
+        "initial": 0,
+        "step": 1,
+        "restore": true,
+        "maximum": null,
+        "minimum": null
+      },
+      {
+        "id": "floor_pump_command_failures",
+        "name": "Floor pump command failures",
+        "initial": 0,
+        "minimum": 0,
+        "restore": true,
+        "step": 1,
+        "maximum": null
+      }
+    ]
+  }
+}

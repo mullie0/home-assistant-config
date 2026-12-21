@@ -1,0 +1,124 @@
+{
+  "key": "lovelace_dashboards",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "dashboard_new",
+        "show_in_sidebar": true,
+        "title": "WTW",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "dashboard-new"
+      },
+      {
+        "id": "dashboard_network",
+        "show_in_sidebar": true,
+        "icon": "mdi:check-network-outline",
+        "title": "network",
+        "require_admin": true,
+        "mode": "storage",
+        "url_path": "dashboard-network"
+      },
+      {
+        "id": "casa_mucho",
+        "show_in_sidebar": true,
+        "icon": "mdi:home-heart",
+        "title": "Casa Mucho",
+        "require_admin": false,
+        "mode": "storage",
+        "url_path": "casa-mucho"
+      },
+      {
+        "id": "venus_battery",
+        "url_path": "venus-battery",
+        "title": "Venus Battery",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "icon": "mdi:battery-charging",
+        "mode": "storage"
+      },
+      {
+        "id": "climate_monitor",
+        "url_path": "climate-monitor",
+        "title": "Climate",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "icon": "mdi:home-thermometer",
+        "mode": "storage"
+      },
+      {
+        "id": "holiday_mode",
+        "url_path": "holiday-mode",
+        "title": "Holiday",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "icon": "mdi:palm-tree",
+        "mode": "storage"
+      },
+      {
+        "id": "energy_roi",
+        "url_path": "energy-roi",
+        "title": "Energy ROI",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "icon": "mdi:finance",
+        "mode": "storage"
+      },
+      {
+        "id": "gaming_pc",
+        "url_path": "gaming-pc",
+        "title": "Gaming PC",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "icon": "mdi:desktop-tower",
+        "mode": "storage"
+      },
+      {
+        "id": "casa_tablet",
+        "url_path": "casa-tablet",
+        "title": "Casa",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "icon": "mdi:home-heart-outline",
+        "mode": "storage"
+      },
+      {
+        "id": "casa_phone",
+        "url_path": "casa-phone",
+        "title": "Casa Phone",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "icon": "mdi:cellphone",
+        "mode": "storage"
+      },
+      {
+        "id": "home_lab",
+        "url_path": "home-lab",
+        "title": "Homelab",
+        "require_admin": true,
+        "show_in_sidebar": true,
+        "icon": "mdi:server-network",
+        "mode": "storage"
+      },
+      {
+        "id": "heating_tech",
+        "url_path": "heating-tech",
+        "title": "Heating",
+        "icon": "mdi:radiator",
+        "require_admin": true,
+        "show_in_sidebar": true,
+        "mode": "storage"
+      },
+      {
+        "id": "jungle_party",
+        "url_path": "jungle-party",
+        "title": "Jungle Party",
+        "icon": "mdi:party-popper",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "mode": "storage"
+      }
+    ]
+  }
+}

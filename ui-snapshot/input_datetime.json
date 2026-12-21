@@ -1,0 +1,115 @@
+{
+  "key": "input_datetime",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "blue_light",
+        "has_time": true,
+        "has_date": false,
+        "name": "Blue Light",
+        "icon": "mdi:chat-sleep"
+      },
+      {
+        "id": "last_disinfection",
+        "has_date": true,
+        "name": "Last Disinfection",
+        "has_time": true,
+        "icon": "mdi:bacteria-outline"
+      },
+      {
+        "id": "time_pink_light",
+        "name": "time pink light",
+        "has_date": false,
+        "icon": "mdi:sun-clock-outline",
+        "has_time": true
+      },
+      {
+        "id": "dishwasher_start_time",
+        "name": "Dishwasher Start Time",
+        "icon": "mdi:clock-start",
+        "has_date": false,
+        "has_time": true
+      },
+      {
+        "id": "tv_lock_until",
+        "name": "TV Lock Until",
+        "icon": "mdi:clock-end",
+        "has_date": false,
+        "has_time": true,
+        "initial": "07:30:00"
+      },
+      {
+        "id": "cooling_override_until",
+        "name": "Cooling override until",
+        "icon": "mdi:snowflake-alert",
+        "has_date": true,
+        "has_time": true,
+        "initial": "2000-01-01 00:00:00"
+      },
+      {
+        "id": "holiday_start",
+        "name": "Holiday Start",
+        "icon": "mdi:airplane-takeoff",
+        "has_date": true,
+        "has_time": true
+      },
+      {
+        "id": "holiday_end",
+        "name": "Holiday End",
+        "icon": "mdi:airplane-landing",
+        "has_date": true,
+        "has_time": true
+      },
+      {
+        "id": "holiday_reheat_at",
+        "name": "Holiday Reheat At",
+        "icon": "mdi:water-boiler",
+        "has_date": true,
+        "has_time": true
+      },
+      {
+        "id": "presence_cutoff",
+        "name": "Presence Cutoff",
+        "icon": "mdi:clock-end",
+        "has_date": false,
+        "has_time": true
+      },
+      {
+        "id": "evening_dimming_start",
+        "name": "Evening dimming start",
+        "icon": "mdi:weather-sunset-down",
+        "has_date": false,
+        "has_time": true
+      },
+      {
+        "id": "night_dimming_start",
+        "name": "Night dimming start",
+        "icon": "mdi:weather-night",
+        "has_date": false,
+        "has_time": true
+      },
+      {
+        "id": "dimming_end",
+        "name": "Dimming end",
+        "icon": "mdi:weather-sunset-up",
+        "has_date": false,
+        "has_time": true
+      },
+      {
+        "id": "price_saldering_end",
+        "name": "Price saldering end",
+        "icon": "mdi:calendar-end",
+        "has_date": true,
+        "has_time": true
+      },
+      {
+        "id": "wtw_silence_until",
+        "name": "WTW silence until",
+        "icon": "mdi:fan-off",
+        "has_date": true,
+        "has_time": true
+      }
+    ]
+  }
+}

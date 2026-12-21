@@ -1,0 +1,45 @@
+{
+  "key": "person",
+  "version": 2,
+  "data": {
+    "items": [
+      {
+        "id": "olivier",
+        "name": "Olivier",
+        "user_id": "03bf17e6bcff4ec5b6752067291c5a03",
+        "device_trackers": [
+          "device_tracker.ollie_iphone",
+          "device_tracker.ipad_3",
+          "device_tracker.oliviers_ipad",
+          "device_tracker.oliviers_macbook_pro_2",
+          "device_tracker.ollie_iphone_3"
+        ],
+        "picture": "/api/image/serve/dc705bad6098d3a50769cdbc08f307ea/512x512"
+      },
+      {
+        "id": "carla",
+        "name": "Carla",
+        "device_trackers": [
+          "device_tracker.iphone_de_carla",
+          "device_tracker.iphone_carla"
+        ],
+        "user_id": "e8ff53faee5c4eab9ad9b95b0b3bcd25",
+        "picture": "/api/image/serve/4a0f4d3768a24e30d7072084cffce194/512x512"
+      },
+      {
+        "id": "mqttuser",
+        "name": "mqttuser",
+        "device_trackers": [],
+        "user_id": "7b6c30164e5d4957ab9485a6c4cd9431",
+        "picture": null
+      },
+      {
+        "id": "tablet",
+        "name": "Tablet",
+        "device_trackers": [],
+        "user_id": "e43ef48260b648ac8f2330a15fa1ff09",
+        "picture": null
+      }
+    ]
+  }
+}

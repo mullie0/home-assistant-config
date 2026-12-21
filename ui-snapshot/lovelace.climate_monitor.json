@@ -1,0 +1,760 @@
+{
+  "key": "lovelace.climate_monitor",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Overview",
+          "path": "overview",
+          "icon": "mdi:view-dashboard",
+          "type": "sections",
+          "max_columns": 4,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Control & Strategy",
+                  "heading_style": "title",
+                  "icon": "mdi:heat-pump"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.hvac_season",
+                  "name": "Season",
+                  "icon": "mdi:sun-snowflake"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.cool_zones",
+                  "name": "Cool zones",
+                  "icon": "mdi:floor-plan"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.cool_schedule",
+                  "name": "Cool schedule",
+                  "icon": "mdi:calendar-clock"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.hp_intent",
+                  "name": "HP intent"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_boolean.hp_manager_dry_run",
+                  "name": "Manager dry-run"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.heating_strategy",
+                  "name": "Heating mode"
+                },
+                {
+                  "type": "tile",
+                  "entity": "select.heat_pump_v2_operation_mode",
+                  "name": "Operation mode"
+                },
+                {
+                  "type": "tile",
+                  "entity": "select.heat_pump_v2_control_method",
+                  "name": "Control method"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.heat_pump_v2_hp_on_off",
+                  "name": "HP master"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.heat_pump_v2_dhw_on_off",
+                  "name": "DHW"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_boolean.cooling_week_mode",
+                  "name": "Week cooling",
+                  "color": "orange"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_datetime.cooling_override_until",
+                  "name": "Cooling override until"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Heat Pump Status",
+                  "heading_style": "title",
+                  "icon": "mdi:information-outline"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.heat_pump_v2_compressor_running",
+                  "name": "Compressor"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_compressor_hz",
+                  "name": "Compressor Hz"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.heat_pump_v2_dhw_heating",
+                  "name": "DHW heating"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.heat_pump_v2_defrosting",
+                  "name": "Defrost"
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.heat_pump_v2_pump_running",
+                  "name": "HP circ. pump (internal)",
+                  "icon": "mdi:pump"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_bedrijfsmodus",
+                  "name": "Reported mode"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_error_code",
+                  "name": "Error code"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Power now",
+                  "heading_style": "title",
+                  "icon": "mdi:lightning-bolt"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.hp_power_total",
+                  "name": "Total",
+                  "color": "amber"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.hp_power_space_heating",
+                  "name": "Space heating"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.hp_power_cooling",
+                  "name": "Cooling"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.hp_power_dhw_heating",
+                  "name": "DHW"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.hp_power_other",
+                  "name": "Other"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.hp_power_from_air",
+                  "name": "From air (thermal)"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.hp_power_factor_total",
+                  "name": "Power factor"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Valves & switches",
+                  "heading_style": "title",
+                  "icon": "mdi:toggle-switch-variant"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.ground_floor_heating_switch_switch",
+                  "name": "Valve: Ground/Living"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.stepper_test_switch_4",
+                  "name": "Valve: Bathroom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.stepper_test_switch_8",
+                  "name": "Valve: Bedroom 1"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.stepper_test_switch_7",
+                  "name": "Valve: Bedroom 2"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.stepper_test_switch_6",
+                  "name": "Valve: Bedroom 3"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.stepper_test_switch_1",
+                  "name": "Valve: spare 1"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.stepper_test_switch_2",
+                  "name": "Valve: spare 2"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.stepper_test_switch_3",
+                  "name": "Valve: spare 3"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.stepper_test_switch_5",
+                  "name": "Valve: spare 5"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.heat_pump_v2_hp_on_off",
+                  "name": "HP master"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.heat_pump_v2_dhw_on_off",
+                  "name": "DHW"
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.zigbeeswitch_light",
+                  "name": "Floor pump"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Room temperatures",
+                  "heading_style": "title",
+                  "icon": "mdi:thermometer"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermometer_living_temperature",
+                  "name": "Living / Ground",
+                  "color": "red"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermometer_bathroom_temperature",
+                  "name": "Bathroom",
+                  "color": "red"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermometre_bedroom1_temperature",
+                  "name": "Bedroom 1",
+                  "color": "red"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermo_lili_new_temperature",
+                  "name": "Bedroom 2",
+                  "color": "red"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermometer_bedroom3_temperature",
+                  "name": "Bedroom 3",
+                  "color": "red"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "conditional",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "input_select.hvac_season",
+                      "state": [
+                        "Heating",
+                        "Cooling"
+                      ]
+                    }
+                  ],
+                  "card": {
+                    "type": "markdown",
+                    "content": "{% set s = states('input_select.hvac_season') %}{% if s == 'Heating' %}## 🔥 Heating plan\n**Mode:** {{ states('input_select.heating_strategy')|upper }}  ·  **Water target:** {{ states('number.heat_pump_v2_target_temperature') }}°C\n\n**Price now:** €{{ states('sensor.merged_power_price') }}/kWh  (cheap ≤ €{{ states('input_number.heating_threshold_cheap') }} · expensive ≥ €{{ states('input_number.heating_threshold_expensive') }})\n\n| Room | Setpoint | Now |\n|---|---|---|\n| Ground/Living | {{ state_attr('climate.ground_floor_2','temperature') }}°C | {{ state_attr('climate.ground_floor_2','current_temperature') }}°C |\n| Bathroom | {{ state_attr('climate.bathroom','temperature') }}°C | {{ state_attr('climate.bathroom','current_temperature') }}°C |\n| Bedroom 1 | {{ state_attr('climate.bedroom1','temperature') }}°C | {{ state_attr('climate.bedroom1','current_temperature') }}°C |\n| Bedroom 2 | {{ state_attr('climate.bedroom2','temperature') }}°C | {{ state_attr('climate.bedroom2','current_temperature') }}°C |\n| Bedroom 3 | {{ state_attr('climate.bedroom3','temperature') }}°C | {{ state_attr('climate.bedroom3','current_temperature') }}°C |\n\n**Cheapest next 6h:** {% set b=state_attr('sensor.merged_power_price','data')|default([],true) %}{% set n=now().timestamp() %}{% set r=namespace(v=[]) %}{% for x in b %}{% set st=as_timestamp(as_datetime(x['start_time'])) %}{% if st>=n and st<n+21600 %}{% set r.v=r.v+[{'t':x['start_time'],'p':x['price_per_kwh']|float(0)}] %}{% endif %}{% endfor %}{% for z in (r.v|sort(attribute='p'))[:3] %}{{ as_local(as_datetime(z.t)).strftime('%H:%M') }} €{{ z.p|round(3) }}{% if not loop.last %} · {% endif %}{% endfor %}\n\n_Recomputed every 15 min._{% elif s == 'Cooling' %}## ❄️ Cooling plan\n**Cooling:** {% if is_state('select.heat_pump_v2_operation_mode','Cooling') %}**ON**{% else %}idle{% endif %}  ·  **Schedule:** {{ states('input_select.cool_schedule') }}  ·  **Zones:** {{ states('input_select.cool_zones') }}\n\n**Indoor avg:** {{ expand(['climate.bathroom','climate.bedroom1','climate.bedroom2','climate.bedroom3','climate.ground_floor_2'])|map(attribute='attributes.current_temperature')|select('is_number')|list|average(0)|round(1) }}°C  (cool ≥ 24 · stop ≤ 22)\n\n**Water target:** {% if is_state('select.heat_pump_v2_operation_mode','Cooling') %}{{ states('number.heat_pump_v2_target_temperature') }}°C (active, dew-point){% else %}~{% set pr=[['climate.ground_floor_2','sensor.thermometer_living_humidity'],['climate.bedroom1','sensor.thermometre_bedroom1_humidity'],['climate.bedroom2','sensor.thermo_lili_new_humidity'],['climate.bedroom3','sensor.thermometer_bedroom3_humidity'],['climate.bathroom','sensor.thermometer_bathroom_humidity']] %}{% set o=namespace(v=[]) %}{% for p in pr %}{% set t=state_attr(p[0],'current_temperature') %}{% set rh=states(p[1])|float(-1) %}{% if t is number and rh>0 and rh<=100 %}{% set g=log(rh/100)+(17.62*t)/(243.12+t) %}{% set o.v=o.v+[(243.12*g)/(17.62-g)] %}{% endif %}{% endfor %}{% set md=(o.v|max) if o.v|length else none %}{% if md is none %}18{% else %}{% set v=(md|float(16.5))+1.5 %}{% set v=[20,[15,v]|max]|min %}{{ (v*2)|round(0)/2 }}{% endif %}°C when cooling (dew-point){% endif %}\n\n**Price now:** €{{ states('sensor.merged_power_price') }}/kWh\n\n**Cheapest hours today** (price-aware window): {% set b=state_attr('sensor.merged_power_price','data')|default([],true) %}{% set td=now().date()|string %}{% set hs=namespace(sum=[0]*24,cnt=[0]*24) %}{% for x in b %}{% set st=as_datetime(x['start_time'])|as_local %}{% if st.date()|string==td %}{% set hr=st.hour %}{% set p=x['price_per_kwh']|float(0) %}{% set hs.sum=hs.sum[:hr]+[hs.sum[hr]+p]+hs.sum[hr+1:] %}{% set hs.cnt=hs.cnt[:hr]+[hs.cnt[hr]+1]+hs.cnt[hr+1:] %}{% endif %}{% endfor %}{% set avgs=namespace(v=[]) %}{% for hr in range(24) %}{% if hs.cnt[hr]>0 %}{% set avgs.v=avgs.v+[{'h':hr,'a':hs.sum[hr]/hs.cnt[hr]}] %}{% endif %}{% endfor %}{% set cheap=(avgs.v|sort(attribute='a'))[:3]|map(attribute='h')|list %}{% set g=namespace(r=[],a=none,z=none) %}{% for hr in range(24) %}{% if hr in cheap %}{% if g.a is none %}{% set g.a=hr %}{% endif %}{% set g.z=hr+1 %}{% else %}{% if g.a is not none %}{% set g.r=g.r+['%02d:00-%02d:00'|format(g.a,g.z)] %}{% set g.a=none %}{% endif %}{% endif %}{% endfor %}{% if g.a is not none %}{% set g.r=g.r+['%02d:00-%02d:00'|format(g.a,g.z)] %}{% endif %}{{ g.r|join(', ') if g.r|length else 'n/a' }}  ·  now {% if now().hour in cheap %}**cheap** ✅{% else %}not cheap{% endif %}\n\n**Open valves:** {% set vs=['switch.ground_floor_heating_switch_switch','switch.stepper_test_switch_4','switch.stepper_test_switch_6','switch.stepper_test_switch_7','switch.stepper_test_switch_8'] %}{% set names={'switch.ground_floor_heating_switch_switch':'Ground','switch.stepper_test_switch_4':'Bathroom','switch.stepper_test_switch_6':'Bedroom3','switch.stepper_test_switch_7':'Bedroom2','switch.stepper_test_switch_8':'Bedroom1'} %}{% set on=vs|select('is_state','on')|list %}{% if on|length %}{% for v in on %}{{ names[v] }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}none{% endif %}\n\n{% if is_state('input_boolean.cooling_week_mode','on') %}_Continuous mode: cools to the band, pausing only the priciest hours._{% elif now().timestamp() < state_attr('input_datetime.cooling_override_until','timestamp')|float(0) %}_Manual override until {{ state_attr('input_datetime.cooling_override_until','timestamp')|timestamp_custom('%a %H:%M', true) }}._{% else %}_Price-aware: cools when warm during the cheapest hours._{% endif %}{% endif %}"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Rooms",
+          "path": "rooms",
+          "icon": "mdi:floor-plan",
+          "type": "sections",
+          "max_columns": 4,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Room thermostats",
+                  "heading_style": "title",
+                  "icon": "mdi:thermostat"
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.ground_floor_2",
+                  "name": "Ground floor",
+                  "features_position": "bottom",
+                  "features": [
+                    {
+                      "type": "climate-hvac-modes"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.bathroom",
+                  "name": "Bathroom",
+                  "features_position": "bottom",
+                  "features": [
+                    {
+                      "type": "climate-hvac-modes"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.bedroom1",
+                  "name": "Bedroom 1",
+                  "features_position": "bottom",
+                  "features": [
+                    {
+                      "type": "climate-hvac-modes"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.bedroom2",
+                  "name": "Bedroom 2",
+                  "features_position": "bottom",
+                  "features": [
+                    {
+                      "type": "climate-hvac-modes"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "climate.bedroom3",
+                  "name": "Bedroom 3",
+                  "features_position": "bottom",
+                  "features": [
+                    {
+                      "type": "climate-hvac-modes"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Humidity",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:water-percent"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermometer_living_humidity",
+                  "name": "Living"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermometer_bathroom_humidity",
+                  "name": "Bathroom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermometre_bedroom1_humidity",
+                  "name": "Bedroom 1"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermo_lili_new_humidity",
+                  "name": "Bedroom 2"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.thermometer_bedroom3_humidity",
+                  "name": "Bedroom 3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Detail",
+          "path": "detail",
+          "icon": "mdi:water-thermometer",
+          "type": "sections",
+          "max_columns": 4,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Water & Refrigerant",
+                  "heading_style": "title",
+                  "icon": "mdi:water"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_hp_water_inlet",
+                  "name": "Water in"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_hp_water_return",
+                  "name": "Water return"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_delta_t",
+                  "name": "Delta T"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_flow_rate",
+                  "name": "Flow"
+                },
+                {
+                  "type": "tile",
+                  "entity": "number.heat_pump_v2_target_temperature",
+                  "name": "Flow target"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_outside_temperature",
+                  "name": "Outside"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_condensor_temp",
+                  "name": "Condensor"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_compressor_temp",
+                  "name": "Compressor temp"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_suction_temp",
+                  "name": "Suction"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_high_press",
+                  "name": "High press"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_low_press",
+                  "name": "Low press"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Hot water (DHW)",
+                  "heading_style": "title",
+                  "icon": "mdi:water-boiler"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.heat_pump_v2_dhw_temperature",
+                  "name": "Tank temp"
+                },
+                {
+                  "type": "tile",
+                  "entity": "number.heat_pump_v2_dhw_target_temperature",
+                  "name": "Tank target"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_datetime.dhw_night_start",
+                  "name": "Night start"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.dhw_night_mode",
+                  "name": "Night mode"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_datetime.dhw_day_start",
+                  "name": "Day start"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.dhw_day_mode",
+                  "name": "Day mode"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.dhw_temperature_max",
+                  "name": "Max temp"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.dhw_temperature_comfort",
+                  "name": "Comfort temp"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.dhw_night_avg_price",
+                  "name": "Night avg €"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.dhw_day_avg_price",
+                  "name": "Day avg €"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Prices",
+                  "heading_style": "title",
+                  "icon": "mdi:currency-eur"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.merged_power_price",
+                  "name": "Price now (merged)",
+                  "color": "green"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.epex_spot_data_average_price",
+                  "name": "EPEX avg"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.epex_spot_data_median_price",
+                  "name": "EPEX median"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.epex_spot_data_lowest_price",
+                  "name": "EPEX low"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.epex_spot_data_highest_price",
+                  "name": "EPEX high"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.epex_spot_data_rank",
+                  "name": "Rank"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.nord_pool_nl_prices",
+                  "name": "Nord Pool"
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.heating_threshold_cheap",
+                  "name": "Heat cheap thr."
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.heating_threshold_expensive",
+                  "name": "Heat expensive thr."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Charts",
+          "path": "charts",
+          "icon": "mdi:chart-line",
+          "type": "sections",
+          "max_columns": 2,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Trends",
+                  "heading_style": "title",
+                  "icon": "mdi:chart-line"
+                },
+                {
+                  "type": "history-graph",
+                  "title": "Merged power price (48h)",
+                  "hours_to_show": 48,
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "entities": [
+                    {
+                      "entity": "sensor.merged_power_price"
+                    }
+                  ]
+                },
+                {
+                  "type": "history-graph",
+                  "title": "Heat pump power by mode (24h)",
+                  "hours_to_show": 24,
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "entities": [
+                    {
+                      "entity": "sensor.hp_power_total"
+                    },
+                    {
+                      "entity": "sensor.hp_power_space_heating"
+                    },
+                    {
+                      "entity": "sensor.hp_power_cooling"
+                    },
+                    {
+                      "entity": "sensor.hp_power_dhw_heating"
+                    },
+                    {
+                      "entity": "sensor.hp_power_other"
+                    }
+                  ]
+                },
+                {
+                  "type": "history-graph",
+                  "title": "Water & outside temps (24h)",
+                  "hours_to_show": 24,
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "entities": [
+                    {
+                      "entity": "sensor.heat_pump_v2_hp_water_inlet"
+                    },
+                    {
+                      "entity": "sensor.heat_pump_v2_hp_water_return"
+                    },
+                    {
+                      "entity": "sensor.heat_pump_v2_outside_temperature"
+                    }
+                  ]
+                },
+                {
+                  "type": "statistics-graph",
+                  "title": "Heat pump energy used (kWh/day, real meter)",
+                  "chart_type": "bar",
+                  "period": "day",
+                  "days_to_show": 14,
+                  "stat_types": [
+                    "change"
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "entities": [
+                    "sensor.heat_pump_engergy_used"
+                  ]
+                },
+                {
+                  "type": "statistics-graph",
+                  "title": "Energy by mode (kWh/day, real meter split)",
+                  "chart_type": "bar",
+                  "period": "day",
+                  "days_to_show": 14,
+                  "stat_types": [
+                    "change"
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "entities": [
+                    {
+                      "entity": "sensor.hp_energy_by_mode_heating",
+                      "name": "Heating"
+                    },
+                    {
+                      "entity": "sensor.hp_energy_by_mode_cooling",
+                      "name": "Cooling"
+                    },
+                    {
+                      "entity": "sensor.hp_energy_by_mode_dhw",
+                      "name": "DHW"
+                    },
+                    {
+                      "entity": "sensor.hp_energy_by_mode_other",
+                      "name": "Other"
+                    }
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "content": "**Per-mode energy** is now split from the **real** heat-pump meter (`heat_pump_engergy_used`) by a utility_meter — driven by compressor + DHW + op-mode signals — so the four buckets sum to the true meter. (The old `HP Energy - *` integration sensors that over-counted ~3.5x are no longer charted.)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

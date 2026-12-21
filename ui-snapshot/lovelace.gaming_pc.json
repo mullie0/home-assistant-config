@@ -1,0 +1,352 @@
+{
+  "key": "lovelace.gaming_pc",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "max_columns": 3,
+          "path": "overview",
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Power",
+                  "icon": "mdi:power",
+                  "badges": [
+                    {
+                      "type": "entity",
+                      "entity": "binary_sensor.gaming_rig_online",
+                      "show_state": true,
+                      "show_icon": true,
+                      "color": "state"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "button.gaming_rig_wake",
+                  "name": "Wake",
+                  "icon": "mdi:power",
+                  "color": "green",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.gaming_rig_wake"
+                    }
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "binary_sensor.gaming_rig_online",
+                  "name": "Online",
+                  "grid_options": {
+                    "columns": 6
+                  }
+                },
+                {
+                  "type": "heading",
+                  "heading": "Sleep",
+                  "heading_style": "subtitle",
+                  "icon": "mdi:sleep"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.newpc_block_sleep",
+                  "name": "Block sleep",
+                  "icon": "mdi:sleep-off",
+                  "color": "orange",
+                  "features_position": "inline",
+                  "vertical": false,
+                  "features": [
+                    {
+                      "type": "toggle"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.newpc_block_sleep_30min",
+                  "name": "Block for 30 min",
+                  "icon": "mdi:timer-sand",
+                  "color": "orange",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.turn_on",
+                    "target": {
+                      "entity_id": "script.newpc_block_sleep_30min"
+                    }
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "timer.newpc_sleep_block",
+                  "name": "Time remaining",
+                  "icon": "mdi:timer-outline",
+                  "visibility": [
+                    {
+                      "condition": "state",
+                      "entity": "timer.newpc_sleep_block",
+                      "state_not": "idle"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "cards": [
+                {
+                  "heading": "System",
+                  "icon": "mdi:chip",
+                  "type": "heading"
+                },
+                {
+                  "entity": "sensor.newpc_cpuload",
+                  "max": 100,
+                  "min": 0,
+                  "name": "CPU Load",
+                  "needle": true,
+                  "severity": {
+                    "green": 0,
+                    "red": 85,
+                    "yellow": 60
+                  },
+                  "type": "gauge",
+                  "unit": "%"
+                },
+                {
+                  "entity": "sensor.newpc_gpuload",
+                  "max": 100,
+                  "min": 0,
+                  "name": "GPU Load",
+                  "needle": true,
+                  "severity": {
+                    "green": 0,
+                    "red": 90,
+                    "yellow": 70
+                  },
+                  "type": "gauge",
+                  "unit": "%"
+                },
+                {
+                  "entity": "sensor.newpc_memoryusage",
+                  "max": 100,
+                  "min": 0,
+                  "name": "Memory",
+                  "needle": true,
+                  "severity": {
+                    "green": 0,
+                    "red": 90,
+                    "yellow": 75
+                  },
+                  "type": "gauge",
+                  "unit": "%"
+                },
+                {
+                  "type": "history-graph",
+                  "entities": [
+                    {
+                      "entity": "sensor.newpc_cpuload",
+                      "name": "CPU"
+                    },
+                    {
+                      "entity": "sensor.newpc_gpuload",
+                      "name": "GPU"
+                    },
+                    {
+                      "entity": "sensor.newpc_memoryusage",
+                      "name": "RAM"
+                    }
+                  ],
+                  "hours_to_show": 6,
+                  "title": "System Load (6h)"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Local AI",
+                  "icon": "mdi:robot"
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.newpc_wake_start_gemma4",
+                  "name": "Wake + Gemma4 RP",
+                  "icon": "mdi:robot-happy",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.turn_on",
+                    "target": {
+                      "entity_id": "script.newpc_wake_start_gemma4"
+                    },
+                    "confirmation": {
+                      "text": "Wake the PC and launch Gemma4?"
+                    }
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.newpc_wake_start_cydonia",
+                  "name": "Wake + Cydonia RP",
+                  "icon": "mdi:robot",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.turn_on",
+                    "target": {
+                      "entity_id": "script.newpc_wake_start_cydonia"
+                    },
+                    "confirmation": {
+                      "text": "Wake the PC and launch Cydonia?"
+                    }
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "text_only": true,
+                  "content": "Wakes the PC first if asleep, then waits for the agent before launching."
+                }
+              ]
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Wall Power",
+                  "icon": "mdi:flash",
+                  "type": "heading"
+                },
+                {
+                  "entities": [
+                    "sensor.plug_office_olivier_power"
+                  ],
+                  "hours_to_show": 24,
+                  "title": "Power Draw (24h)",
+                  "type": "history-graph"
+                },
+                {
+                  "type": "statistics-graph",
+                  "entities": [
+                    {
+                      "entity": "sensor.plug_office_olivier_power",
+                      "name": "Power"
+                    }
+                  ],
+                  "days_to_show": 7,
+                  "stat_types": [
+                    "mean",
+                    "max"
+                  ],
+                  "chart_type": "line",
+                  "title": "Power Trend (7 days)"
+                },
+                {
+                  "type": "history-graph",
+                  "entities": [
+                    {
+                      "entity": "sensor.plug_office_olivier_device_temperature",
+                      "name": "Plug Temp"
+                    }
+                  ],
+                  "hours_to_show": 24,
+                  "title": "Plug Temperature (24h)"
+                },
+                {
+                  "entity": "sensor.plug_office_olivier_power",
+                  "icon": "mdi:flash",
+                  "name": "Power Now",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.plug_office_olivier_voltage",
+                  "icon": "mdi:sine-wave",
+                  "name": "Voltage",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.plug_office_olivier_summation_delivered",
+                  "icon": "mdi:counter",
+                  "name": "Energy Total",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.plug_office_olivier_device_temperature",
+                  "icon": "mdi:thermometer",
+                  "name": "Plug Temp",
+                  "type": "tile"
+                },
+                {
+                  "entity": "switch.plug_office_olivier_switch",
+                  "icon": "mdi:power-socket-eu",
+                  "name": "Desk Plug",
+                  "tap_action": {
+                    "action": "toggle",
+                    "confirmation": {
+                      "text": "This cuts power to the PC. Are you sure?"
+                    }
+                  },
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Session",
+                  "icon": "mdi:account-circle",
+                  "type": "heading"
+                },
+                {
+                  "entity": "sensor.newpc_loggeduser",
+                  "icon": "mdi:account",
+                  "name": "Logged User",
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Storage",
+                  "icon": "mdi:harddisk",
+                  "type": "heading"
+                },
+                {
+                  "entity": "sensor.newpc_storage_c",
+                  "icon": "mdi:harddisk",
+                  "name": "C: Drive",
+                  "type": "tile"
+                },
+                {
+                  "entity": "sensor.newpc_storage_total_disk_count",
+                  "icon": "mdi:harddisk-plus",
+                  "name": "Disk Count",
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            }
+          ],
+          "title": "Overview",
+          "type": "sections"
+        }
+      ]
+    }
+  }
+}

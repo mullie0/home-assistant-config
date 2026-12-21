@@ -1,0 +1,650 @@
+{
+  "key": "lovelace.heating_tech",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "icon": "mdi:radiator",
+          "max_columns": 3,
+          "path": "status",
+          "sections": [
+            {
+              "cards": [
+                {
+                  "badges": [
+                    {
+                      "entity": "input_select.hvac_season",
+                      "show_icon": true,
+                      "show_state": true,
+                      "type": "entity"
+                    },
+                    {
+                      "entity": "input_select.heating_strategy",
+                      "show_icon": true,
+                      "show_state": true,
+                      "type": "entity"
+                    },
+                    {
+                      "entity": "sensor.merged_power_price",
+                      "show_icon": true,
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "Issues",
+                  "icon": "mdi:alert-circle-outline",
+                  "type": "heading"
+                },
+                {
+                  "content": "{%- set icons = ['🔴','🟠','🟡'] -%}\n{%- set season = states('input_select.hvac_season') -%}\n{%- set nowts = now().timestamp() -%}\n{%- set valves = [\n {'e':'switch.ground_floor_heating_switch_switch','n':'Ground floor (Aqara plug)'},\n {'e':'switch.stepper_test_switch_4','n':'Bathroom (stepper 4)'},\n {'e':'switch.stepper_test_switch_6','n':'Isa (stepper 6)'},\n {'e':'switch.stepper_test_switch_7','n':'Lili (stepper 7)'},\n {'e':'switch.stepper_test_switch_8','n':'Master bedroom (stepper 8)'}] -%}\n{%- set spare = ['switch.stepper_test_switch_1','switch.stepper_test_switch_2','switch.stepper_test_switch_3','switch.stepper_test_switch_5'] -%}\n{%- set rooms = [\n {'n':'Ground floor','c':'climate.ground_floor_2','s':'sensor.thermometer_living_temperature'},\n {'n':'Bathroom','c':'climate.bathroom','s':'sensor.thermometer_bathroom_temperature'},\n {'n':'Isa','c':'climate.bedroom3','s':'sensor.thermometer_bedroom3_temperature'},\n {'n':'Lili','c':'climate.bedroom2','s':'sensor.thermo_lili_new_temperature'},\n {'n':'Master bedroom','c':'climate.bedroom1','s':'sensor.thermometre_bedroom1_temperature'}] -%}\n{%- set ns = namespace(i=[]) -%}\n{%- set open = valves | map(attribute='e') | select('is_state','on') | list -%}\n{%- set hpsw = states.switch.heat_pump_v2_hp_on_off -%}\n{%- set hp_on = hpsw is not none and hpsw.state == 'on' -%}\n{%- set pump = states.light.zigbeeswitch_light -%}\n{%- if hp_on and open | count > 0 and (pump is none or pump.state != 'on') -%}\n{%- set ns.i = ns.i + [{'s':0,'t':'**Floor pump is ' ~ (pump.state if pump else 'missing') ~ '** while the heat pump is on and ' ~ (open|count) ~ ' valve(s) are open: heat is not reaching the floors (for ' ~ (relative_time(pump.last_changed) if pump else '?') ~ ')'}] -%}\n{%- endif -%}\n{%- if season == 'Heating' and open | count > 0 and hpsw is not none and hpsw.state == 'off' and (nowts - as_timestamp(hpsw.last_changed)) > 600 -%}\n{%- set ns.i = ns.i + [{'s':1,'t':'**Heat pump switched off** while ' ~ (open|count) ~ ' zone(s) call for heat (for ' ~ relative_time(hpsw.last_changed) ~ ')'}] -%}\n{%- endif -%}\n{%- for e in (valves | map(attribute='e') | list) + spare + ['light.zigbeeswitch_light','switch.heat_pump_v2_hp_on_off','select.heat_pump_v2_operation_mode'] -%}\n{%- if states(e) in ['unavailable','unknown'] -%}\n{%- set ns.i = ns.i + [{'s':0,'t':'`' ~ e ~ '` is **' ~ states(e) ~ '**'}] -%}\n{%- endif -%}\n{%- endfor -%}\n{%- for e in spare -%}\n{%- if is_state(e,'on') -%}\n{%- set ns.i = ns.i + [{'s':2,'t':'Unused channel `' ~ e ~ '` is **on**: the control automation counts it as heat demand'}] -%}\n{%- endif -%}\n{%- endfor -%}\n{%- for r in rooms -%}\n{%- set st = states[r.s] -%}\n{%- set sp = state_attr(r.c,'temperature') -%}\n{%- set cur = state_attr(r.c,'current_temperature') -%}\n{%- if st is none or st.state in ['unavailable','unknown'] -%}\n{%- set ns.i = ns.i + [{'s':0,'t':'**' ~ r.n ~ ' sensor ' ~ (st.state if st else 'missing') ~ '**' ~ (' for ' ~ relative_time(st.last_changed) if st else '') ~ '; thermostat still regulates on a frozen ' ~ cur ~ ' °C'}] -%}\n{%- elif (nowts - as_timestamp(st.last_reported)) > 10800 -%}\n{%- set ns.i = ns.i + [{'s':1,'t':'**' ~ r.n ~ ' sensor stale**: last report ' ~ relative_time(st.last_reported) ~ ' ago'}] -%}\n{%- elif season == 'Heating' and sp is number and cur is number -%}\n{%- set d = sp - cur -%}\n{%- if d >= 2 -%}\n{%- set ns.i = ns.i + [{'s':1,'t':'**' ~ r.n ~ '** is ' ~ (d|round(1)) ~ ' °C below setpoint (' ~ cur ~ ' / ' ~ sp ~ ' °C)'}] -%}\n{%- elif d >= 1.2 -%}\n{%- set ns.i = ns.i + [{'s':2,'t':r.n ~ ' is ' ~ (d|round(1)) ~ ' °C below setpoint (' ~ cur ~ ' / ' ~ sp ~ ' °C)'}] -%}\n{%- endif -%}\n{%- endif -%}\n{%- if season == 'Heating' and is_state(r.c,'off') -%}\n{%- set ns.i = ns.i + [{'s':1,'t':'Thermostat `' ~ r.c ~ '` is **off** in Heating season'}] -%}\n{%- endif -%}\n{%- endfor -%}\n{%- if states('sensor.heat_pump_v2_error_code') | float(0) != 0 -%}\n{%- set ns.i = ns.i + [{'s':0,'t':'**Heat pump error code ' ~ states('sensor.heat_pump_v2_error_code') ~ '**'}] -%}\n{%- endif -%}\n{%- set opm = states('select.heat_pump_v2_operation_mode') -%}\n{%- if season == 'Heating' and opm not in ['Heating','unavailable','unknown'] -%}\n{%- set ns.i = ns.i + [{'s':1,'t':'Season is Heating but HP operation mode is **' ~ opm ~ '**'}] -%}\n{%- endif -%}\n{%- set df = states.binary_sensor.heat_pump_v2_defrosting -%}\n{%- if df is not none and df.state == 'on' and (nowts - as_timestamp(df.last_changed)) > 1200 -%}\n{%- set ns.i = ns.i + [{'s':2,'t':'Defrost active for ' ~ relative_time(df.last_changed)}] -%}\n{%- endif -%}\n{%- if states('sensor.hp_cop') | float(0) > 8 -%}\n{%- set ns.i = ns.i + [{'s':2,'t':'COP reads **' ~ states('sensor.hp_cop') ~ '**: implausible (usually a defrost transient)'}] -%}\n{%- endif -%}\n{%- if is_state('binary_sensor.price_data_stale','on') -%}\n{%- set ns.i = ns.i + [{'s':1,'t':'**Price data stale**: the strategy is running blind'}] -%}\n{%- endif -%}\n{%- set autos = [\n {'e':'automation.control_heating_when_switches_change','s':0},\n {'e':'automation.hp_mode_manager','s':1},\n {'e':'automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm','s':1},\n {'e':'automation.dhw_run_control_2','s':1},\n {'e':'automation.frost_guard_force_heating_when_house_too_cold','s':2}] -%}\n{%- for a in autos -%}\n{%- if not is_state(a.e,'on') and not (a.e.startswith('automation.deterministic') and season != 'Heating') -%}\n{%- set ns.i = ns.i + [{'s':a.s,'t':'Automation `' ~ a.e ~ '` is **' ~ states(a.e) ~ '**'}] -%}\n{%- endif -%}\n{%- endfor -%}\n{%- if is_state('input_boolean.hp_manager_dry_run','on') -%}\n{%- set ns.i = ns.i + [{'s':2,'t':'HP Mode Manager is in **dry run**'}] -%}\n{%- endif -%}\n{%- set fails = states('counter.floor_pump_command_failures') | int(0) -%}\n{%- if fails >= 3 -%}\n{%- set ns.i = ns.i + [{'s':1,'t':'**' ~ fails ~ ' failed pump commands today**: TS0011 Zigbee link unreliable'}] -%}\n{%- elif fails > 0 -%}\n{%- set ns.i = ns.i + [{'s':2,'t':fails ~ ' failed pump command(s) today'}] -%}\n{%- endif -%}\n{%- set items = ns.i | sort(attribute='s') -%}\n{%- if items | count == 0 -%}\n### ✅ No issues detected\n{%- else -%}\n### {{ items | count }} issue(s)\n{% for x in items %}\n- {{ icons[x.s] }} {{ x.t }}\n{%- endfor %}\n{%- endif %}\n\n<sub>Checked {{ now().strftime('%H:%M') }}. Pump command failures are counted (reset at midnight); not detectable: relay dead while HA shows on. Traces: [pump/valve control](/config/automation/trace/1763896660107) · [price strategy](/config/automation/trace/1772276684633) · [HP Mode Manager](/config/automation/trace/1782750566733) · [frost guard](/config/automation/trace/1783101691884)</sub>",
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": "auto"
+                  },
+                  "type": "markdown"
+                }
+              ],
+              "column_span": 2,
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Device health",
+                  "icon": "mdi:access-point-network",
+                  "type": "heading"
+                },
+                {
+                  "content": "{%- macro seen(e) -%}{%- set s = states[e] -%}{{ (relative_time(s.last_reported) ~ ' ago') if s else 'missing' }}{%- endmacro %}\n{%- macro ok(e) -%}{{ '🔴 ' ~ states(e) if states(e) in ['unavailable','unknown'] else '🟢 online' }}{%- endmacro %}\n| Device | Link | Status | Last report |\n|:--|:--|:--|:--|\n| Heat pump ESP32 | ESPHome | {{ ok('select.heat_pump_v2_operation_mode') }} | {{ seen('sensor.heat_pump_v2_outside_temperature') }} |\n| Valve ESP32 \"Stepper test\" | ESPHome · WiFi | {{ ok('switch.stepper_test_switch_4') }} | — |\n| GF valve plug (Aqara) | Zigbee | {{ ok('switch.ground_floor_heating_switch_switch') }} | {{ seen('sensor.ground_floor_heating_switch_power') }} |\n| Floor pump relay (TS0011) | Zigbee | {{ ok('light.zigbeeswitch_light') }} | {{ seen('light.zigbeeswitch_light') }} |\n| Pump commands today | ZHA | {{ '🟢 0 failed' if states('counter.floor_pump_command_failures') | int(0) == 0 else '🟠 ' ~ states('counter.floor_pump_command_failures') ~ ' failed' }} | {{ ('last ' ~ relative_time(states.counter.floor_pump_command_failures.last_changed) ~ ' ago') if states.counter.floor_pump_command_failures else '—' }} |\n| Master bedroom sensor | Zigbee | {{ ok('sensor.thermometre_bedroom1_temperature') }} | {{ seen('sensor.thermometre_bedroom1_temperature') }} |\n| Price feed | EPEX + Nord Pool | {{ '🔴 stale' if is_state('binary_sensor.price_data_stale','on') else '🟢 fresh' }} | {{ seen('sensor.merged_power_price') }} |\n\n<sub>\"Online\" for Zigbee only means HA hasn't marked it unavailable. The TS0011 can show online while ignoring commands: the pump-command counter catches commands that don't take effect.</sub>",
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": "auto"
+                  },
+                  "type": "markdown"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Zones & valves",
+                  "icon": "mdi:pipe-valve",
+                  "type": "heading"
+                },
+                {
+                  "content": "{%- set rooms = [\n {'n':'Ground floor','ch':'Aqara plug','v':'switch.ground_floor_heating_switch_switch','c':'climate.ground_floor_2','s':'sensor.thermometer_living_temperature'},\n {'n':'Bathroom','ch':'stepper 4','v':'switch.stepper_test_switch_4','c':'climate.bathroom','s':'sensor.thermometer_bathroom_temperature'},\n {'n':'Isa','ch':'stepper 6','v':'switch.stepper_test_switch_6','c':'climate.bedroom3','s':'sensor.thermometer_bedroom3_temperature'},\n {'n':'Lili','ch':'stepper 7','v':'switch.stepper_test_switch_7','c':'climate.bedroom2','s':'sensor.thermo_lili_new_temperature'},\n {'n':'Master bedroom','ch':'stepper 8','v':'switch.stepper_test_switch_8','c':'climate.bedroom1','s':'sensor.thermometre_bedroom1_temperature'}] -%}\n| Zone | Channel | Valve | Thermostat | Sensor | Used | Set | Δ | Sensor seen |\n|:--|:--|:--|:--|--:|--:|--:|--:|:--|\n{% for r in rooms -%}\n{%- set st = states[r.s] -%}{%- set v = states(r.v) -%}\n{%- set cur = state_attr(r.c,'current_temperature') -%}{%- set sp = state_attr(r.c,'temperature') -%}\n{%- set d = (cur - sp) if (cur is number and sp is number) else none -%}\n| **{{ r.n }}** | {{ r.ch }} | {{ '🟢 open' if v == 'on' else ('⚪ closed' if v == 'off' else '🔴 ' ~ v) }} | {{ 'off' if is_state(r.c,'off') else state_attr(r.c,'hvac_action') }} | {{ (st.state ~ ' °C') if st and st.state not in ['unavailable','unknown'] else '🔴 ' ~ (st.state if st else 'missing') }} | {{ cur }} | {{ sp }} | {{ ('%+.1f' | format(d)) if d is not none else '—' }} | {{ (relative_time(st.last_reported) ~ ' ago') if st else '—' }} |\n{% endfor %}\n\nSpare stepper channels: 1 {{ states('switch.stepper_test_switch_1') }} · 2 {{ states('switch.stepper_test_switch_2') }} · 3 {{ states('switch.stepper_test_switch_3') }} · 5 {{ states('switch.stepper_test_switch_5') }}\n\n<sub>*Sensor* = raw room sensor, *Used* = what the generic thermostat regulates on. If they differ, the thermostat is working from a stale value. Setpoints are rewritten every 15 min by the price strategy.</sub>",
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": "auto"
+                  },
+                  "type": "markdown"
+                }
+              ],
+              "column_span": 2,
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Actuators",
+                  "icon": "mdi:electric-switch",
+                  "type": "heading"
+                },
+                {
+                  "heading": "Tap = details & history (no toggles)",
+                  "heading_style": "subtitle",
+                  "type": "heading"
+                },
+                {
+                  "entity": "light.zigbeeswitch_light",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:pump",
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Floor pump",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "switch.heat_pump_v2_hp_on_off",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:heat-pump",
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "HP master",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "switch.ground_floor_heating_switch_switch",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:valve",
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "GF valve",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "switch.stepper_test_switch_4",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:valve",
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Bathroom valve",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "switch.stepper_test_switch_6",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:valve",
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Isa valve",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "switch.stepper_test_switch_7",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:valve",
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Lili valve",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "switch.stepper_test_switch_8",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:valve",
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Master valve",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "switch.heat_pump_v2_dhw_on_off",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon": "mdi:water-boiler",
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "DHW",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "select.heat_pump_v2_operation_mode",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "name": "Operation mode",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "number.heat_pump_v2_target_temperature",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "name": "Water target",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Heat pump chain",
+                  "icon": "mdi:heat-pump-outline",
+                  "type": "heading"
+                },
+                {
+                  "content": "{%- set p = states.light.zigbeeswitch_light %}\n| Element | State | Element | State |\n|:--|:--|:--|:--|\n| **Season · intent · strategy** | {{ states('input_select.hvac_season') }} · {{ states('input_select.hp_intent') }} · {{ states('input_select.heating_strategy') }} | **HP master switch** | {{ '🟢' if is_state('switch.heat_pump_v2_hp_on_off','on') else '⚪' }} {{ states('switch.heat_pump_v2_hp_on_off') }} |\n| **Mode · control** | {{ states('select.heat_pump_v2_operation_mode') }} · {{ states('select.heat_pump_v2_control_method') }} | **Compressor** | {{ '🟢 running' if is_state('binary_sensor.heat_pump_v2_compressor_running','on') else '⚪ off' }} · {{ states('sensor.heat_pump_v2_compressor_hz', with_unit=True) }} |\n| **Floor pump (TS0011)** | {{ '🟢' if p and p.state == 'on' else '🔴' }} {{ p.state if p else 'missing' }} · changed {{ relative_time(p.last_changed) if p else '?' }} ago | **HP circ. pump** | {{ states('binary_sensor.heat_pump_v2_pump_running') }} |\n| **Defrost · silent** | {{ states('binary_sensor.heat_pump_v2_defrosting') }} · {{ states('switch.heat_pump_v2_silent_mode') }} | **Error code** | {{ states('sensor.heat_pump_v2_error_code') | float(0) | int }} |\n| **Water target** | {{ states('number.heat_pump_v2_target_temperature') }} °C | **Supply · return · ΔT** | {{ states('sensor.heat_pump_v2_corrected_aanvoer') | float(0) | round(1) }} · {{ states('sensor.heat_pump_v2_corrected_retour') | float(0) | round(1) }} · {{ states('sensor.heat_pump_v2_delta_t') | float(0) | round(1) }} °C |\n| **Flow** | {{ states('sensor.heat_pump_v2_flow_rate', with_unit=True) }} | **HP inlet · return (raw)** | {{ states('sensor.heat_pump_v2_hp_water_inlet') | float(0) | round(1) }} · {{ states('sensor.heat_pump_v2_hp_water_return') | float(0) | round(1) }} °C |\n| **Outside · tech room** | {{ states('sensor.heat_pump_v2_outside_temperature') | float(0) | round(1) }} · {{ states('sensor.heat_pump_v2_technical_room_temperature') }} °C | **Refrigerant** | HP {{ states('sensor.heat_pump_v2_high_press', with_unit=True) }} · LP {{ states('sensor.heat_pump_v2_low_press', with_unit=True) }} |\n| **Ref. temps** | suction {{ states('sensor.heat_pump_v2_suction_temp') | float(0) | round(1) }} · cond. {{ states('sensor.heat_pump_v2_condensor_temp') | float(0) | round(1) }} · disch. {{ states('sensor.heat_pump_v2_compressor_temp') | float(0) | round(1) }} °C | **Power el. · thermal** | {{ states('sensor.hp_power_total') | float(0) | round(0) }} W · {{ (states('sensor.hp_thermal_power') | float(0) / 1000) | round(2) }} kW |\n| **COP now · SCOP day · month** | {{ states('sensor.hp_cop') }} · {{ states('sensor.hp_scop_daily') }} · {{ states('sensor.hp_scop_monthly') }} | **Price now · cheap ≤ · expensive ≥** | €{{ states('sensor.merged_power_price') | float(0) | round(3) }} · €{{ states('input_number.heating_threshold_cheap') | float(0) | round(3) }} · €{{ states('input_number.heating_threshold_expensive') | float(0) | round(3) }} |\n| **DHW** | {{ 'heating' if is_state('binary_sensor.heat_pump_v2_dhw_heating','on') else 'idle' }} · tank {{ states('sensor.heat_pump_v2_dhw_temperature') }} °C · target {{ states('number.heat_pump_v2_dhw_target_temperature') }} °C | **DHW switch** | {{ states('switch.heat_pump_v2_dhw_on_off') }} |",
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": "auto"
+                  },
+                  "type": "markdown"
+                }
+              ],
+              "type": "grid",
+              "column_span": 2
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Control logic",
+                  "icon": "mdi:robot-outline",
+                  "type": "heading"
+                },
+                {
+                  "entity": "input_select.hp_intent",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "name": "HP intent",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "input_select.heating_strategy",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "name": "Strategy",
+                  "state_content": [
+                    "state",
+                    "last_changed"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "input_number.heating_threshold_cheap",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "name": "Cheap ≤",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "input_number.heating_threshold_expensive",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "name": "Expensive ≥",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "binary_sensor.price_data_stale",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "name": "Price data stale",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "input_boolean.hp_manager_dry_run",
+                  "grid_options": {
+                    "columns": 6
+                  },
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Manager dry run",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "automation.control_heating_when_switches_change",
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Pump/valve control",
+                  "state_content": [
+                    "state",
+                    "last_triggered"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "automation.deterministic_heating_strategy_15m_nord_pool_total_price_no_llm",
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Price strategy (15 min)",
+                  "state_content": [
+                    "state",
+                    "last_triggered"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "automation.hp_mode_manager",
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "HP Mode Manager",
+                  "state_content": [
+                    "state",
+                    "last_triggered"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "automation.dhw_run_control_2",
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "DHW run control",
+                  "state_content": [
+                    "state",
+                    "last_triggered"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                },
+                {
+                  "entity": "automation.frost_guard_force_heating_when_house_too_cold",
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "icon_tap_action": {
+                    "action": "more-info"
+                  },
+                  "name": "Frost guard",
+                  "state_content": [
+                    "state",
+                    "last_triggered"
+                  ],
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "History",
+                  "icon": "mdi:chart-timeline-variant",
+                  "type": "heading"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "light.zigbeeswitch_light",
+                      "name": "Floor pump"
+                    },
+                    {
+                      "entity": "switch.heat_pump_v2_hp_on_off",
+                      "name": "HP master"
+                    },
+                    {
+                      "entity": "binary_sensor.heat_pump_v2_compressor_running",
+                      "name": "Compressor"
+                    },
+                    {
+                      "entity": "binary_sensor.heat_pump_v2_defrosting",
+                      "name": "Defrost"
+                    },
+                    {
+                      "entity": "binary_sensor.heat_pump_v2_dhw_heating",
+                      "name": "DHW heating"
+                    },
+                    {
+                      "entity": "switch.ground_floor_heating_switch_switch",
+                      "name": "GF valve"
+                    },
+                    {
+                      "entity": "switch.stepper_test_switch_4",
+                      "name": "Bathroom valve"
+                    },
+                    {
+                      "entity": "switch.stepper_test_switch_6",
+                      "name": "Isa valve"
+                    },
+                    {
+                      "entity": "switch.stepper_test_switch_7",
+                      "name": "Lili valve"
+                    },
+                    {
+                      "entity": "switch.stepper_test_switch_8",
+                      "name": "Master valve"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": 6
+                  },
+                  "hours_to_show": 48,
+                  "title": "Actuators & HP state (48 h)",
+                  "type": "history-graph"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "sensor.thermometer_living_temperature",
+                      "name": "Ground floor"
+                    },
+                    {
+                      "entity": "sensor.thermometer_bathroom_temperature",
+                      "name": "Bathroom"
+                    },
+                    {
+                      "entity": "sensor.thermometer_bedroom3_temperature",
+                      "name": "Isa"
+                    },
+                    {
+                      "entity": "sensor.thermo_lili_new_temperature",
+                      "name": "Lili"
+                    },
+                    {
+                      "entity": "sensor.thermometre_bedroom1_temperature",
+                      "name": "Master bedroom"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 18,
+                    "rows": 5
+                  },
+                  "hours_to_show": 48,
+                  "title": "Room temperatures (48 h)",
+                  "type": "history-graph"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "sensor.heat_pump_v2_corrected_aanvoer",
+                      "name": "Supply"
+                    },
+                    {
+                      "entity": "sensor.heat_pump_v2_corrected_retour",
+                      "name": "Return"
+                    },
+                    {
+                      "entity": "number.heat_pump_v2_target_temperature",
+                      "name": "Target"
+                    },
+                    {
+                      "entity": "sensor.heat_pump_v2_outside_temperature",
+                      "name": "Outside"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 18,
+                    "rows": 5
+                  },
+                  "hours_to_show": 48,
+                  "title": "Water & outside (48 h)",
+                  "type": "history-graph"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "sensor.hp_power_total",
+                      "name": "Electrical"
+                    },
+                    {
+                      "entity": "sensor.hp_thermal_power",
+                      "name": "Thermal"
+                    },
+                    {
+                      "entity": "sensor.hp_power_from_air",
+                      "name": "From air"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 18,
+                    "rows": 5
+                  },
+                  "hours_to_show": 24,
+                  "title": "Power: electrical · thermal · from air (24 h)",
+                  "type": "history-graph"
+                },
+                {
+                  "entities": [
+                    {
+                      "entity": "sensor.heat_pump_v2_compressor_hz",
+                      "name": "Compressor"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 18,
+                    "rows": 5
+                  },
+                  "hours_to_show": 24,
+                  "title": "Compressor frequency (24 h)",
+                  "type": "history-graph"
+                },
+                {
+                  "type": "history-graph",
+                  "title": "Floor pump command failures (7 days, reset daily)",
+                  "hours_to_show": 168,
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": 3
+                  },
+                  "entities": [
+                    {
+                      "entity": "counter.floor_pump_command_failures",
+                      "name": "Failures today"
+                    }
+                  ]
+                }
+              ],
+              "column_span": 3,
+              "type": "grid"
+            }
+          ],
+          "title": "Heating",
+          "type": "sections",
+          "dense_section_placement": true
+        }
+      ]
+    }
+  }
+}

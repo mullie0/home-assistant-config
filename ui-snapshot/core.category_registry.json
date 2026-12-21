@@ -1,0 +1,96 @@
+{
+  "key": "core.category_registry",
+  "version": 1,
+  "data": {
+    "categories": {
+      "automation": [
+        {
+          "category_id": "01HWYN2S14KM8H0PWXX3DV5Y1P",
+          "created_at": "1970-01-01T00:00:00+00:00",
+          "icon": "mdi:light-switch-off",
+          "modified_at": "2026-07-03T17:31:34.863798+00:00",
+          "name": "Lighting"
+        },
+        {
+          "category_id": "01HWYN54CZ8JDDGPRGAKQG59QR",
+          "created_at": "1970-01-01T00:00:00+00:00",
+          "icon": "mdi:heat-pump-outline",
+          "modified_at": "1970-01-01T00:00:00+00:00",
+          "name": "Heatpump"
+        },
+        {
+          "category_id": "01HWYWR5YGBVMTK6PADS7YM04V",
+          "created_at": "1970-01-01T00:00:00+00:00",
+          "icon": "mdi:toy-brick-outline",
+          "modified_at": "1970-01-01T00:00:00+00:00",
+          "name": "Toys"
+        },
+        {
+          "category_id": "01J6HAXVH0NTA3AJX1M7YZQZ7G",
+          "created_at": "2024-08-30T09:47:38.912802+00:00",
+          "icon": null,
+          "modified_at": "2024-08-30T09:47:38.912815+00:00",
+          "name": "WTW"
+        },
+        {
+          "category_id": "01KJJG7F34DG6YYEW03BSW578W",
+          "created_at": "2026-02-28T16:10:11.428936+00:00",
+          "icon": "mdi:car",
+          "modified_at": "2026-02-28T16:10:11.428951+00:00",
+          "name": "Car Charging"
+        },
+        {
+          "category_id": "01KWMGJB4MGCMH2AYG3WHASPVZ",
+          "created_at": "2026-07-03T17:31:34.932741+00:00",
+          "icon": "mdi:battery-charging",
+          "modified_at": "2026-07-03T17:31:34.932751+00:00",
+          "name": "Battery & Solar"
+        },
+        {
+          "category_id": "01KWMGJB754BPBWPEE2ZBHNV4S",
+          "created_at": "2026-07-03T17:31:35.013964+00:00",
+          "icon": "mdi:palm-tree",
+          "modified_at": "2026-07-03T17:31:35.013978+00:00",
+          "name": "Holiday Mode"
+        },
+        {
+          "category_id": "01KWMGJB9YVM71ND6CM3M6Q8KJ",
+          "created_at": "2026-07-03T17:31:35.102453+00:00",
+          "icon": "mdi:washing-machine",
+          "modified_at": "2026-07-03T17:31:35.102465+00:00",
+          "name": "Appliances"
+        },
+        {
+          "category_id": "01KWMGJBE7W61K1675HREMTHJQ",
+          "created_at": "2026-07-03T17:31:35.239278+00:00",
+          "icon": "mdi:television",
+          "modified_at": "2026-07-03T17:31:35.239290+00:00",
+          "name": "TV & Media"
+        }
+      ],
+      "helpers": [
+        {
+          "category_id": "01JRA7JM4F5H3FK9K482NEPHQC",
+          "created_at": "2025-04-08T08:16:56.975062+00:00",
+          "icon": null,
+          "modified_at": "2025-04-08T08:16:56.975076+00:00",
+          "name": "Power"
+        },
+        {
+          "category_id": "01KHY2BMDVCMCGKK9BNEWC4NPC",
+          "created_at": "2026-02-20T17:42:59.259656+00:00",
+          "icon": null,
+          "modified_at": "2026-02-20T17:42:59.259672+00:00",
+          "name": "heating strategy"
+        },
+        {
+          "category_id": "01KKTV9YV9H78RKS733BDM6VT7",
+          "created_at": "2026-03-16T08:13:24.713928+00:00",
+          "icon": null,
+          "modified_at": "2026-03-16T08:13:24.713941+00:00",
+          "name": "Solar Instalation"
+        }
+      ]
+    }
+  }
+}

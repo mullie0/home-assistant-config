@@ -1,0 +1,44 @@
+{
+  "key": "core.floor_registry",
+  "version": 1,
+  "data": {
+    "floors": [
+      {
+        "aliases": [],
+        "floor_id": "attic",
+        "icon": null,
+        "level": 2,
+        "name": "Attic",
+        "created_at": "1970-01-01T00:00:00+00:00",
+        "modified_at": "1970-01-01T00:00:00+00:00"
+      },
+      {
+        "aliases": [],
+        "floor_id": "bedrooms",
+        "icon": null,
+        "level": 1,
+        "name": "Bedrooms",
+        "created_at": "1970-01-01T00:00:00+00:00",
+        "modified_at": "1970-01-01T00:00:00+00:00"
+      },
+      {
+        "aliases": [],
+        "floor_id": "ground_floor",
+        "icon": null,
+        "level": 0,
+        "name": "Ground Floor",
+        "created_at": "1970-01-01T00:00:00+00:00",
+        "modified_at": "1970-01-01T00:00:00+00:00"
+      },
+      {
+        "aliases": [],
+        "floor_id": "technical_stuff",
+        "icon": null,
+        "level": 0,
+        "name": "Technical Stuff",
+        "created_at": "2026-02-10T09:48:24.057640+00:00",
+        "modified_at": "2026-02-10T09:48:24.057796+00:00"
+      }
+    ]
+  }
+}

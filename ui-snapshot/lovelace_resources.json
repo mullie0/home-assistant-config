@@ -1,0 +1,68 @@
+{
+  "key": "lovelace_resources",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "2a72a8728d82446985e2b0e18c4d91ae",
+        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.5.0",
+        "type": "module"
+      },
+      {
+        "id": "4d4f921b618d4091b2725a5a22f05c37",
+        "url": "/local/community/flex-table-card/flex-table-card.js?v=15629205815",
+        "type": "module"
+      },
+      {
+        "id": "b729349e43fd47e3b355ec27a5360967",
+        "url": "/local/community/custom-sonos-card/custom-sonos-card.js?v=449416816-v10.19.0",
+        "type": "module"
+      },
+      {
+        "id": "14bd34a45cbf460e99860f30a4ae8d31",
+        "url": "/local/community/apexcharts-card/apexcharts-card.js?v=331701152-v3.2.0",
+        "type": "module"
+      },
+      {
+        "id": "2d3ec91c33da44e18ed501876617bcf0",
+        "url": "/local/community/lovelace-hourly-weather/hourly-weather.js?v=499270202-7.3.0",
+        "type": "module"
+      },
+      {
+        "id": "116ddda481cd4045b5278ab8191dad78",
+        "url": "/local/community/Bubble-Card/bubble-card.js?v=680112919-v3.4.3",
+        "type": "module"
+      },
+      {
+        "id": "7026dd46c70e40fe98e749407f8c437a",
+        "url": "/local/community/week-planner-card/week-planner-card.js?v=771728766-v1.15.0",
+        "type": "module"
+      },
+      {
+        "id": "6274ccb4a1a74c1fb1ed1a5c6d1edb15",
+        "url": "/local/community/custom-sidebar/custom-sidebar.js?v=737780218-v18.1.0",
+        "type": "module"
+      },
+      {
+        "id": "a10d4df8a2424ee1bc1cb1a5606fded3",
+        "url": "/local/community/advanced-camera-card/advanced-camera-card.js?v=394082552-v8.3.0",
+        "type": "module"
+      },
+      {
+        "id": "3beaf92e0d05481db4c5eab5747af0bc",
+        "url": "/local/community/lovelace-expander-card/expander-card.js?v=677140532-7.5.0",
+        "type": "module"
+      },
+      {
+        "id": "cd5ccc82b7a64ca3b10e5a8d9d4f721a",
+        "url": "/local/community/lovelace-card-mod/card-mod.js?v=190927524421",
+        "type": "module"
+      },
+      {
+        "id": "7b3a5889759f4a4da636592d6d65fa85",
+        "url": "/local/community/Helios/helios.js?v=1233345211202696",
+        "type": "module"
+      }
+    ]
+  }
+}

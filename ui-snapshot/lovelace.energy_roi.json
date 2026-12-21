@@ -1,0 +1,262 @@
+{
+  "key": "lovelace.energy_roi",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "ROI",
+          "path": "roi",
+          "type": "sections",
+          "max_columns": 3,
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Return on investment",
+                  "icon": "mdi:finance"
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.solar_roi",
+                  "name": "Solar ROI",
+                  "min": 0,
+                  "max": 100,
+                  "needle": true,
+                  "segments": [
+                    {
+                      "from": 0,
+                      "color": "#db4437"
+                    },
+                    {
+                      "from": 33,
+                      "color": "#ffa600"
+                    },
+                    {
+                      "from": 66,
+                      "color": "#43a047"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 4
+                  }
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.battery_roi",
+                  "name": "Battery ROI",
+                  "min": 0,
+                  "max": 100,
+                  "needle": true,
+                  "segments": [
+                    {
+                      "from": 0,
+                      "color": "#db4437"
+                    },
+                    {
+                      "from": 33,
+                      "color": "#ffa600"
+                    },
+                    {
+                      "from": 66,
+                      "color": "#43a047"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 4
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.solar_lifetime_value",
+                  "name": "Solar lifetime value",
+                  "icon": "mdi:solar-power",
+                  "color": "amber"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.venus_lifetime_value",
+                  "name": "Battery lifetime value",
+                  "icon": "mdi:battery-charging",
+                  "color": "teal"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.solar_payback_years_left",
+                  "name": "Solar payback in",
+                  "icon": "mdi:calendar-clock",
+                  "color": "amber"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.battery_payback_years_left",
+                  "name": "Battery payback in",
+                  "icon": "mdi:calendar-clock",
+                  "color": "teal"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.investment_remaining_to_recover",
+                  "name": "Still to recover (costs − gains)",
+                  "icon": "mdi:cash-minus",
+                  "color": "red",
+                  "grid_options": {
+                    "columns": 12
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Per system",
+                  "icon": "mdi:solar-panel"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.inverter_system_roi",
+                  "name": "Inverter system (€1,600)",
+                  "icon": "mdi:current-dc",
+                  "color": "amber"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.roof_system_roi",
+                  "name": "Roof system (€3,260)",
+                  "icon": "mdi:home-roof",
+                  "color": "deep-orange"
+                },
+                {
+                  "type": "heading",
+                  "heading": "Live",
+                  "icon": "mdi:lightning-bolt"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.total_solar",
+                  "name": "Solar power now",
+                  "icon": "mdi:solar-power-variant"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.solar_value_rate",
+                  "name": "Earning right now",
+                  "icon": "mdi:cash-fast"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.merged_power_price",
+                  "name": "Electricity price",
+                  "icon": "mdi:currency-eur"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.solar_production_today",
+                  "name": "Production today",
+                  "icon": "mdi:weather-sunny"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.solar_value_earned",
+                  "name": "Value earned (live meter)",
+                  "icon": "mdi:counter"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "History",
+                  "icon": "mdi:chart-line"
+                },
+                {
+                  "type": "statistics-graph",
+                  "title": "Monthly production per array",
+                  "chart_type": "bar",
+                  "period": "month",
+                  "days_to_show": 400,
+                  "stat_types": [
+                    "change"
+                  ],
+                  "entities": [
+                    "sensor.inverter_1_yieldtotal",
+                    "sensor.inverter_2_yieldtotal",
+                    "sensor.roof_top_yieldtotal",
+                    "sensor.roof_bottom_yieldtotal"
+                  ],
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": 6
+                  }
+                },
+                {
+                  "type": "statistics-graph",
+                  "title": "Lifetime value growth",
+                  "chart_type": "line",
+                  "period": "day",
+                  "days_to_show": 90,
+                  "stat_types": [
+                    "mean"
+                  ],
+                  "entities": [
+                    "sensor.solar_lifetime_value",
+                    "sensor.venus_lifetime_value"
+                  ],
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": 6
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Settings",
+                  "icon": "mdi:cog"
+                },
+                {
+                  "type": "entities",
+                  "entities": [
+                    "input_number.solar_investment_inverter_system",
+                    "input_number.solar_investment_roof_system",
+                    "input_number.battery_investment",
+                    "input_number.solar_value_backfill"
+                  ]
+                },
+                {
+                  "type": "heading",
+                  "heading": "Watchdogs",
+                  "icon": "mdi:shield-check"
+                },
+                {
+                  "type": "entities",
+                  "entities": [
+                    "automation.roi_sensors_watchdog_unavailable",
+                    "automation.solar_array_watchdog_daylight_only",
+                    "automation.roi_value_tracking_frozen_watchdog",
+                    "automation.battery_lifetime_value_stale_watchdog"
+                  ]
+                },
+                {
+                  "type": "markdown",
+                  "content": "**How this works**\n\nSolar lifetime value = **backfill** (€1,642.52 — all 8,104 kWh produced before 4 Jul 2026, valued week-by-week against historical EPEX prices with seasonal intraday capture ratios) + **live meter** (solar power × current price, integrated continuously).\n\nEffective historical price: **€0.2027/kWh**. The old dynamic_energy_cost sensors froze in Dec 2025 when `sensor.epex_spot_data_net_price` was deleted — the frozen-value watchdog now guards against a repeat."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "key": "lovelace.holiday_mode",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "Holiday",
+          "path": "holiday",
+          "type": "sections",
+          "icon": "mdi:palm-tree",
+          "max_columns": 2,
+          "sections": [
+            {
+              "title": "Holiday Mode",
+              "cards": [
+                {
+                  "type": "markdown",
+                  "content": "Set a **Start** and **End** date below and the house stands itself down automatically — heating/cooling off, hot water off, ventilation on low bursts, Quooker off, towel heater & EV charging paused — then reheats before you return. You can also flip the switch below to activate it right now. Tap a date tile to change it."
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_boolean.holiday_mode",
+                  "name": "Holiday Mode",
+                  "icon": "mdi:palm-tree",
+                  "features": [
+                    {
+                      "type": "toggle"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Trip dates",
+              "cards": [
+                {
+                  "type": "tile",
+                  "entity": "input_datetime.holiday_start",
+                  "name": "Leaving",
+                  "icon": "mdi:airplane-takeoff",
+                  "tap_action": {
+                    "action": "more-info"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_datetime.holiday_end",
+                  "name": "Returning",
+                  "icon": "mdi:airplane-landing",
+                  "tap_action": {
+                    "action": "more-info"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_number.holiday_reheat_hours",
+                  "name": "Reheat this many hours before return",
+                  "icon": "mdi:timer-sand",
+                  "features": [
+                    {
+                      "type": "numeric-input"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_datetime.holiday_reheat_at",
+                  "name": "Reheat starts (auto)",
+                  "icon": "mdi:water-boiler",
+                  "tap_action": {
+                    "action": "more-info"
+                  }
+                }
+              ]
+            },
+            {
+              "title": "What holiday mode controls",
+              "cards": [
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "tile",
+                      "entity": "input_select.hvac_season",
+                      "name": "HVAC season"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "sensor.heat_pump_v2_rounded_dhw_temperature",
+                      "name": "Hot water temp"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "number.wtw_wtw_modbus_step_setting",
+                      "name": "Ventilation step"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "switch.plug_quooker_switch",
+                      "name": "Quooker",
+                      "features": [
+                        {
+                          "type": "toggle"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "input_boolean.towel_heater_auto_on_price_schedule",
+                      "name": "Towel heater auto"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "input_boolean.blue_thunder_smart_charging_enabled",
+                      "name": "EV smart charging"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Presence simulation",
+              "cards": [
+                {
+                  "type": "markdown",
+                  "content": "Makes the house look lived-in: while away, a light from the group below switches on/off at irregular times each evening until the cutoff. Edit which lights are in the group under Settings → Devices & Services → Helpers → Holiday Presence Lights."
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_boolean.presence_simulation",
+                  "name": "Presence simulation",
+                  "icon": "mdi:home-lightbulb",
+                  "features": [
+                    {
+                      "type": "toggle"
+                    }
+                  ]
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_datetime.presence_cutoff",
+                  "name": "Evening cutoff",
+                  "icon": "mdi:clock-end",
+                  "tap_action": {
+                    "action": "more-info"
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.holiday_presence_lights",
+                  "name": "Presence lights (tap to edit group)",
+                  "features": [
+                    {
+                      "type": "toggle"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Status",
+              "cards": [
+                {
+                  "type": "grid",
+                  "columns": 2,
+                  "square": false,
+                  "cards": [
+                    {
+                      "type": "tile",
+                      "entity": "input_select.hp_intent",
+                      "name": "Heat pump doing"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "sensor.wtw_wtw_ventilation_mode",
+                      "name": "Ventilation mode"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "input_select.holiday_prev_season",
+                      "name": "Season to restore"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

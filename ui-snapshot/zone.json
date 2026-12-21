@@ -1,0 +1,26 @@
+{
+  "key": "zone",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "stx_group",
+        "latitude": 52.3375244140625,
+        "longitude": 4.8922849187210655,
+        "name": "STX Group",
+        "icon": "mdi:map-marker",
+        "passive": false,
+        "radius": 341.0
+      },
+      {
+        "id": "godelindeschool",
+        "latitude": 52.286878767740994,
+        "longitude": 5.171749591827393,
+        "name": "Godelindeschool",
+        "icon": "mdi:map-marker",
+        "passive": false,
+        "radius": 112.0
+      }
+    ]
+  }
+}

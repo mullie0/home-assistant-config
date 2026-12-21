@@ -1,0 +1,843 @@
+{
+  "key": "lovelace.venus_battery",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "path": "control",
+          "title": "Control",
+          "type": "sections",
+          "max_columns": 4,
+          "dense_section_placement": true,
+          "cards": [],
+          "sections": [
+            {
+              "type": "grid",
+              "column_span": 4,
+              "cards": [
+                {
+                  "type": "custom:apexcharts-card",
+                  "graph_span": "48h",
+                  "span": {
+                    "start": "day"
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "now": {
+                    "label": "Now",
+                    "show": true
+                  },
+                  "header": {
+                    "show": true,
+                    "show_states": false,
+                    "title": "Plan vs price — charge (green) · discharge (red) · brighter = faster · blue % · orange temp"
+                  },
+                  "apex_config": {
+                    "chart": {
+                      "height": 300,
+                      "animations": {
+                        "enabled": false
+                      },
+                      "stacked": false
+                    },
+                    "legend": {
+                      "show": false
+                    },
+                    "dataLabels": {
+                      "enabled": false
+                    },
+                    "markers": {
+                      "size": 0
+                    },
+                    "stroke": {
+                      "lineCap": "round",
+                      "width": [
+                        0.7,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        1,
+                        0.7,
+                        0.7,
+                        0.7
+                      ],
+                      "curve": [
+                        "straight",
+                        "stepline",
+                        "stepline",
+                        "stepline",
+                        "stepline",
+                        "stepline",
+                        "stepline",
+                        "stepline",
+                        "straight",
+                        "smooth",
+                        "smooth"
+                      ],
+                      "dashArray": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        6,
+                        0,
+                        6
+                      ]
+                    },
+                    "plotOptions": {
+                      "bar": {
+                        "columnWidth": "100%"
+                      }
+                    },
+                    "fill": {
+                      "type": [
+                        "gradient",
+                        "solid",
+                        "solid",
+                        "solid",
+                        "solid",
+                        "solid",
+                        "solid",
+                        "solid",
+                        "solid",
+                        "solid",
+                        "solid"
+                      ],
+                      "gradient": {
+                        "type": "vertical",
+                        "shadeIntensity": 0,
+                        "opacityFrom": 0.35,
+                        "opacityTo": 0.03,
+                        "stops": [
+                          0,
+                          100
+                        ]
+                      }
+                    },
+                    "grid": {
+                      "borderColor": "rgba(255,255,255,0.08)",
+                      "strokeDashArray": 4,
+                      "xaxis": {
+                        "lines": {
+                          "show": false
+                        }
+                      },
+                      "yaxis": {
+                        "lines": {
+                          "show": true
+                        }
+                      }
+                    },
+                    "tooltip": {
+                      "shared": true,
+                      "x": {
+                        "format": "dd MMM HH:mm"
+                      }
+                    }
+                  },
+                  "yaxis": [
+                    {
+                      "id": "price",
+                      "decimals": 2,
+                      "min": 0,
+                      "apex_config": {
+                        "title": {
+                          "text": "€/kWh"
+                        }
+                      }
+                    },
+                    {
+                      "id": "soc",
+                      "opposite": true,
+                      "decimals": 0,
+                      "min": 0,
+                      "max": 100,
+                      "apex_config": {
+                        "title": {
+                          "text": "Battery %"
+                        }
+                      }
+                    },
+                    {
+                      "id": "temp",
+                      "opposite": true,
+                      "decimals": 0,
+                      "min": 0,
+                      "max": 60,
+                      "apex_config": {
+                        "title": {
+                          "text": "°C"
+                        }
+                      }
+                    }
+                  ],
+                  "series": [
+                    {
+                      "name": "SoC actual",
+                      "type": "area",
+                      "yaxis_id": "soc",
+                      "color": "#29b6f6",
+                      "entity": "sensor.marstek_venus_modbus_battery_soc",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "curve": "straight",
+                      "opacity": 1,
+                      "stroke_width": 0.85
+                    },
+                    {
+                      "name": "Charge slow",
+                      "type": "area",
+                      "yaxis_id": "price",
+                      "color": "#a5d6a7",
+                      "entity": "sensor.merged_power_price",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "data_generator": "var lp=hass.states['sensor.venus_lp_plan'];var pl=(lp&&lp.attributes&&lp.attributes.plan)?lp.attributes.plan:[];var S=900000;var o=[];for(var k=0;k<pl.length;k++){var it=pl[k];var t=new Date(it.start).getTime();var w=-(it.power_w||0);var v=(it.action==='charge'&&w<=900)?it.price:null;o.push([t,v]);o.push([t+S,v]);}return o;",
+                      "opacity": 0.85
+                    },
+                    {
+                      "name": "Charge mid",
+                      "type": "area",
+                      "yaxis_id": "price",
+                      "color": "#43a047",
+                      "entity": "sensor.merged_power_price",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "data_generator": "var lp=hass.states['sensor.venus_lp_plan'];var pl=(lp&&lp.attributes&&lp.attributes.plan)?lp.attributes.plan:[];var S=900000;var o=[];for(var k=0;k<pl.length;k++){var it=pl[k];var t=new Date(it.start).getTime();var w=-(it.power_w||0);var v=(it.action==='charge'&&w>900&&w<=1600)?it.price:null;o.push([t,v]);o.push([t+S,v]);}return o;",
+                      "opacity": 0.85
+                    },
+                    {
+                      "name": "Charge full",
+                      "type": "area",
+                      "yaxis_id": "price",
+                      "color": "#00e676",
+                      "entity": "sensor.merged_power_price",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "data_generator": "var lp=hass.states['sensor.venus_lp_plan'];var pl=(lp&&lp.attributes&&lp.attributes.plan)?lp.attributes.plan:[];var S=900000;var o=[];for(var k=0;k<pl.length;k++){var it=pl[k];var t=new Date(it.start).getTime();var w=-(it.power_w||0);var v=(it.action==='charge'&&w>1600)?it.price:null;o.push([t,v]);o.push([t+S,v]);}return o;",
+                      "opacity": 0.85
+                    },
+                    {
+                      "name": "Discharge slow",
+                      "type": "area",
+                      "yaxis_id": "price",
+                      "color": "#ef9a9a",
+                      "entity": "sensor.merged_power_price",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "data_generator": "var lp=hass.states['sensor.venus_lp_plan'];var pl=(lp&&lp.attributes&&lp.attributes.plan)?lp.attributes.plan:[];var S=900000;var o=[];for(var k=0;k<pl.length;k++){var it=pl[k];var t=new Date(it.start).getTime();var w=(it.power_w||0);var v=(it.action==='discharge'&&w<=900)?it.price:null;o.push([t,v]);o.push([t+S,v]);}return o;",
+                      "opacity": 0.85
+                    },
+                    {
+                      "name": "Discharge mid",
+                      "type": "area",
+                      "yaxis_id": "price",
+                      "color": "#e53935",
+                      "entity": "sensor.merged_power_price",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "data_generator": "var lp=hass.states['sensor.venus_lp_plan'];var pl=(lp&&lp.attributes&&lp.attributes.plan)?lp.attributes.plan:[];var S=900000;var o=[];for(var k=0;k<pl.length;k++){var it=pl[k];var t=new Date(it.start).getTime();var w=(it.power_w||0);var v=(it.action==='discharge'&&w>900&&w<=1600)?it.price:null;o.push([t,v]);o.push([t+S,v]);}return o;",
+                      "opacity": 0.85
+                    },
+                    {
+                      "name": "Discharge full",
+                      "type": "area",
+                      "yaxis_id": "price",
+                      "color": "#ff1744",
+                      "entity": "sensor.merged_power_price",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "data_generator": "var lp=hass.states['sensor.venus_lp_plan'];var pl=(lp&&lp.attributes&&lp.attributes.plan)?lp.attributes.plan:[];var S=900000;var o=[];for(var k=0;k<pl.length;k++){var it=pl[k];var t=new Date(it.start).getTime();var w=(it.power_w||0);var v=(it.action==='discharge'&&w>1600)?it.price:null;o.push([t,v]);o.push([t+S,v]);}return o;",
+                      "opacity": 0.85
+                    },
+                    {
+                      "name": "Price",
+                      "type": "line",
+                      "yaxis_id": "price",
+                      "color": "#90a4ae",
+                      "entity": "sensor.merged_power_price",
+                      "float_precision": 3,
+                      "extend_to": false,
+                      "data_generator": "return (entity.attributes.data||[]).map(function(e){return [new Date(e.start_time).getTime(),e.price_per_kwh];});",
+                      "curve": "stepline",
+                      "stroke_width": 1
+                    },
+                    {
+                      "name": "SoC plan",
+                      "type": "line",
+                      "yaxis_id": "soc",
+                      "color": "#29b6f6",
+                      "entity": "sensor.merged_power_price",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "data_generator": "var lp=hass.states['sensor.venus_lp_plan'];var pl=(lp&&lp.attributes&&lp.attributes.plan)?lp.attributes.plan:[];function f(i,x){var s=hass.states[i];var v=s?parseFloat(s.state):NaN;return isNaN(v)?x:v;}var now=Date.now();var r=[[now,f('sensor.marstek_venus_modbus_battery_soc',50)]];for(var k=0;k<pl.length;k++){var it=pl[k];r.push([new Date(it.start).getTime(),it.soc_pct]);}return r;",
+                      "curve": "straight",
+                      "stroke_width": 0.85
+                    },
+                    {
+                      "name": "Battery temp",
+                      "type": "line",
+                      "yaxis_id": "temp",
+                      "color": "#ffa726",
+                      "entity": "sensor.marstek_venus_modbus_max_cell_temperature",
+                      "extend_to": false,
+                      "show": {
+                        "legend_value": false
+                      },
+                      "curve": "smooth",
+                      "stroke_width": 0.85
+                    },
+                    {
+                      "name": "Temp plan",
+                      "type": "line",
+                      "yaxis_id": "temp",
+                      "color": "#8d6e63",
+                      "entity": "sensor.venus_lp_plan",
+                      "show": {
+                        "legend_value": false
+                      },
+                      "data_generator": "var lp=hass.states['sensor.venus_lp_plan'];var pl=(lp&&lp.attributes&&lp.attributes.plan)?lp.attributes.plan:[];return pl.map(function(it){return [new Date(it.start).getTime(), it.temp_c];});",
+                      "curve": "smooth",
+                      "stroke_width": 0.85
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 1,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Live",
+                  "icon": "mdi:battery-charging"
+                },
+                {
+                  "type": "custom:mushroom-chips-card",
+                  "alignment": "center",
+                  "chips": [
+                    {
+                      "type": "entity",
+                      "entity": "sensor.venus_action",
+                      "icon_color": "amber"
+                    },
+                    {
+                      "type": "entity",
+                      "entity": "sensor.marstek_venus_modbus_ac_power",
+                      "icon_color": "blue"
+                    },
+                    {
+                      "type": "entity",
+                      "entity": "sensor.venus_lp_power_now",
+                      "icon_color": "cyan"
+                    },
+                    {
+                      "type": "entity",
+                      "entity": "select.marstek_venus_modbus_force_mode",
+                      "icon_color": "grey"
+                    }
+                  ]
+                },
+                {
+                  "type": "horizontal-stack",
+                  "cards": [
+                    {
+                      "type": "gauge",
+                      "entity": "sensor.marstek_venus_modbus_battery_soc",
+                      "name": "Charge",
+                      "min": 0,
+                      "max": 100,
+                      "needle": true
+                    },
+                    {
+                      "type": "gauge",
+                      "entity": "sensor.marstek_venus_modbus_max_cell_temperature",
+                      "name": "Temp",
+                      "min": 20,
+                      "max": 50,
+                      "needle": true,
+                      "severity": {
+                        "green": 20,
+                        "yellow": 40,
+                        "red": 43
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "entities",
+                  "entities": [
+                    {
+                      "entity": "input_boolean.venus_auto_planner",
+                      "name": "Auto planner"
+                    },
+                    {
+                      "entity": "input_select.venus_strategy",
+                      "name": "Strategy"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 1,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Health",
+                  "icon": "mdi:shield-check"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "sensor.venus_lp_plan",
+                  "primary": "LP solver",
+                  "secondary": "{% set sa = state_attr('sensor.venus_lp_plan','solved_at') %}{% if sa %}solved {{ relative_time(as_datetime(sa)) }} ago{% else %}NO PLAN{% endif %}",
+                  "icon": "mdi:brain",
+                  "icon_color": "{% set sa = state_attr('sensor.venus_lp_plan','solved_at') %}{{ 'red' if (sa is none or (now()-as_datetime(sa)).total_seconds() > 2700) else 'green' }}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "card_mod": {
+                    "style": "ha-card { padding: 4px 8px; }"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "binary_sensor.venus_actuation_mismatch",
+                  "primary": "Actuation",
+                  "secondary": "{{ 'NOT following plan' if is_state('binary_sensor.venus_actuation_mismatch','on') else 'following plan' }}",
+                  "icon": "mdi:swap-vertical-circle",
+                  "icon_color": "{{ 'red' if is_state('binary_sensor.venus_actuation_mismatch','on') else 'green' }}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "card_mod": {
+                    "style": "ha-card { padding: 4px 8px; }"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "binary_sensor.marstek_venus_modbus_modbus_connection",
+                  "primary": "Modbus link",
+                  "secondary": "{{ 'connected' if is_state('binary_sensor.marstek_venus_modbus_modbus_connection','on') else 'DISCONNECTED' }}",
+                  "icon": "mdi:lan-connect",
+                  "icon_color": "{{ 'green' if is_state('binary_sensor.marstek_venus_modbus_modbus_connection','on') else 'red' }}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "card_mod": {
+                    "style": "ha-card { padding: 4px 8px; }"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "automation.venus_actuation_watchdog",
+                  "primary": "Watchdog",
+                  "secondary": "{% set lt = state_attr('automation.venus_actuation_watchdog','last_triggered') %}{{ 'last fired ' ~ relative_time(as_datetime(lt)) ~ ' ago' if lt else 'never fired' }}",
+                  "icon": "mdi:shield-half-full",
+                  "icon_color": "{% set lt = state_attr('automation.venus_actuation_watchdog','last_triggered') %}{{ 'amber' if lt and (now()-as_datetime(lt)).total_seconds() < 86400 else 'green' }}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "card_mod": {
+                    "style": "ha-card { padding: 4px 8px; }"
+                  }
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "sensor.marstek_venus_modbus_max_cell_voltage",
+                  "primary": "Cell balance",
+                  "secondary": "{% set mx = states('sensor.marstek_venus_modbus_max_cell_voltage')|float(0) %}{% set mn = states('sensor.marstek_venus_modbus_min_cell_voltage')|float(0) %}{{ ((mx-mn)*1000)|round }} mV spread ({{ mn }}–{{ mx }} V)",
+                  "icon": "mdi:battery-heart-variant",
+                  "icon_color": "{% set sp = (states('sensor.marstek_venus_modbus_max_cell_voltage')|float(0) - states('sensor.marstek_venus_modbus_min_cell_voltage')|float(0))*1000 %}{{ 'green' if sp < 80 else ('amber' if sp < 150 else 'red') }}",
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "card_mod": {
+                    "style": "ha-card { padding: 4px 8px; }"
+                  }
+                },
+                {
+                  "square": false,
+                  "type": "grid",
+                  "columns": 2,
+                  "cards": [
+                    {
+                      "type": "tile",
+                      "entity": "sensor.marstek_venus_modbus_internal_mos1_temperature",
+                      "name": "MOS 1",
+                      "color": "deep-orange"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "sensor.marstek_venus_modbus_internal_mos2_temperature",
+                      "name": "MOS 2",
+                      "color": "deep-orange"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 1,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Economics",
+                  "icon": "mdi:piggy-bank"
+                },
+                {
+                  "type": "entities",
+                  "entities": [
+                    {
+                      "entity": "sensor.venus_cycle_margin",
+                      "name": "Plan margin"
+                    },
+                    {
+                      "entity": "sensor.venus_value_rate",
+                      "name": "Earning now"
+                    },
+                    {
+                      "entity": "sensor.venus_lifetime_value",
+                      "name": "Lifetime value",
+                      "icon": "mdi:piggy-bank"
+                    },
+                    {
+                      "entity": "sensor.venus_roundtrip_efficiency",
+                      "name": "Round-trip eff."
+                    },
+                    {
+                      "entity": "sensor.marstek_venus_modbus_daily_charging_energy",
+                      "name": "Charged today"
+                    },
+                    {
+                      "entity": "sensor.marstek_venus_modbus_daily_discharging_energy",
+                      "name": "Discharged today"
+                    },
+                    {
+                      "entity": "sensor.marstek_venus_modbus_cycle_count",
+                      "name": "Cycle count"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 1,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Model (auto-calibrated)",
+                  "icon": "mdi:tune-variant"
+                },
+                {
+                  "square": false,
+                  "type": "grid",
+                  "columns": 3,
+                  "cards": [
+                    {
+                      "type": "tile",
+                      "entity": "sensor.venus_heat_alpha",
+                      "name": "Heat α (°C/kWh)",
+                      "color": "deep-orange",
+                      "icon": "mdi:fire"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "sensor.venus_cool_beta",
+                      "name": "Cooling β (/slot)",
+                      "color": "light-blue",
+                      "icon": "mdi:snowflake"
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "sensor.venus_ambient",
+                      "name": "Ambient (model)",
+                      "color": "teal",
+                      "icon": "mdi:home-thermometer"
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "entity": "sensor.venus_charge_efficiency",
+                      "primary": "Charge slow",
+                      "secondary": "{% set m = state_attr('sensor.venus_lp_plan','ceff_gears_measured') or [] %}{% set ok = m is list and m | length > 0 and (m[0] in [true, 'true', 'True']) %}{{ states('sensor.venus_charge_efficiency') }}% · {{ 'measured' if ok else 'assumed' }}",
+                      "icon": "mdi:speedometer-slow",
+                      "icon_color": "{% set m = state_attr('sensor.venus_lp_plan','ceff_gears_measured') or [] %}{% set ok = m is list and m | length > 0 and (m[0] in [true, 'true', 'True']) %}{{ 'green' if ok else 'disabled' }}",
+                      "tap_action": {
+                        "action": "more-info"
+                      },
+                      "card_mod": {
+                        "style": "ha-card { padding: 4px 8px; }"
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "entity": "sensor.venus_eff_mid",
+                      "primary": "Charge mid",
+                      "secondary": "{% set m = state_attr('sensor.venus_lp_plan','ceff_gears_measured') or [] %}{% set ok = m is list and m | length > 1 and (m[1] in [true, 'true', 'True']) %}{{ states('sensor.venus_eff_mid') }}% · {{ 'measured' if ok else 'assumed' }}",
+                      "icon": "mdi:speedometer-medium",
+                      "icon_color": "{% set m = state_attr('sensor.venus_lp_plan','ceff_gears_measured') or [] %}{% set ok = m is list and m | length > 1 and (m[1] in [true, 'true', 'True']) %}{{ 'green' if ok else 'disabled' }}",
+                      "tap_action": {
+                        "action": "more-info"
+                      },
+                      "card_mod": {
+                        "style": "ha-card { padding: 4px 8px; }"
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "entity": "sensor.venus_eff_full",
+                      "primary": "Charge full",
+                      "secondary": "{% set m = state_attr('sensor.venus_lp_plan','ceff_gears_measured') or [] %}{% set ok = m is list and m | length > 2 and (m[2] in [true, 'true', 'True']) %}{{ states('sensor.venus_eff_full') }}% · {{ 'measured' if ok else 'assumed' }}",
+                      "icon": "mdi:speedometer",
+                      "icon_color": "{% set m = state_attr('sensor.venus_lp_plan','ceff_gears_measured') or [] %}{% set ok = m is list and m | length > 2 and (m[2] in [true, 'true', 'True']) %}{{ 'green' if ok else 'disabled' }}",
+                      "tap_action": {
+                        "action": "more-info"
+                      },
+                      "card_mod": {
+                        "style": "ha-card { padding: 4px 8px; }"
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "entity": "sensor.venus_deff_slow",
+                      "primary": "Disch. slow",
+                      "secondary": "{{ states('sensor.venus_deff_slow') }}% · {{ 'measured' if (state_attr('sensor.venus_lp_plan','deff_gears_measured') or [false,false,false])[0] else 'assumed' }}",
+                      "icon": "mdi:speedometer-slow",
+                      "icon_color": "{{ 'red' if (state_attr('sensor.venus_lp_plan','deff_gears_measured') or [false,false,false])[0] else 'disabled' }}",
+                      "tap_action": {
+                        "action": "more-info"
+                      },
+                      "card_mod": {
+                        "style": "ha-card { padding: 4px 8px; }"
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "entity": "sensor.venus_deff_mid",
+                      "primary": "Disch. mid",
+                      "secondary": "{{ states('sensor.venus_deff_mid') }}% · {{ 'measured' if (state_attr('sensor.venus_lp_plan','deff_gears_measured') or [false,false,false])[1] else 'assumed' }}",
+                      "icon": "mdi:speedometer-medium",
+                      "icon_color": "{{ 'red' if (state_attr('sensor.venus_lp_plan','deff_gears_measured') or [false,false,false])[1] else 'disabled' }}",
+                      "tap_action": {
+                        "action": "more-info"
+                      },
+                      "card_mod": {
+                        "style": "ha-card { padding: 4px 8px; }"
+                      }
+                    },
+                    {
+                      "type": "custom:mushroom-template-card",
+                      "entity": "sensor.venus_deff_full",
+                      "primary": "Disch. full",
+                      "secondary": "{{ states('sensor.venus_deff_full') }}% · {{ 'measured' if (state_attr('sensor.venus_lp_plan','deff_gears_measured') or [false,false,false])[2] else 'assumed' }}",
+                      "icon": "mdi:speedometer",
+                      "icon_color": "{{ 'red' if (state_attr('sensor.venus_lp_plan','deff_gears_measured') or [false,false,false])[2] else 'disabled' }}",
+                      "tap_action": {
+                        "action": "more-info"
+                      },
+                      "card_mod": {
+                        "style": "ha-card { padding: 4px 8px; }"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 1,
+              "cards": [
+                {
+                  "type": "custom:expander-card",
+                  "title": "Manual override",
+                  "icon": "mdi:gesture-tap-button",
+                  "expanded": false,
+                  "cards": [
+                    {
+                      "type": "grid",
+                      "columns": 4,
+                      "square": false,
+                      "cards": [
+                        {
+                          "type": "button",
+                          "name": "Charge 2.5 kW",
+                          "icon": "mdi:battery-charging-high",
+                          "icon_height": "26px",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "script.venus_manual_override",
+                            "data": {
+                              "mode": "charge",
+                              "power": 2500
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "name": "Charge 1 kW",
+                          "icon": "mdi:battery-charging-medium",
+                          "icon_height": "26px",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "script.venus_manual_override",
+                            "data": {
+                              "mode": "charge",
+                              "power": 1000
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "name": "Discharge 2.5 kW",
+                          "icon": "mdi:home-lightning-bolt",
+                          "icon_height": "26px",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "script.venus_manual_override",
+                            "data": {
+                              "mode": "discharge",
+                              "power": 2500
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "name": "Discharge 1 kW",
+                          "icon": "mdi:home-lightning-bolt-outline",
+                          "icon_height": "26px",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "script.venus_manual_override",
+                            "data": {
+                              "mode": "discharge",
+                              "power": 1000
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "name": "Pause (0 W)",
+                          "icon": "mdi:pause-circle-outline",
+                          "icon_height": "26px",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "script.venus_manual_override",
+                            "data": {
+                              "mode": "standby",
+                              "power": 0
+                            }
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "name": "Clear overrides",
+                          "icon": "mdi:broom",
+                          "icon_height": "26px",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "script.venus_clear_overrides"
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "name": "Release control",
+                          "icon": "mdi:hand-back-left-off",
+                          "icon_height": "26px",
+                          "tap_action": {
+                            "action": "perform-action",
+                            "perform_action": "script.venus_release_to_ai"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "column_span": 1,
+              "cards": [
+                {
+                  "type": "custom:expander-card",
+                  "title": "Strategy tuning",
+                  "icon": "mdi:tune",
+                  "expanded": false,
+                  "cards": [
+                    {
+                      "type": "entities",
+                      "grid_options": {
+                        "columns": 12,
+                        "rows": "auto"
+                      },
+                      "entities": [
+                        {
+                          "entity": "input_number.venus_charge_power",
+                          "name": "Charge power (max)"
+                        },
+                        {
+                          "entity": "input_number.venus_discharge_power",
+                          "name": "Discharge power (max)"
+                        },
+                        {
+                          "entity": "input_number.venus_reserve_soc",
+                          "name": "Reserve floor"
+                        },
+                        {
+                          "entity": "input_number.venus_throughput_penalty",
+                          "name": "LP: throughput penalty"
+                        },
+                        {
+                          "entity": "input_number.venus_terminal_value",
+                          "name": "LP: terminal value"
+                        },
+                        {
+                          "entity": "input_number.venus_temp_max",
+                          "name": "LP: temperature ceiling"
+                        },
+                        {
+                          "entity": "input_number.venus_gentle_power_penalty",
+                          "name": "LP: gentle-power preference"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "key": "input_select",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "heating_strategy",
+        "options": [
+          "hold",
+          "coast",
+          "preheat",
+          "cheap_heat"
+        ],
+        "name": "Heating Strategy"
+      },
+      {
+        "id": "venus_strategy",
+        "name": "Venus Strategy",
+        "icon": "mdi:strategy",
+        "options": [
+          "Optimal (LP)"
+        ]
+      },
+      {
+        "id": "hp_intent",
+        "name": "HP intent",
+        "icon": "mdi:heat-pump",
+        "options": [
+          "idle",
+          "heating",
+          "cooling",
+          "dhw"
+        ],
+        "initial": "idle"
+      },
+      {
+        "id": "cool_zones",
+        "name": "Cool zones",
+        "icon": "mdi:floor-plan",
+        "options": [
+          "Both",
+          "Ground floor",
+          "First floor"
+        ],
+        "initial": "Both"
+      },
+      {
+        "id": "cool_schedule",
+        "name": "Cool schedule",
+        "icon": "mdi:calendar-clock",
+        "options": [
+          "Price-aware",
+          "Continuous"
+        ],
+        "initial": "Price-aware"
+      },
+      {
+        "id": "hvac_season",
+        "name": "HVAC season",
+        "icon": "mdi:sun-snowflake",
+        "options": [
+          "Heating",
+          "Cooling",
+          "Off"
+        ]
+      },
+      {
+        "id": "holiday_prev_season",
+        "name": "Holiday Prev Season",
+        "options": [
+          "Heating",
+          "Cooling",
+          "Off"
+        ]
+      },
+      {
+        "id": "disco_style",
+        "name": "Disco style",
+        "icon": "mdi:palette",
+        "options": [
+          "Random",
+          "Together",
+          "Chase",
+          "Strobe"
+        ]
+      }
+    ]
+  }
+}

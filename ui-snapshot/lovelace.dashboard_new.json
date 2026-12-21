@@ -1,0 +1,139 @@
+{
+  "key": "lovelace.dashboard_new",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "title": "WTW",
+          "path": "wtw",
+          "type": "sections",
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "tile",
+                  "entity": "sensor.wtw_wtw_flow_actual_exhaust"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.wtw_wtw_flow_actual_intake"
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.wtw_wtw_flow_set_exhaust",
+                  "layout_options": {
+                    "grid_columns": 2,
+                    "grid_rows": 1
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.wtw_wtw_flow_set_intake"
+                },
+                {
+                  "type": "tile",
+                  "entity": "select.wtw_wtw_bypass_mode"
+                },
+                {
+                  "type": "tile",
+                  "entity": "select.wtw_wtw_modbus_control_mode"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "entities",
+                  "entities": [
+                    {
+                      "entity": "number.wtw_wtw_flow_1"
+                    },
+                    {
+                      "entity": "number.wtw_wtw_flow_2"
+                    },
+                    {
+                      "entity": "number.wtw_wtw_flow_3"
+                    },
+                    {
+                      "entity": "number.wtw_wtw_modbus_step_setting"
+                    }
+                  ]
+                },
+                {
+                  "type": "history-graph",
+                  "entities": [
+                    {
+                      "entity": "sensor.wtw_wtw_from_outside_temperature"
+                    },
+                    {
+                      "entity": "sensor.wtw_wtw_bypass_status"
+                    },
+                    {
+                      "entity": "sensor.wtw_wtw_to_house_temperature"
+                    },
+                    {
+                      "entity": "sensor.wtw_wtw_to_outside_temperature"
+                    },
+                    {
+                      "entity": "select.wtw_wtw_bypass_mode"
+                    },
+                    {
+                      "entity": "sensor.heat_pump_v2_outside_temperature"
+                    }
+                  ],
+                  "hours_to_show": 48
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "history-graph",
+                  "entities": [
+                    {
+                      "entity": "sensor.wtw_wtw_to_house_humidity"
+                    },
+                    {
+                      "entity": "sensor.wtw_wtw_to_outside_humidity"
+                    },
+                    {
+                      "entity": "sensor.thermometer_bathroom_humidity"
+                    },
+                    {
+                      "entity": "sensor.thermo_lili_new_humidity"
+                    },
+                    {
+                      "entity": "sensor.thermo_lili_new_humidity"
+                    },
+                    {
+                      "entity": "sensor.thermometer_living_humidity"
+                    },
+                    {
+                      "entity": "select.wtw_wtw_bypass_mode"
+                    },
+                    {
+                      "entity": "sensor.wtw_wtw_flow_actual_intake"
+                    },
+                    {
+                      "entity": "sensor.wtw_wtw_ventilation_mode"
+                    },
+                    {
+                      "entity": "number.wtw_wtw_modbus_step_setting"
+                    }
+                  ],
+                  "hours_to_show": 7
+                }
+              ]
+            }
+          ],
+          "max_columns": 2,
+          "cards": []
+        }
+      ]
+    }
+  }
+}

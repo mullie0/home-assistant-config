@@ -1,0 +1,334 @@
+{
+  "key": "input_number",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "heating_threshold_expensive",
+        "min": -1.0,
+        "max": 3.0,
+        "step": 0.0001,
+        "name": "heating threshold expensive",
+        "mode": "slider",
+        "unit_of_measurement": "€/kWh"
+      },
+      {
+        "id": "heating_threshold_cheap",
+        "min": -1.0,
+        "max": 5.0,
+        "name": "heating threshold cheap",
+        "step": 0.0001,
+        "mode": "slider",
+        "unit_of_measurement": "€/kWh"
+      },
+      {
+        "id": "blue_thunder_max_charge_price",
+        "min": -10.0,
+        "max": 200.0,
+        "name": "Blue Thunder max charge price",
+        "step": 1.0,
+        "mode": "box"
+      },
+      {
+        "id": "dhw_temperature_max",
+        "name": "DHW temperature – max",
+        "icon": "mdi:thermometer-high",
+        "min": 45.0,
+        "max": 58.0,
+        "step": 1.0,
+        "unit_of_measurement": "°C",
+        "mode": "slider"
+      },
+      {
+        "id": "dhw_temperature_comfort",
+        "name": "DHW temperature – comfort",
+        "icon": "mdi:thermometer-low",
+        "min": 45.0,
+        "max": 58.0,
+        "step": 1.0,
+        "unit_of_measurement": "°C",
+        "mode": "slider"
+      },
+      {
+        "id": "venus_charge_power",
+        "name": "Venus Charge Power",
+        "icon": "mdi:battery-charging",
+        "min": 0.0,
+        "max": 2500.0,
+        "step": 100.0,
+        "unit_of_measurement": "W",
+        "mode": "slider"
+      },
+      {
+        "id": "venus_discharge_power",
+        "name": "Venus Discharge Power",
+        "icon": "mdi:home-lightning-bolt",
+        "min": 0.0,
+        "max": 2500.0,
+        "step": 50.0,
+        "unit_of_measurement": "W",
+        "mode": "slider"
+      },
+      {
+        "id": "venus_reserve_soc",
+        "name": "Venus Reserve SoC",
+        "icon": "mdi:battery-20",
+        "min": 12.0,
+        "max": 50.0,
+        "step": 1.0,
+        "unit_of_measurement": "%",
+        "mode": "slider"
+      },
+      {
+        "id": "venus_throughput_penalty",
+        "name": "Venus throughput penalty",
+        "icon": "mdi:battery-heart-variant",
+        "min": 0.0,
+        "max": 0.2,
+        "step": 0.005,
+        "unit_of_measurement": "€/kWh",
+        "mode": "box"
+      },
+      {
+        "id": "venus_terminal_value",
+        "name": "Venus terminal value",
+        "icon": "mdi:cash-clock",
+        "min": 0.0,
+        "max": 0.5,
+        "step": 0.01,
+        "unit_of_measurement": "€/kWh",
+        "mode": "box"
+      },
+      {
+        "id": "venus_temp_max",
+        "name": "Venus temp max",
+        "icon": "mdi:thermometer-alert",
+        "min": 35.0,
+        "max": 55.0,
+        "step": 0.5,
+        "unit_of_measurement": "°C",
+        "mode": "box"
+      },
+      {
+        "id": "venus_gentle_power_penalty",
+        "name": "Venus gentle power penalty",
+        "icon": "mdi:speedometer-slow",
+        "min": 0.0,
+        "max": 0.1,
+        "step": 0.005,
+        "unit_of_measurement": "€/kWh",
+        "mode": "box"
+      },
+      {
+        "id": "holiday_reheat_hours",
+        "name": "Holiday Reheat Hours",
+        "icon": "mdi:timer-sand",
+        "min": 0.0,
+        "max": 48.0,
+        "step": 1.0,
+        "unit_of_measurement": "h",
+        "mode": "box"
+      },
+      {
+        "id": "solar_value_backfill",
+        "name": "Solar value backfill",
+        "icon": "mdi:solar-power-variant",
+        "min": 0.0,
+        "max": 10000.0,
+        "step": 0.01,
+        "unit_of_measurement": "EUR",
+        "mode": "box"
+      },
+      {
+        "id": "solar_investment_inverter_system",
+        "name": "Solar investment inverter system",
+        "icon": "mdi:currency-eur",
+        "min": 0.0,
+        "max": 20000.0,
+        "step": 1.0,
+        "unit_of_measurement": "EUR",
+        "mode": "box"
+      },
+      {
+        "id": "solar_investment_roof_system",
+        "name": "Solar investment roof system",
+        "icon": "mdi:currency-eur",
+        "min": 0.0,
+        "max": 20000.0,
+        "step": 1.0,
+        "unit_of_measurement": "EUR",
+        "mode": "box"
+      },
+      {
+        "id": "battery_investment",
+        "name": "Battery investment",
+        "icon": "mdi:battery-charging-100",
+        "min": 0.0,
+        "max": 20000.0,
+        "step": 1.0,
+        "unit_of_measurement": "EUR",
+        "mode": "box"
+      },
+      {
+        "id": "evening_brightness",
+        "name": "Evening brightness",
+        "icon": "mdi:brightness-5",
+        "min": 5.0,
+        "max": 100.0,
+        "step": 5.0,
+        "unit_of_measurement": "%",
+        "mode": "slider"
+      },
+      {
+        "id": "night_brightness",
+        "name": "Night brightness",
+        "icon": "mdi:brightness-4",
+        "min": 1.0,
+        "max": 100.0,
+        "step": 1.0,
+        "unit_of_measurement": "%",
+        "mode": "slider"
+      },
+      {
+        "id": "night_light_hallway_brightness",
+        "name": "Night light hallway brightness",
+        "icon": "mdi:lightbulb-night-outline",
+        "min": 1.0,
+        "max": 100.0,
+        "step": 1.0,
+        "unit_of_measurement": "%",
+        "mode": "slider"
+      },
+      {
+        "id": "price_hegg_markup_ex_vat",
+        "name": "Price Hegg markup ex VAT",
+        "icon": "mdi:cash-plus",
+        "min": 0.0,
+        "max": 0.2,
+        "step": 0.0001,
+        "unit_of_measurement": "EUR/kWh",
+        "mode": "box"
+      },
+      {
+        "id": "price_hegg_markup_pct",
+        "name": "Price Hegg markup pct",
+        "icon": "mdi:percent",
+        "min": 0.0,
+        "max": 20.0,
+        "step": 0.1,
+        "unit_of_measurement": "%",
+        "mode": "box"
+      },
+      {
+        "id": "price_vat_pct",
+        "name": "Price VAT pct",
+        "icon": "mdi:percent",
+        "min": 0.0,
+        "max": 30.0,
+        "step": 0.5,
+        "unit_of_measurement": "%",
+        "mode": "box"
+      },
+      {
+        "id": "price_energy_tax_2026_incl_vat",
+        "name": "Price energy tax 2026 incl VAT",
+        "icon": "mdi:bank",
+        "min": 0.0,
+        "max": 0.3,
+        "step": 1e-05,
+        "unit_of_measurement": "EUR/kWh",
+        "mode": "box"
+      },
+      {
+        "id": "price_energy_tax_2027_incl_vat",
+        "name": "Price energy tax 2027 incl VAT",
+        "icon": "mdi:bank",
+        "min": 0.0,
+        "max": 0.3,
+        "step": 1e-05,
+        "unit_of_measurement": "EUR/kWh",
+        "mode": "box"
+      },
+      {
+        "id": "disco_speed",
+        "name": "Disco speed",
+        "icon": "mdi:speedometer",
+        "min": 0.5,
+        "max": 5.0,
+        "step": 0.1,
+        "unit_of_measurement": "s",
+        "mode": "slider"
+      },
+      {
+        "id": "disco_fade",
+        "name": "Disco fade",
+        "icon": "mdi:transition",
+        "min": 0.0,
+        "max": 3.0,
+        "step": 0.1,
+        "unit_of_measurement": "s",
+        "mode": "slider"
+      },
+      {
+        "id": "disco_brightness",
+        "name": "Disco brightness",
+        "icon": "mdi:brightness-6",
+        "min": 10.0,
+        "max": 100.0,
+        "step": 5.0,
+        "unit_of_measurement": "%",
+        "mode": "slider"
+      },
+      {
+        "id": "disco_colour_intensity",
+        "name": "Disco colour intensity",
+        "icon": "mdi:invert-colors",
+        "min": 30.0,
+        "max": 100.0,
+        "step": 5.0,
+        "unit_of_measurement": "%",
+        "mode": "slider"
+      },
+      {
+        "id": "disco_flash",
+        "name": "Disco flash",
+        "icon": "mdi:flash",
+        "min": 0.0,
+        "max": 100.0,
+        "step": 5.0,
+        "unit_of_measurement": "%",
+        "mode": "slider"
+      },
+      {
+        "id": "wtw_night_flow",
+        "name": "WTW night flow",
+        "icon": "mdi:weather-night",
+        "min": 80.0,
+        "max": 200.0,
+        "step": 5.0,
+        "unit_of_measurement": "m³/h",
+        "mode": "slider"
+      },
+      {
+        "id": "wtw_day_flow",
+        "name": "WTW day flow",
+        "icon": "mdi:weather-sunny",
+        "min": 100.0,
+        "max": 275.0,
+        "step": 5.0,
+        "unit_of_measurement": "m³/h",
+        "mode": "slider"
+      },
+      {
+        "id": "price_feed_in_fee_incl_vat",
+        "name": "Price feed-in fee incl VAT",
+        "initial": 0.01678,
+        "max": 0.2,
+        "min": 0.0,
+        "mode": "box",
+        "step": 1e-05,
+        "unit_of_measurement": "EUR/kWh"
+      }
+    ]
+  }
+}

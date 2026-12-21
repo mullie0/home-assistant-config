@@ -1,0 +1,233 @@
+{
+  "key": "energy",
+  "version": 1,
+  "data": {
+    "energy_sources": [
+      {
+        "type": "grid",
+        "stat_energy_from": "sensor.electricity_meter_energy_consumption_tarif_1",
+        "stat_cost": null,
+        "entity_energy_price": "sensor.epex_spot_data_total_price",
+        "number_energy_price": null,
+        "stat_energy_to": "sensor.electricity_meter_energy_production_tarif_1",
+        "stat_compensation": null,
+        "entity_energy_price_export": "sensor.epex_spot_data_total_price",
+        "number_energy_price_export": null,
+        "stat_rate": "sensor.net_power"
+      },
+      {
+        "type": "grid",
+        "stat_energy_from": "sensor.electricity_meter_energy_consumption_tarif_2",
+        "stat_cost": null,
+        "entity_energy_price": "sensor.epex_spot_data_total_price",
+        "number_energy_price": null,
+        "stat_energy_to": "sensor.electricity_meter_energy_production_tarif_2",
+        "stat_compensation": null,
+        "entity_energy_price_export": "sensor.epex_spot_data_total_price",
+        "number_energy_price_export": null
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.inverter_1_ch1_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JQP8S83KA145T77WA0XBZKE6"
+        ],
+        "stat_rate": "sensor.inverter_1_ch1_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.inverter_1_ch2_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JQP8R1BFMWPXD98CKTHEG5A7"
+        ],
+        "stat_rate": "sensor.inverter_1_ch2_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.inverter_2_ch1_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JQP8S83KA145T77WA0XBZKE6"
+        ],
+        "stat_rate": "sensor.inverter_2_ch1_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.inverter_2_ch2_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JQP8S83KA145T77WA0XBZKE6"
+        ],
+        "stat_rate": "sensor.inverter_2_ch2_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.inverter_2_ch3_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JQP8R1BFMWPXD98CKTHEG5A7"
+        ],
+        "stat_rate": "sensor.inverter_2_ch3_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.inverter_2_ch4_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JQP8R1BFMWPXD98CKTHEG5A7"
+        ],
+        "stat_rate": "sensor.inverter_2_ch4_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.roof_bottom_ch2_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
+        "stat_rate": "sensor.roof_bottom_ch2_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.roof_bottom_ch1_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
+        "stat_rate": "sensor.roof_bottom_ch1_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.roof_bottom_ch3_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
+        "stat_rate": "sensor.roof_bottom_ch3_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.roof_bottom_ch4_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
+        "stat_rate": "sensor.roof_bottom_ch4_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.roof_top_ch1_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
+        "stat_rate": "sensor.roof_top_ch1_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.roof_top_ch2_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
+        "stat_rate": "sensor.roof_top_ch2_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.roof_top_ch3_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
+        "stat_rate": "sensor.roof_top_ch3_power"
+      },
+      {
+        "type": "solar",
+        "stat_energy_from": "sensor.roof_top_ch4_yieldtotal",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
+        "stat_rate": "sensor.roof_top_ch4_power"
+      },
+      {
+        "type": "battery",
+        "stat_energy_from": "sensor.marstek_venus_modbus_total_discharging_energy",
+        "stat_energy_to": "sensor.marstek_venus_modbus_total_charging_energy",
+        "power_config": {
+          "stat_rate": "sensor.marstek_venus_modbus_ac_power"
+        },
+        "stat_soc": "sensor.marstek_venus_modbus_battery_soc",
+        "stat_rate": "sensor.marstek_venus_modbus_ac_power"
+      }
+    ],
+    "device_consumption": [
+      {
+        "stat_consumption": "sensor.tesla_wall_connector_energy",
+        "stat_rate": "sensor.tesla_wall_connector_total_power"
+      },
+      {
+        "stat_consumption": "sensor.light_living_ceiling1_energy"
+      },
+      {
+        "stat_consumption": "sensor.light_living_ceiling2_energy"
+      },
+      {
+        "stat_consumption": "sensor.kitchen_energy",
+        "stat_rate": "sensor.kitchen_power",
+        "name": "Sonos Kitchen"
+      },
+      {
+        "stat_consumption": "sensor.sonos_living_energy"
+      },
+      {
+        "stat_consumption": "sensor.plug_office_olivier_summation_delivered",
+        "stat_rate": "sensor.plug_office_olivier_power"
+      },
+      {
+        "stat_consumption": "sensor.eve_tv_energy"
+      },
+      {
+        "stat_consumption": "sensor.heat_pump_engergy_used",
+        "stat_rate": "sensor.hp_power_total"
+      },
+      {
+        "stat_consumption": "sensor.dryer_energy_2",
+        "stat_rate": "sensor.dryer_power_2"
+      },
+      {
+        "stat_consumption": "sensor.plug_quooker_summation_delivered",
+        "name": "Quooker",
+        "stat_rate": "sensor.plug_quooker_power"
+      },
+      {
+        "stat_consumption": "sensor.plug_wtw_summation_delivered",
+        "name": "WTW",
+        "stat_rate": "sensor.plug_wtw_power"
+      },
+      {
+        "stat_consumption": "sensor.netwerk_plug_summation_delivered",
+        "name": "Home assistant",
+        "stat_rate": "sensor.netwerk_plug_power"
+      },
+      {
+        "stat_consumption": "sensor.shelly_pc_energy",
+        "stat_rate": "sensor.shelly_pc_power",
+        "name": "Heater Bathroom"
+      },
+      {
+        "stat_consumption": "sensor.light_dinning_ceiling1_light_energy",
+        "stat_rate": "sensor.light_dinning_ceiling1_light_power"
+      },
+      {
+        "stat_consumption": "sensor.shelly1pm_e8db84d2d790_energy",
+        "stat_rate": "sensor.shelly1pm_e8db84d2d790_power",
+        "name": "Voron"
+      },
+      {
+        "stat_consumption": "sensor.sonos_energy",
+        "stat_rate": "sensor.sonos_power"
+      },
+      {
+        "stat_consumption": "sensor.dining_room_energy",
+        "stat_rate": "sensor.dining_room_power",
+        "name": "Sonos Bedroom"
+      },
+      {
+        "stat_consumption": "sensor.bedroom_energy",
+        "stat_rate": "sensor.bedroom_power",
+        "name": "Sonos Bathroom"
+      }
+    ],
+    "device_consumption_water": [],
+    "device_consumption_gas": []
+  }
+}

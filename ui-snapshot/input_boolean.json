@@ -1,0 +1,108 @@
+{
+  "key": "input_boolean",
+  "version": 1,
+  "data": {
+    "items": [
+      {
+        "id": "bedroom_1_heating",
+        "icon": "mdi:heat-wave",
+        "name": "bedroom 1 heating"
+      },
+      {
+        "id": "doorbell_calling",
+        "name": "doorbell_calling",
+        "icon": "mdi:phone"
+      },
+      {
+        "id": "do_not_disturb",
+        "name": "do_not_disturb",
+        "icon": "mdi:bell-off"
+      },
+      {
+        "id": "heating_strategy_expensive_soon",
+        "name": "Heating strategy expensive soon"
+      },
+      {
+        "id": "heating_strategy_now_expensive",
+        "name": "Heating strategy now expensive"
+      },
+      {
+        "id": "blue_thunder_smart_charging_enabled",
+        "name": "Blue Thunder smart charging enabled"
+      },
+      {
+        "id": "dryer_running",
+        "name": "Dryer Running",
+        "icon": "mdi:tumble-dryer",
+        "initial": false
+      },
+      {
+        "id": "towel_heater_auto_on_price_schedule",
+        "name": "Towel heater – auto on (price schedule)",
+        "icon": "mdi:radiator",
+        "initial": false
+      },
+      {
+        "id": "tv_bedtime_lock",
+        "name": "TV Bedtime Lock",
+        "icon": "mdi:television-off",
+        "initial": false
+      },
+      {
+        "id": "disco_mode",
+        "name": "Disco Mode",
+        "icon": "mdi:disco-ball"
+      },
+      {
+        "id": "cooling_week_mode",
+        "name": "Cooling week mode",
+        "icon": "mdi:weather-sunny"
+      },
+      {
+        "id": "venus_auto_planner",
+        "name": "Venus Auto Planner",
+        "icon": "mdi:robot-happy"
+      },
+      {
+        "id": "hp_manager_dry_run",
+        "name": "HP manager dry run",
+        "icon": "mdi:test-tube"
+      },
+      {
+        "id": "holiday_mode",
+        "name": "Holiday Mode",
+        "icon": "mdi:palm-tree"
+      },
+      {
+        "id": "presence_simulation",
+        "name": "Presence Simulation",
+        "icon": "mdi:home-lightbulb",
+        "initial": true
+      },
+      {
+        "id": "evening_dimming",
+        "name": "Evening dimming",
+        "icon": "mdi:weather-night"
+      },
+      {
+        "id": "price_feed_in_incl_vat",
+        "name": "Price feed-in incl VAT",
+        "icon": "mdi:transmission-tower-export"
+      },
+      {
+        "id": "price_feed_in_incl_markup",
+        "name": "Price feed-in incl markup",
+        "icon": "mdi:transmission-tower-export"
+      },
+      {
+        "id": "wtw_night_mode",
+        "name": "WTW night mode",
+        "icon": "mdi:sleep"
+      },
+      {
+        "id": "heating_party_override",
+        "name": "Heating party override"
+      }
+    ]
+  }
+}

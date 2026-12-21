@@ -1,0 +1,363 @@
+{
+  "key": "lovelace.jungle_party",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "max_columns": 3,
+          "path": "feest",
+          "sections": [
+            {
+              "cards": [
+                {
+                  "heading": "🐍 Lili's jungle feest",
+                  "heading_style": "title",
+                  "type": "heading"
+                },
+                {
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  },
+                  "icon": "mdi:party-popper",
+                  "name": "Party AAN",
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "age": "7",
+                      "name": "Lili"
+                    },
+                    "perform_action": "script.jungle_party_on"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  },
+                  "icon": "mdi:home-heart",
+                  "name": "Party UIT",
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Party mode uit? Tablet gaat terug naar het family board en de Sonos-groepen worden hersteld."
+                    },
+                    "perform_action": "script.jungle_party_off"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 12,
+                    "rows": 1
+                  },
+                  "icon": "mdi:stop-circle-outline",
+                  "name": "Stop geluid",
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "media_player.media_stop",
+                    "target": {
+                      "entity_id": "media_player.sonos_living"
+                    }
+                  },
+                  "type": "button"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Geluiden",
+                  "heading_style": "subtitle",
+                  "type": "heading"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🦜 Papegaai",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "parrot"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🐦 Vogels",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "birds"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🐒 Aap",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "monkey"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🐸 Kikker",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "frog"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🐍 Slang",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "snake"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🐊 Krokodil",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "croc"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🦁 Leeuw",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "lion"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🐘 Olifant",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "elephant"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🦍 Gorilla",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "gorilla"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🦗 Krekels",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "crickets"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "⛈️ Onweer",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "thunder"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 4,
+                    "rows": 1
+                  },
+                  "name": "🐢 Schildpad",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "turtle"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "name": "🎂 Feestlied",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "party"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                },
+                {
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  },
+                  "name": "🎉 Confetti",
+                  "show_icon": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "data": {
+                      "sound": "confetti"
+                    },
+                    "perform_action": "script.jungle_sound"
+                  },
+                  "type": "button"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "heading": "Volume",
+                  "heading_style": "subtitle",
+                  "type": "heading"
+                },
+                {
+                  "entity": "media_player.sonos_living",
+                  "features": [
+                    {
+                      "type": "media-player-volume-slider"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "name": "Living",
+                  "type": "tile"
+                },
+                {
+                  "entity": "media_player.kitchen",
+                  "features": [
+                    {
+                      "type": "media-player-volume-slider"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "name": "Kitchen",
+                  "type": "tile"
+                },
+                {
+                  "entity": "media_player.sonos_move",
+                  "features": [
+                    {
+                      "type": "media-player-volume-slider"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": 12
+                  },
+                  "name": "Move",
+                  "type": "tile"
+                }
+              ],
+              "type": "grid"
+            }
+          ],
+          "title": "Feest",
+          "type": "sections"
+        }
+      ]
+    }
+  }
+}

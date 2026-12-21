@@ -1,0 +1,1489 @@
+{
+  "entries": [
+    {
+      "domain": "group",
+      "title": "All Living Lights",
+      "entry_id": "01JFQ87MXVNZX8BT59E6DTK7D5",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.silicon_labs_ezsp_lights_dinning_ceiling",
+          "light.lights_dining_ceiling",
+          "light.light_playroom_ceiling_light",
+          "light.lights_kitchen_ceiling_helper",
+          "light.signify_netherlands_b_v_lcl006_light",
+          "light.lights_living_ceiling_helper",
+          "light.light_living_wall1up_light",
+          "light.wall_light_2_light",
+          "light.dining_table_light"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "All Living Lights"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Dining Table Light",
+      "entry_id": "01M535G7X8F56MPYE9T4NEQVEY",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.living_area_dining_spot_1",
+          "light.living_area_dining_spot_2",
+          "light.living_area_dining_spot_3"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Dining Table Light"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Holiday Presence Lights",
+      "entry_id": "01KWFR58Z3BXHA1J1XFW2N4C04",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.lights_living_ceiling_helper",
+          "light.dining_table_light",
+          "light.lights_kitchen_ceiling_helper",
+          "light.light_living_wall1up_light",
+          "light.light_playroom_ceiling_light",
+          "light.lights_bathroom_ceiling_helper",
+          "light.master_bedroom_spots"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Holiday Presence Lights"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Lights Hallway",
+      "entry_id": "01K9H9W3P9Q6RKZSN46YTBC891",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.silicon_labs_ezsp_lights_hallway"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Lights Hallway"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Lights.Bathroom.Ceiling.Helper",
+      "entry_id": "db2294cef3319d06b98329b9130288d1",
+      "options": {
+        "entities": [
+          "light.silicon_labs_ezsp_lights_bathroom"
+        ],
+        "group_type": "light",
+        "hide_members": true,
+        "name": "Lights.Bathroom.Ceiling.Helper"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Lights.Dining.Ceiling",
+      "entry_id": "9cb3f465e53edee053c6e9acfeb972f2",
+      "options": {
+        "entities": [
+          "light.silicon_labs_ezsp_lights_dinning_ceiling"
+        ],
+        "group_type": "light",
+        "hide_members": true,
+        "name": "Lights.Dining.Ceiling"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Lights.Kitchen.Ceiling.Helper",
+      "entry_id": "27dd9dd2f9a8b47c8e036cc08466dc09",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.silicon_labs_ezsp_lights_kitchen_ceiling"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Lights.Kitchen.Ceiling.Helper"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Lights.Living.Ceiling.Helper",
+      "entry_id": "775fb325c145f91e6b722f05bc19ef93",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.silicon_labs_ezsp_lights_living_ceiling",
+          "light.kajplats_gu10_ws_575lm",
+          "light.kajplats_gu10_ws_575lm_2"
+        ],
+        "group_type": "light",
+        "hide_members": true,
+        "name": "Lights.Living.Ceiling.Helper"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "lights.overloop",
+      "entry_id": "01KA6DCKE8K9Q172M8MEJFEMC2",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.silicon_labs_ezsp_lights_overloop"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "lights.overloop"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "master_bedroom_spots",
+      "entry_id": "183c1626f97b675cf60ca647e03399c8",
+      "options": {
+        "entities": [
+          "light.silicon_labs_ezsp_lights_master_bedroom"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "master_bedroom_spots"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "integration",
+      "title": "HP Air Energy",
+      "entry_id": "01KS4M2BAHSAHSC6KC4N26V0MD",
+      "options": {
+        "method": "trapezoidal",
+        "name": "HP Air Energy",
+        "round": 3.0,
+        "source": "sensor.hp_power_from_air",
+        "unit_prefix": "k",
+        "unit_time": "h"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "integration",
+      "title": "HP Thermal Energy",
+      "entry_id": "01KS4M27ZARXJWFJVY6FYPGRGV",
+      "options": {
+        "method": "trapezoidal",
+        "name": "HP Thermal Energy",
+        "round": 3.0,
+        "source": "sensor.hp_thermal_power",
+        "unit_prefix": "k",
+        "unit_time": "h"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "integration",
+      "title": "Solar value earned",
+      "entry_id": "01KWP2SNM0MKR7K21DBW4JY9S5",
+      "options": {
+        "max_sub_interval": {
+          "minutes": 5
+        },
+        "method": "left",
+        "name": "Solar value earned",
+        "round": 2.0,
+        "source": "sensor.solar_value_rate",
+        "unit_time": "h"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "integration",
+      "title": "Venus battery value",
+      "entry_id": "01KWACRH18FXF8H5AVFT6WQBBK",
+      "options": {
+        "max_sub_interval": {
+          "minutes": 5
+        },
+        "method": "trapezoidal",
+        "name": "Venus battery value",
+        "round": 2.0,
+        "source": "sensor.venus_value_rate",
+        "unit_time": "h"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "min_max",
+      "title": "Solar Average Power",
+      "entry_id": "01KNMVYTA7JXR99ZXZT2W4ZR3J",
+      "options": {
+        "entity_ids": [
+          "sensor.inverter_1_power",
+          "sensor.inverter_2_power",
+          "sensor.roof_top_power",
+          "sensor.roof_bottom_power"
+        ],
+        "name": "Solar Average Power",
+        "round_digits": 1.0,
+        "type": "mean"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "min_max",
+      "title": "Solar Inverter Average Power",
+      "entry_id": "01KNMW3252BC54DCJRCE2809TK",
+      "options": {
+        "entity_ids": [
+          "sensor.inverter_1_power",
+          "sensor.inverter_2_power",
+          "sensor.roof_top_power",
+          "sensor.roof_bottom_power"
+        ],
+        "name": "Solar Inverter Average Power",
+        "round_digits": 1.0,
+        "type": "mean"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "min_max",
+      "title": "Solar Panel Average Power",
+      "entry_id": "01KNRJTDHFPFSN8BRRZKMJQAK3",
+      "options": {
+        "entity_ids": [
+          "sensor.inverter_1_ch1_power",
+          "sensor.inverter_1_ch2_power",
+          "sensor.inverter_2_ch1_power",
+          "sensor.inverter_2_ch2_power",
+          "sensor.inverter_2_ch3_power",
+          "sensor.inverter_2_ch4_power",
+          "sensor.roof_top_ch1_power",
+          "sensor.roof_top_ch2_power",
+          "sensor.roof_top_ch3_power",
+          "sensor.roof_top_ch4_power",
+          "sensor.roof_bottom_ch1_power",
+          "sensor.roof_bottom_ch2_power",
+          "sensor.roof_bottom_ch3_power",
+          "sensor.roof_bottom_ch4_power"
+        ],
+        "name": "Solar Panel Average Power",
+        "round_digits": 1.0,
+        "type": "mean"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "min_max",
+      "title": "Solar production today",
+      "entry_id": "01KWP2W4R5F1EGP50AD9G84R2H",
+      "options": {
+        "entity_ids": [
+          "sensor.inverter_1_yieldday",
+          "sensor.inverter_2_yieldday",
+          "sensor.roof_top_yieldday",
+          "sensor.roof_bottom_yieldday"
+        ],
+        "name": "Solar production today",
+        "round_digits": 0.0,
+        "type": "sum"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "min_max",
+      "title": "Total Solar",
+      "entry_id": "01JRN4D29AGTST3Q6ZSYHTK3Z0",
+      "options": {
+        "entity_ids": [
+          "sensor.inverter_1_power",
+          "sensor.inverter_2_power",
+          "sensor.roof_top_power",
+          "sensor.roof_bottom_power"
+        ],
+        "name": "Total Solar",
+        "round_digits": 2.0,
+        "type": "sum"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "min_max",
+      "title": "Total Solar Production",
+      "entry_id": "01JRT0G8KGP8PMM0XFYXXWD62J",
+      "options": {
+        "entity_ids": [
+          "sensor.inverter_1_yieldtotal",
+          "sensor.inverter_2_yieldtotal",
+          "sensor.roof_top_yieldtotal",
+          "sensor.roof_bottom_yieldtotal"
+        ],
+        "name": "Total Solar Production",
+        "round_digits": 2.0,
+        "type": "sum"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "statistics",
+      "title": "Bathroom humidity 24h median",
+      "entry_id": "01M5MCC2B131V2H5F2G7P7CZHR",
+      "options": {
+        "entity_id": "sensor.thermometer_bathroom_humidity",
+        "keep_last_sample": true,
+        "max_age": {
+          "hours": 24
+        },
+        "name": "Bathroom humidity 24h median",
+        "percentile": 50.0,
+        "precision": 1.0,
+        "sampling_size": 5000.0,
+        "state_characteristic": "median"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Bathroom humidity elevated",
+      "entry_id": "01M5MCDTHJZP3NKF7YM7CD17HF",
+      "options": {
+        "additional_options": {
+          "delay_off": {
+            "minutes": 10
+          }
+        },
+        "device_class": "moisture",
+        "name": "Bathroom humidity elevated",
+        "state": "{% set rh = states('sensor.thermometer_bathroom_humidity') | float(none) %}{% set med = states('sensor.bathroom_thermometer_bathroom_bathroom_humidity_24h_median') | float(none) %}{{ rh is not none and med is not none and rh >= med + 5 }}",
+        "template_type": "binary_sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Bathroom shower detected",
+      "entry_id": "01M5MCDRXB363Q6NGXWS9BY9NG",
+      "options": {
+        "additional_options": {
+          "delay_off": {
+            "minutes": 30
+          }
+        },
+        "device_class": "moisture",
+        "name": "Bathroom shower detected",
+        "state": "{% set rh = states('sensor.thermometer_bathroom_humidity') | float(none) %}{% set med = states('sensor.bathroom_thermometer_bathroom_bathroom_humidity_24h_median') | float(none) %}{{ rh is not none and med is not none and rh >= [med + 10, 95] | min }}",
+        "template_type": "binary_sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Battery ROI",
+      "entry_id": "01KWP2T9MV02VTRHWBA41K6QXF",
+      "options": {
+        "name": "Battery ROI",
+        "state": "{% set inv = states('input_number.battery_investment') | float(0) %}{{ (states('sensor.venus_lifetime_value') | float(0) / inv * 100) | round(2) if inv > 0 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Battery payback years left",
+      "entry_id": "01KWP2TY3HMEGKJAMASYXADQG5",
+      "options": {
+        "name": "Battery payback years left",
+        "state": "{% set v = states('sensor.venus_lifetime_value') | float(0) %}{% set inv = states('input_number.battery_investment') | float(0) %}{% set days = [(now().date() - as_datetime('2026-07-03').date()).days, 1] | max %}{% set rate = v / days * 365 %}{{ [((inv - v) / rate), 0] | max | round(1) if rate > 0 else none }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "y"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Blue Thunder cheap charge hours next 12h",
+      "entry_id": "01KKJ1CDCGJ7RBFK5MPB68X7JG",
+      "options": {
+        "name": "Blue Thunder cheap charge hours next 12h",
+        "state": "{% set slots = state_attr('sensor.nord_pool_nl_prices', 'data') or [] %}\n{% set max_price = states('input_number.blue_thunder_max_charge_price') | float(999999) %}\n{% set now_ts = as_timestamp(now()) %}\n{% set end_ts = now_ts + 12 * 3600 %}\n{% set ns = namespace(count = 0) %}\n\n{% for slot in slots %}\n  {% set start_ts = as_timestamp(slot.start) %}\n  {% if now_ts <= start_ts < end_ts and (slot.price | float(999999)) <= max_price %}\n    {% set ns.count = ns.count + 1 %}\n  {% endif %}\n{% endfor %}\n\n{{ (ns.count / 4) | round(2) }}",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Blue Thunder current Nord Pool price",
+      "entry_id": "01KKJ1A2TDYXG67YXXB5P7REPH",
+      "options": {
+        "name": "Blue Thunder current Nord Pool price",
+        "state": "{% set slots = state_attr('sensor.nord_pool_nl_prices', 'data') or [] %}\n{% set now_ts = as_timestamp(now()) %}\n{% set ns = namespace(price = none) %}\n\n{% for slot in slots %}\n  {% set start_ts = as_timestamp(slot.start) %}\n  {% set end_ts = as_timestamp(slot.end) %}\n  {% if start_ts <= now_ts < end_ts %}\n    {% set ns.price = slot.price | float %}\n  {% endif %}\n{% endfor %}\n\n{{ ns.price if ns.price is not none else 'unknown' }}",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP COP",
+      "entry_id": "01KS4M0NP5E3JPNZJVZ88Q3QG7",
+      "options": {
+        "additional_options": {
+          "availability": "{{ states('sensor.hp_thermal_power') not in ['unknown','unavailable'] and states('sensor.hp_power_total') not in ['unknown','unavailable'] and (states('sensor.hp_power_total') | float(0)) > 200 }}"
+        },
+        "name": "HP COP",
+        "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_total') | float(1) %}{{ (q / p) | round(2) }}",
+        "state_class": "measurement",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP COP - DHW",
+      "entry_id": "01KS4M0ZP1HJA6576CBD15TVKZ",
+      "options": {
+        "additional_options": {
+          "availability": "{{ (states('sensor.hp_power_dhw_heating') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}"
+        },
+        "name": "HP COP - DHW",
+        "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_dhw_heating') | float(1) %}{{ (q / p) | round(2) }}",
+        "state_class": "measurement",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP COP - Space Heating",
+      "entry_id": "01KS4M0V186EEPEB4H7Z5X403V",
+      "options": {
+        "additional_options": {
+          "availability": "{{ (states('sensor.hp_power_space_heating') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}"
+        },
+        "name": "HP COP - Space Heating",
+        "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_space_heating') | float(1) %}{{ (q / p) | round(2) }}",
+        "state_class": "measurement",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP EER - Cooling",
+      "entry_id": "01KS4M15ACKATRFFQ7G17HYKK7",
+      "options": {
+        "additional_options": {
+          "availability": "{{ (states('sensor.hp_power_cooling') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}"
+        },
+        "name": "HP EER - Cooling",
+        "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_cooling') | float(1) %}{{ (q / p) | round(2) }}",
+        "state_class": "measurement",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP Power - Cooling",
+      "entry_id": "01KNMRVMHACV6GRRHRPZ75MSF2",
+      "options": {
+        "device_class": "power",
+        "name": "HP Power - Cooling",
+        "state": "{% if is_state('binary_sensor.heat_pump_v2_dhw_heating','off') and is_state('binary_sensor.heat_pump_v2_compressor_running','on') and is_state('select.heat_pump_v2_operation_mode','Cooling') %}{{ states('sensor.hp_power_total') | float(0) }}{% else %}0{% endif %}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP Power - DHW Heating",
+      "entry_id": "01KNMRVEE0Z4TCSRZ9BDJX0REV",
+      "options": {
+        "device_class": "power",
+        "name": "HP Power - DHW Heating",
+        "state": "{% if is_state('binary_sensor.heat_pump_v2_dhw_heating','on') %}{{ states('sensor.hp_power_total') | float(0) }}{% else %}0{% endif %}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP Power - Other",
+      "entry_id": "01KNMRVR64H1RBFE08K788BAHR",
+      "options": {
+        "device_class": "power",
+        "name": "HP Power - Other",
+        "state": "{% if is_state('binary_sensor.heat_pump_v2_dhw_heating','off') and is_state('binary_sensor.heat_pump_v2_compressor_running','off') %}{{ states('sensor.hp_power_total') | float(0) }}{% else %}0{% endif %}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP Power - Space Heating",
+      "entry_id": "01KNMRVHQ86NYJMQCP2P35PQK1",
+      "options": {
+        "device_class": "power",
+        "name": "HP Power - Space Heating",
+        "state": "{% if is_state('binary_sensor.heat_pump_v2_dhw_heating','off') and is_state('binary_sensor.heat_pump_v2_compressor_running','on') and not is_state('select.heat_pump_v2_operation_mode','Cooling') %}{{ states('sensor.hp_power_total') | float(0) }}{% else %}0{% endif %}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP Power From Air",
+      "entry_id": "01KS4M0GCSC3JTZR98GXYRZXJV",
+      "options": {
+        "additional_options": {
+          "availability": "{{ states('sensor.hp_thermal_power') not in ['unknown','unavailable'] and states('sensor.hp_power_total') not in ['unknown','unavailable'] }}"
+        },
+        "device_class": "power",
+        "name": "HP Power From Air",
+        "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_total') | float(0) %}{{ 0 if is_state('select.heat_pump_v2_operation_mode', 'Cooling') else ([q - p, 0] | max | round(0)) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP SCOP Daily",
+      "entry_id": "01KS4M424KAQ7DD3YZRKKMZMYT",
+      "options": {
+        "additional_options": {
+          "availability": "{{ (states('sensor.hp_electrical_energy_daily') | float(0)) > 0.1 }}"
+        },
+        "name": "HP SCOP Daily",
+        "state": "{% set q = states('sensor.hp_thermal_energy_daily') | float(0) %}{% set e = states('sensor.hp_electrical_energy_daily') | float(1) %}{{ (q / e) | round(2) }}",
+        "state_class": "measurement",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP SCOP Monthly",
+      "entry_id": "01KS4M470W4XHWJ1V2F5RTRBZM",
+      "options": {
+        "additional_options": {
+          "availability": "{{ (states('sensor.hp_electrical_energy_monthly') | float(0)) > 0.1 }}"
+        },
+        "name": "HP SCOP Monthly",
+        "state": "{% set q = states('sensor.hp_thermal_energy_monthly') | float(0) %}{% set e = states('sensor.hp_electrical_energy_monthly') | float(1) %}{{ (q / e) | round(2) }}",
+        "state_class": "measurement",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "HP Thermal Power",
+      "entry_id": "01KS4KZFZ27GBJ61230FWNK5XV",
+      "options": {
+        "device_class": "power",
+        "name": "HP Thermal Power",
+        "state": "{% set flow = states('sensor.heat_pump_v2_flow_rate') | float(0) %}{% set dt = states('sensor.heat_pump_v2_delta_t') | float(0) | abs %}{{ (flow * dt * 69.77) | round(0) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Heating Strategy Mode Code",
+      "entry_id": "01KJNMJWMJ3YDG0FXT1SGRYKRV",
+      "options": {
+        "name": "Heating Strategy Mode Code",
+        "state": "{% set m = states('input_select.heating_strategy') %}\n{% if m == 'hold' %} 1\n{% elif m == 'preheat' %} 2\n{% elif m == 'cheap_heat' %} 3\n{% elif m == 'coast' %} 4\n{% else %} 0\n{% endif %}",
+        "template_type": "sensor",
+        "unit_of_measurement": "mode"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Indoor lights on",
+      "entry_id": "01M5MCDX474NM40B20B0BCS2JB",
+      "options": {
+        "device_class": "light",
+        "name": "Indoor lights on",
+        "state": "{% set areas = ['ground_floor','bedrooms','attic','technical_stuff'] | map('floor_areas') | sum(start=[]) %}{{ areas | map('area_entities') | sum(start=[]) | select('match','light\\.') | select('is_state','on') | list | count > 0 }}",
+        "template_type": "binary_sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Inverter 1 Power Delta",
+      "entry_id": "01KNMW4D5C4G9PZXGE57KA2223",
+      "options": {
+        "device_class": "power",
+        "name": "Inverter 1 Power Delta",
+        "state": "{{ (states('sensor.inverter_1_power')|float(0) - states('sensor.solar_inverter_average_power')|float(0))|round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Inverter system ROI",
+      "entry_id": "01KWP2TPDV1WPH9003ET90JMJS",
+      "options": {
+        "name": "Inverter system ROI",
+        "state": "{% set a = states('sensor.inverter_1_yieldtotal') | float(0) + states('sensor.inverter_2_yieldtotal') | float(0) %}{% set tot = states('sensor.total_solar_production') | float(0) %}{% set inv = states('input_number.solar_investment_inverter_system') | float(0) %}{{ (states('sensor.solar_lifetime_value') | float(0) * a / tot / inv * 100) | round(1) if tot > 0 and inv > 0 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Investment remaining to recover",
+      "entry_id": "01KWP48JTJ54FRPMCJ8KDFE7QR",
+      "options": {
+        "device_class": "monetary",
+        "name": "Investment remaining to recover",
+        "state": "{% set costs = states('input_number.solar_investment_inverter_system') | float(0) + states('input_number.solar_investment_roof_system') | float(0) + states('input_number.battery_investment') | float(0) %}{% set gains = states('sensor.solar_lifetime_value') | float(0) + states('sensor.venus_lifetime_value') | float(0) %}{{ (costs - gains) | round(2) }}",
+        "state_class": "total",
+        "template_type": "sensor",
+        "unit_of_measurement": "EUR"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "NEWPC Block Sleep",
+      "entry_id": "01KZE0SSK1ARC8976099KHTXFR",
+      "options": {
+        "name": "NEWPC Block Sleep",
+        "template_type": "switch",
+        "turn_off": [
+          {
+            "action": "button.press",
+            "target": {
+              "entity_id": "button.newpc_sleep_on"
+            }
+          }
+        ],
+        "turn_on": [
+          {
+            "action": "button.press",
+            "target": {
+              "entity_id": "button.newpc_sleep_off"
+            }
+          }
+        ],
+        "value_template": "{{ is_state('sensor.newpc_keepawake_state','ON') }}"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Price data stale",
+      "entry_id": "01KWMXJCVJN47PQYWQT8MY5D1C",
+      "options": {
+        "device_class": "problem",
+        "name": "Price data stale",
+        "state": "{% set m = states.sensor.merged_power_price %}\n{% if m is none or m.state in ['unknown','unavailable'] %}\ntrue\n{% else %}\n{% set rows = m.attributes.get('data', []) %}\n{% set n = now().timestamp() %}\n{% set w = n + 21600 %}\n{% set c = namespace(v=0) %}\n{% for b in rows %}\n{% set s = as_timestamp(as_datetime(b['start_time']), 0) %}\n{% set e = as_timestamp(as_datetime(b['end_time']), 0) %}\n{% if e > n and s < w %}{% set c.v = c.v + 1 %}{% endif %}\n{% endfor %}\n{% set sa = m.attributes.get('solved_at') %}\n{{ c.v < 8 or sa is none or (n - as_timestamp(as_datetime(sa), 0)) > 5400 }}\n{% endif %}",
+        "template_type": "binary_sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Roof system ROI",
+      "entry_id": "01KWP2TRYA62CZPWSG9RCZ7STF",
+      "options": {
+        "name": "Roof system ROI",
+        "state": "{% set b = states('sensor.roof_top_yieldtotal') | float(0) + states('sensor.roof_bottom_yieldtotal') | float(0) %}{% set tot = states('sensor.total_solar_production') | float(0) %}{% set inv = states('input_number.solar_investment_roof_system') | float(0) %}{{ (states('sensor.solar_lifetime_value') | float(0) * b / tot / inv * 100) | round(1) if tot > 0 and inv > 0 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Inverter 1 CH1 vs Avg",
+      "entry_id": "01KNRJTNJX64BCRBQV067FQ951",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Inverter 1 CH1 vs Avg",
+        "state": "{{ (states('sensor.inverter_1_ch1_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Inverter 1 CH2 vs Avg",
+      "entry_id": "01KNRJTQ5J111NCFW8AZYCNPTA",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Inverter 1 CH2 vs Avg",
+        "state": "{{ (states('sensor.inverter_1_ch2_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Inverter 1 vs Avg",
+      "entry_id": "01KNMW0A5S8K6AEKXCSF4WF7SV",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Inverter 1 vs Avg",
+        "state": "{{ (states('sensor.inverter_1_power')|float(0) - states('sensor.solar_average_power')|float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Inverter 2 CH1 vs Avg",
+      "entry_id": "01KNRJTQYAB4MWKMXMAQEF7F4K",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Inverter 2 CH1 vs Avg",
+        "state": "{{ (states('sensor.inverter_2_ch1_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Inverter 2 CH2 vs Avg",
+      "entry_id": "01KNRJTRPMH7XX53K4Q4E78BD6",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Inverter 2 CH2 vs Avg",
+        "state": "{{ (states('sensor.inverter_2_ch2_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Inverter 2 CH3 vs Avg",
+      "entry_id": "01KNRJTW6EPS19Z3AWSGT543NV",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Inverter 2 CH3 vs Avg",
+        "state": "{{ (states('sensor.inverter_2_ch3_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Inverter 2 CH4 vs Avg",
+      "entry_id": "01KNRJTX4RA8ARQT99H0YCNXS4",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Inverter 2 CH4 vs Avg",
+        "state": "{{ (states('sensor.inverter_2_ch4_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Inverter 2 vs Avg",
+      "entry_id": "01KNMW0D3Q5DXA4E73XWMB9W24",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Inverter 2 vs Avg",
+        "state": "{{ (states('sensor.inverter_2_power')|float(0) - states('sensor.solar_average_power')|float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar ROI",
+      "entry_id": "01KWP2T8X3MFNJ45KPJZ88BF9F",
+      "options": {
+        "name": "Solar ROI",
+        "state": "{% set inv = states('input_number.solar_investment_inverter_system') | float(0) + states('input_number.solar_investment_roof_system') | float(0) %}{{ (states('sensor.solar_lifetime_value') | float(0) / inv * 100) | round(1) if inv > 0 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Bottom CH1 vs Avg",
+      "entry_id": "01KNRJV4F9W03D78PTHN6JPGDT",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Bottom CH1 vs Avg",
+        "state": "{{ (states('sensor.roof_bottom_ch1_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Bottom CH2 vs Avg",
+      "entry_id": "01KNRJV5157JZ5WNCVY63TYDQ8",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Bottom CH2 vs Avg",
+        "state": "{{ (states('sensor.roof_bottom_ch2_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Bottom CH3 vs Avg",
+      "entry_id": "01KNRJV83TDMWWVFPKZ14Q9N7F",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Bottom CH3 vs Avg",
+        "state": "{{ (states('sensor.roof_bottom_ch3_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Bottom CH4 vs Avg",
+      "entry_id": "01KNRJV8XCKPE30SGTA1GC139R",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Bottom CH4 vs Avg",
+        "state": "{{ (states('sensor.roof_bottom_ch4_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Bottom vs Avg",
+      "entry_id": "01KNMW0NC42PZRN7E7AG1NEEMS",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Bottom vs Avg",
+        "state": "{{ (states('sensor.roof_bottom_power')|float(0) - states('sensor.solar_average_power')|float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Top CH1 vs Avg",
+      "entry_id": "01KNRJTY9RRC9SRM46WZXM7F9X",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Top CH1 vs Avg",
+        "state": "{{ (states('sensor.roof_top_ch1_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Top CH2 vs Avg",
+      "entry_id": "01KNRJTZ60V2BH6VT5336QA6S6",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Top CH2 vs Avg",
+        "state": "{{ (states('sensor.roof_top_ch2_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Top CH3 vs Avg",
+      "entry_id": "01KNRJV23BNPR9D2YHMZM528BN",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Top CH3 vs Avg",
+        "state": "{{ (states('sensor.roof_top_ch3_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Top CH4 vs Avg",
+      "entry_id": "01KNRJV37R67V8G2XTVK5Q4WNY",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Top CH4 vs Avg",
+        "state": "{{ (states('sensor.roof_top_ch4_power') | float(0) - states('sensor.solar_panel_average_power') | float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar Roof Top vs Avg",
+      "entry_id": "01KNMW0GP37JZKGARP71BYF4YS",
+      "options": {
+        "device_class": "power",
+        "name": "Solar Roof Top vs Avg",
+        "state": "{{ (states('sensor.roof_top_power')|float(0) - states('sensor.solar_average_power')|float(0)) | round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar lifetime value",
+      "entry_id": "01KWP2T64H173JD9GDR6KGVA7P",
+      "options": {
+        "device_class": "monetary",
+        "name": "Solar lifetime value",
+        "state": "{{ (states('input_number.solar_value_backfill') | float(0) + states('sensor.solar_value_earned') | float(0)) | round(2) }}",
+        "state_class": "total",
+        "template_type": "sensor",
+        "unit_of_measurement": "EUR"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar payback years left",
+      "entry_id": "01KWP2TW1N9H7773V734G40EES",
+      "options": {
+        "name": "Solar payback years left",
+        "state": "{% set v = states('sensor.solar_lifetime_value') | float(0) %}{% set inv = states('input_number.solar_investment_inverter_system') | float(0) + states('input_number.solar_investment_roof_system') | float(0) %}{% set days = (now().date() - as_datetime('2025-04-14').date()).days %}{% set rate = v / days * 365 if days > 0 else 0 %}{{ [((inv - v) / rate), 0] | max | round(1) if rate > 0 else none }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "y"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Solar value rate",
+      "entry_id": "01KWP2S7TGP06C1S4QFQSFJFNT",
+      "options": {
+        "name": "Solar value rate",
+        "state": "{{ (states('sensor.total_solar') | float(0) / 1000 * states('sensor.merged_power_price') | float(0)) | round(4) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "EUR/h"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus Action",
+      "entry_id": "01KW5DC6X1KFASPXBKAS3499N3",
+      "options": {
+        "name": "Venus Action",
+        "state": "{% set ns = namespace(result='idle') %}{% if is_state('input_boolean.venus_auto_planner','off') %}{% set ns.result='disabled' %}{% else %}{% set plan = state_attr('sensor.venus_lp_plan','plan') or [] %}{% set anchor = state_attr('sensor.venus_lp_plan','anchor') %}{% if plan|length > 0 and anchor %}{% set idx = ((now() - as_datetime(anchor)).total_seconds() / 900)|int %}{% if idx >= 0 and idx < plan|length %}{% set ns.result = plan[idx].action %}{% endif %}{% endif %}{% endif %}{{ ns.result }}",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus Cycle Margin",
+      "entry_id": "01KW4TT0KJRA9BF183JMF3VPX9",
+      "options": {
+        "name": "Venus Cycle Margin",
+        "state": "{{ (state_attr('sensor.venus_lp_plan','margin_eur')|float(0))|round(2) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "€"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus LP power now",
+      "entry_id": "01KW7J9YH0HD8VCY060HDFS4BX",
+      "options": {
+        "device_class": "power",
+        "name": "Venus LP power now",
+        "state": "{% set p=state_attr('sensor.venus_lp_plan','plan') %}{% set a=state_attr('sensor.venus_lp_plan','anchor') %}{% set i=(((now()-as_datetime(a)).total_seconds()/900)|int) if a else -1 %}{% set pw = p[i].power_w if (p and a and 0<=i<(p|length) and 'power_w' in p[i]) else 0 %}{% set soc = states('sensor.marstek_venus_modbus_battery_soc')|float(50) %}{% set rsv = states('input_number.venus_reserve_soc')|float(10) %}{{ 0 if ((pw<0 and soc>=99.5) or (pw>0 and soc<=rsv)) else pw }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "W"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus Roundtrip Efficiency",
+      "entry_id": "01KW4TR6M0WSJPTQWZEECDZAH5",
+      "options": {
+        "name": "Venus Roundtrip Efficiency",
+        "state": "{% set i = states('sensor.marstek_venus_modbus_total_charging_energy')|float(0) %}{% set o = states('sensor.marstek_venus_modbus_total_discharging_energy')|float(0) %}{{ (o / i * 100)|round(1) if i > 1 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus actuation mismatch",
+      "entry_id": "01KWM9AP86K62HC5TTTHP9DN1M",
+      "options": {
+        "device_class": "problem",
+        "name": "Venus actuation mismatch",
+        "state": "{% set on_ = is_state('input_boolean.venus_auto_planner','on') %}\n{% set act = states('sensor.venus_action') %}\n{% set ctl = states('switch.marstek_venus_modbus_rs485_control_mode') %}\n{% set force = states('select.marstek_venus_modbus_force_mode') %}\n{% set pw = states('sensor.marstek_venus_modbus_ac_power')|float(0) %}\n{% set soc = states('sensor.marstek_venus_modbus_battery_soc')|float(50) %}\n{% set s = states('input_select.venus_strategy') %}\n{% set p = state_attr('sensor.venus_lp_plan','plan') %}\n{% set a = state_attr('sensor.venus_lp_plan','anchor') %}\n{% set i = (((now()-as_datetime(a)).total_seconds()/900)|int) if a else -1 %}\n{% set lp = s=='Optimal (LP)' and p and a and 0<=i<(p|length) and 'power_w' in p[i] %}\n{% set exp = (p[i].power_w if lp else (-(states('input_number.venus_charge_power')|float(2500)) if act=='charge' else states('input_number.venus_discharge_power')|float(800))) if act in ['charge','discharge'] else 0 %}\n{% set taper = (act=='charge' and soc>=96) or (act=='discharge' and soc<=13) %}\n{% set want = {'charge':'charge','discharge':'discharge'}.get(act,'standby') %}\n{% set mode_bad = ctl != 'on' or force != want %}\n{% set power_bad = act in ['charge','discharge'] and not taper and exp|abs>=100 and (pw*exp <= 0 or pw|abs < 50) %}\n{{ on_ and (mode_bad or power_bad) }}",
+        "template_type": "binary_sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus ambient",
+      "entry_id": "01KWAQGG7AJ9Q6JTM8G3BQVNZJ",
+      "options": {
+        "device_class": "temperature",
+        "name": "Venus ambient",
+        "state": "{{ state_attr('sensor.venus_lp_plan','ambient_c') }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "°C"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus charge efficiency",
+      "entry_id": "01KWCY4ZXQFK4E4F3BMZAS679W",
+      "options": {
+        "name": "Venus charge efficiency",
+        "state": "{{ (state_attr('sensor.venus_lp_plan','charge_eff')|float(0)*100)|round(1) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus cool beta",
+      "entry_id": "01KWAQGEVDJT0NWPTHE144EDK5",
+      "options": {
+        "name": "Venus cool beta",
+        "state": "{{ state_attr('sensor.venus_lp_plan','cool_beta') }}",
+        "state_class": "measurement",
+        "template_type": "sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus deff full",
+      "entry_id": "01KWCZA13Q6AZ8XH2030ZX7M9G",
+      "options": {
+        "name": "Venus deff full",
+        "state": "{% set a = state_attr('sensor.venus_lp_plan','deff_gears') %}{{ (a[2]*100)|round(1) if a and a|length>2 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus deff mid",
+      "entry_id": "01KWCZ9Z9AEXW2CX60P7D13B01",
+      "options": {
+        "name": "Venus deff mid",
+        "state": "{% set a = state_attr('sensor.venus_lp_plan','deff_gears') %}{{ (a[1]*100)|round(1) if a and a|length>1 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus deff slow",
+      "entry_id": "01KWCZ9XGTSDQPFFQ8T0YSNQ3A",
+      "options": {
+        "name": "Venus deff slow",
+        "state": "{% set a = state_attr('sensor.venus_lp_plan','deff_gears') %}{{ (a[0]*100)|round(1) if a and a|length>0 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus eff full",
+      "entry_id": "01KWCYB7ZZGT4DPBBV2P2Y9PS6",
+      "options": {
+        "name": "Venus eff full",
+        "state": "{% set a = state_attr('sensor.venus_lp_plan','ceff_gears') %}{{ (a[2]*100)|round(1) if a and a|length>2 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus eff mid",
+      "entry_id": "01KWCYB5Q741TEQT4FY2V8XVNQ",
+      "options": {
+        "name": "Venus eff mid",
+        "state": "{% set a = state_attr('sensor.venus_lp_plan','ceff_gears') %}{{ (a[1]*100)|round(1) if a and a|length>1 else 0 }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "%"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus heat alpha",
+      "entry_id": "01KWAQGD0G2YNZGPMCGX061M1Y",
+      "options": {
+        "name": "Venus heat alpha",
+        "state": "{{ state_attr('sensor.venus_lp_plan','heat_alpha') }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "°C/kWh"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus lifetime value",
+      "entry_id": "01KWAD7QWRMK42JBQVD0JQRR6N",
+      "options": {
+        "name": "Venus lifetime value",
+        "state": "{{ (states('sensor.venus_battery_value')|float(0) + 1.31)|round(2) }}",
+        "state_class": "total",
+        "template_type": "sensor",
+        "unit_of_measurement": "€"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "Venus value rate",
+      "entry_id": "01KWACQSVHQRCCK0HTWH2T8JTS",
+      "options": {
+        "name": "Venus value rate",
+        "state": "{{ ((states('sensor.marstek_venus_modbus_ac_power')|float(0)/1000) * (states('sensor.merged_power_price')|float(0)))|round(4) }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "€/h"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "WTW silence active",
+      "entry_id": "01M5N4SD68TVGGRC5B64N9P6ZZ",
+      "options": {
+        "name": "WTW silence active",
+        "state": "{% set e = state_attr('input_datetime.wtw_silence_until', 'timestamp') %}{{ e is number and as_timestamp(now()) < e + 900 }}",
+        "template_type": "binary_sensor"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "template",
+      "title": "WTW target flow",
+      "entry_id": "01M5MCEHXP7SGZTPZNT2T9CZ2J",
+      "options": {
+        "device_class": "volume_flow_rate",
+        "name": "WTW target flow",
+        "state": "{%- set day = states('input_number.wtw_day_flow') | float(195) -%}\n{%- set night = [states('input_number.wtw_night_flow') | float(120), day] | min -%}\n{%- if is_state('binary_sensor.bathroom_shower_detected', 'on') -%}{% set f = 275 %}\n{%- elif is_state('binary_sensor.bathroom_humidity_elevated', 'on') -%}{% set f = [day, 230] | max %}\n{%- elif is_state('input_boolean.wtw_night_mode', 'on') -%}\n  {%- set start = today_at('03:00') -%}{%- set end = today_at('06:30') -%}\n  {%- if now().hour >= 12 or now() < start -%}{% set f = night %}\n  {%- elif now() < end -%}{% set f = night + (day - night) * ((now() - start).total_seconds() / (end - start).total_seconds()) %}\n  {%- else -%}{% set f = day %}{%- endif -%}\n{%- else -%}{% set f = day %}\n{%- endif -%}\n{#- Silence: 50 m3/h until input_datetime.wtw_silence_until, then linear ramp back to normal over 15 min. Overrides everything above. -#}\n{%- set silence_end = state_attr('input_datetime.wtw_silence_until', 'timestamp') -%}\n{%- if silence_end is number -%}\n  {%- set dt = as_timestamp(now()) - silence_end -%}\n  {%- if dt < 0 -%}{% set f = 50 %}\n  {%- elif dt < 900 -%}{% set f = 50 + (f - 50) * dt / 900 %}\n  {%- endif -%}\n{%- endif -%}\n{{ ((f / 5) | round(0) * 5) | int }}",
+        "state_class": "measurement",
+        "template_type": "sensor",
+        "unit_of_measurement": "m³/h"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "utility_meter",
+      "title": "HP Electrical Energy Daily",
+      "entry_id": "01KS4M3S9YMJ96SRAWB796WPDB",
+      "options": {
+        "always_available": false,
+        "cycle": "daily",
+        "delta_values": false,
+        "name": "HP Electrical Energy Daily",
+        "net_consumption": false,
+        "offset": 0.0,
+        "periodically_resetting": true,
+        "source": "sensor.heat_pump_engergy_used",
+        "tariffs": []
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "utility_meter",
+      "title": "HP Electrical Energy Monthly",
+      "entry_id": "01KS4M3X7138CRG3TXCEMM8DQE",
+      "options": {
+        "always_available": false,
+        "cycle": "monthly",
+        "delta_values": false,
+        "name": "HP Electrical Energy Monthly",
+        "net_consumption": false,
+        "offset": 0.0,
+        "periodically_resetting": true,
+        "source": "sensor.heat_pump_engergy_used",
+        "tariffs": []
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "utility_meter",
+      "title": "HP Thermal Energy Daily",
+      "entry_id": "01KS4M3HGRHBA2Q18ADYKVNSFD",
+      "options": {
+        "always_available": false,
+        "cycle": "daily",
+        "delta_values": false,
+        "name": "HP Thermal Energy Daily",
+        "net_consumption": false,
+        "offset": 0.0,
+        "periodically_resetting": true,
+        "source": "sensor.hp_thermal_energy",
+        "tariffs": []
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "utility_meter",
+      "title": "HP Thermal Energy Monthly",
+      "entry_id": "01KS4M3NCV5R251GVSK5DR8SSR",
+      "options": {
+        "always_available": false,
+        "cycle": "monthly",
+        "delta_values": false,
+        "name": "HP Thermal Energy Monthly",
+        "net_consumption": false,
+        "offset": 0.0,
+        "periodically_resetting": true,
+        "source": "sensor.hp_thermal_energy",
+        "tariffs": []
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "utility_meter",
+      "title": "HP energy by mode",
+      "entry_id": "01KWA95PP7JSBH7RD27HFH1XVX",
+      "options": {
+        "always_available": false,
+        "cycle": "none",
+        "delta_values": false,
+        "name": "HP energy by mode",
+        "net_consumption": false,
+        "offset": 0.0,
+        "periodically_resetting": true,
+        "source": "sensor.heat_pump_engergy_used",
+        "tariffs": [
+          "heating",
+          "cooling",
+          "dhw",
+          "other"
+        ]
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "utility_meter",
+      "title": "Venus Daily Grid In",
+      "entry_id": "01KW4TVV5VYYKE0N6FE6WEXQ2P",
+      "options": {
+        "always_available": false,
+        "cycle": "daily",
+        "delta_values": false,
+        "name": "Venus Daily Grid In",
+        "net_consumption": false,
+        "offset": 0.0,
+        "periodically_resetting": true,
+        "source": "sensor.marstek_venus_modbus_total_charging_energy",
+        "tariffs": []
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "utility_meter",
+      "title": "Venus Daily Grid Out",
+      "entry_id": "01KW4TWNCCDRMXFSDD88NC8GCG",
+      "options": {
+        "always_available": false,
+        "cycle": "daily",
+        "delta_values": false,
+        "name": "Venus Daily Grid Out",
+        "net_consumption": false,
+        "offset": 0.0,
+        "periodically_resetting": true,
+        "source": "sensor.marstek_venus_modbus_total_discharging_energy",
+        "tariffs": []
+      },
+      "data": {},
+      "disabled_by": null
+    }
+  ]
+}

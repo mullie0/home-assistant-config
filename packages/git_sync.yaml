@@ -1,0 +1,45 @@
+###############################################################################
+# GIT SYNC: copy changes made in the Home Assistant screens to GitHub
+# Runs tools/ha_git_sync.py every night at 03:15 and when you run the script
+# "Sync to GitHub now". It writes a readable copy of dashboards, helpers, areas
+# etc. to ui-snapshot/, commits that plus automations/scripts/scenes, and pushes
+# to the GitHub branch "from-ha" (merged into main automatically by GitHub).
+# It never pulls: changes from GitHub still arrive only via the Git pull app.
+# Needs github_sync_token in secrets.yaml.
+###############################################################################
+
+shell_command:
+  git_sync: "python3 /config/tools/ha_git_sync.py"
+
+script:
+  git_sync_now:
+    alias: Sync to GitHub now
+    icon: mdi:source-branch-sync
+    mode: single
+    sequence:
+      - action: shell_command.git_sync
+        response_variable: result
+      - if:
+          - condition: template
+            value_template: "{{ result.returncode != 0 }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: git_sync
+              title: GitHub sync failed
+              message: "{{ result.stdout }}"
+        else:
+          - action: persistent_notification.dismiss
+            data:
+              notification_id: git_sync
+
+automation:
+  - id: git_sync_nightly
+    alias: GitHub sync (nightly)
+    description: Copies UI changes to GitHub every night. See packages/git_sync.yaml.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "03:15:00"
+    actions:
+      - action: script.git_sync_now

@@ -9,3 +9,4 @@ Short log of changes to Home Assistant and to these notes. Newest first.
 - 2026-12-21: Added 2026-12-21-health-review.md (12 findings from a read-only health review).
 - 2026-12-21: Added 2026-12-21-lean-setup-review.md and 2026-12-21-heating-coasting-review.md (read-only reviews).
 - 2026-12-21: Added history/2026-07-20-github-repo-and-docs-planning.md (summary of the July 2026 planning chat).
+- 2026-12-21: AppDaemon apps served from git (appdaemon-live/apps); runtime JSON moved to add-on folder; added 2027 shadow planner venus_lp_2027 (no battery control).

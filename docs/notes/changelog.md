@@ -1,2 +1,11 @@
+# Changelog
+
+Short log of changes to Home Assistant and to these notes. Newest first.
 
 - 2026-12-21: Added notes/2026-12-21-light-reconciliation.md (48 h reconciliation of lights vs wall switches, motion sensors and app commands; read-only).
+- 2026-12-21: Kitchen Spots helper now points at the Zigbee kitchen group `light.silicon_labs_ezsp_lights_kitchen_ceiling` (was six individual bulbs; now also includes the kitchen light strip).
+- 2026-12-21: Added battery-inventory.md (battery levels, types and shopping list; read-only).
+- 2026-12-21: Added zigbee-inventory.md (82 devices, 11 offline; Zigbee groups vs Home Assistant light groups; read-only).
+- 2026-12-21: Added 2026-12-21-health-review.md (12 findings from a read-only health review).
+- 2026-12-21: Added 2026-12-21-lean-setup-review.md and 2026-12-21-heating-coasting-review.md (read-only reviews).
+- 2026-12-21: Added history/2026-07-20-github-repo-and-docs-planning.md (summary of the July 2026 planning chat).

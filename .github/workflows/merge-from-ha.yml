@@ -1,0 +1,49 @@
+# When Home Assistant pushes its UI changes to the "from-ha" branch, merge them
+# into main. If they don't merge cleanly (someone changed the same lines on
+# main), open a pull request instead so a person can sort it out.
+name: Merge changes from Home Assistant
+
+on:
+  push:
+    branches: [from-ha]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: merge-from-ha
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge from-ha into main
+        id: merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin from-ha
+          if git merge --no-edit origin/from-ha; then
+            git push origin main
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          else
+            git merge --abort
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open a pull request when it doesn't merge cleanly
+        if: steps.merge.outputs.merged == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list --head from-ha --base main --state open --json number --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh pr create --head from-ha --base main \
+              --title "Changes from Home Assistant need a manual merge" \
+              --body "Home Assistant pushed UI changes that clash with main. Merge by hand."
+          fi

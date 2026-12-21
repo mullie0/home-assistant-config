@@ -2,6 +2,7 @@
 
 Short log of changes to Home Assistant and to these notes. Newest first.
 
+- 2026-12-21: Nightly GitHub sync (packages/git_sync.yaml, tools/ha_git_sync.py): readable copy of UI-made config in ui-snapshot/, UI edits pushed to branch from-ha and merged by a GitHub Action.
 - 2026-12-21: Added notes/2026-12-21-light-reconciliation.md (48 h reconciliation of lights vs wall switches, motion sensors and app commands; read-only).
 - 2026-12-21: Kitchen Spots helper now points at the Zigbee kitchen group `light.silicon_labs_ezsp_lights_kitchen_ceiling` (was six individual bulbs; now also includes the kitchen light strip).
 - 2026-12-21: Added battery-inventory.md (battery levels, types and shopping list; read-only).

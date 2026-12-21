@@ -1,0 +1,128 @@
+# Add this block to your existing AppDaemon apps.yaml
+# (HA add-on default location: /addon_configs/<appdaemon-slug>/apps/apps.yaml
+#  older installs: /config/appdaemon/apps/apps.yaml)
+#
+# The HA connection (URL + long-lived token) is configured once in
+# appdaemon.yaml under the HASS plugin, NOT here. See README_venus_lp.md.
+
+venus_lp:
+  module: venus_lp
+  class: VenusLP
+
+  # Use the merged EPEX + Nord Pool sensor so the optimizer sees tomorrow's
+  # prices even before the EPEX day-ahead auction clears.
+  price_entity: sensor.merged_power_price
+
+  # --- Modbus-migration entity map (2026-07-19) ---
+  # The venus_e_3_0_* entities are GONE since the Modbus migration. They are set
+  # explicitly here rather than left to defaults so a future rename fails visibly
+  # (the app now logs "CONFIG ERROR: ... do not resolve" at startup).
+  soc_entity: sensor.marstek_venus_modbus_battery_soc
+  power_entity: sensor.marstek_venus_modbus_battery_power
+  temp_entity: sensor.marstek_venus_modbus_internal_temperature
+
+  # AC-side cumulative energy counters driving the efficiency fit. These were still
+  # pointing at the dead venus_e_3_0_* names, so the fit read an empty series and
+  # skipped nightly for two weeks -- charge/discharge efficiency never left its prior.
+  # NOTE: these are kWh; the old ones were Wh. The app now reads
+  # unit_of_measurement instead of assuming, so the scale can't silently break again.
+  grid_in_entity: sensor.marstek_venus_modbus_total_charging_energy
+  grid_out_entity: sensor.marstek_venus_modbus_total_discharging_energy
+
+  # --- power gears (2026-08-04): boundaries moved 800/1500 -> 900/1600 ---
+  # The actuator's workhorse setpoints plateau at ~797 W and ~1495 W (5-min AC
+  # power statistics). With the old 800/1500 boundaries those setpoints sat ON
+  # the gear lines, so measurement wobble scattered their energy across two
+  # gears and polluted the per-gear attribution in the calibration fit. 900/1600
+  # puts both setpoints safely inside their gear and matches the dashboard.
+  level1_w: 900
+  level2_w: 1600
+
+  # --- per-gear efficiency PRIOR (2026-08-04): measured, replaces -3pp/-6pp ---
+  # Old assumption was monotonic decay ("faster = lower, I^2R"): 0.0,-0.03,-0.06.
+  # Measured AC-vs-DC power on steady plateaus says the conversion curve PEAKS
+  # at the mid gear and holds ~flat at full (fixed inverter losses dominate at
+  # low power): charge 94.7 / 96.0 / 95.9 %, discharge 91.7 / 92.5 / 92.1 %.
+  # These offsets encode that shape (avg of charge/discharge deltas vs slow).
+  # The ridge fit refines each gear from real data as throughput accrues.
+  eff_gear_offsets: "0.0,0.008,0.004"
+
+  # --- all optional; shown with their defaults ---
+  # plan_entity: sensor.venus_lp_plan
+  # interval: 900            # receding-horizon re-solve cadence, seconds
+
+  # entities the solver reads live each solve (override only if you renamed them):
+  # charge_power_entity: input_number.venus_charge_power
+  # discharge_power_entity: input_number.venus_discharge_power
+  # reserve_soc_entity: input_number.venus_reserve_soc
+  # throughput_penalty_entity: input_number.venus_throughput_penalty
+  # terminal_value_entity: input_number.venus_terminal_value
+  # temp_max_entity: input_number.venus_temp_max
+
+  # --- thermal-state model ---
+  # Temperature is simulated over the horizon and held under venus_temp_max.
+  # Heat per kWh is convex (fast power is hotter) so the optimizer prefers
+  # smooth/slow power; cooling pulls temp toward ambient each slot.
+  # (Heat stays convex even though EFFICIENCY peaks at mid gear -- resistive
+  # heating genuinely grows ~power^2; efficiency is dominated by the inverter's
+  # fixed losses at the bottom end. Separate knobs.)
+  # The heat magnitude (alpha), cooling rate and ambient AUTO-RECALIBRATE daily
+  # from recorder history; the values below are just starting points / overrides.
+  # heat_c_per_kwh: 2.0           # avg heat per kWh throughput (alpha, auto-calibrated)
+  # gentle_penalty_entity: input_number.venus_gentle_power_penalty
+  # heat_factors: "0.4,1.0,1.75"  # per-gear heat = factor*alpha (ascending = convex);
+  #                               # keep 3 values to match the 3 gears. NOTE: fitted
+  #                               # against the old 800/1500 boundaries; close enough
+  #                               # for 900/1600, and alpha auto-recalibrates anyway.
+  # cool_beta_per_slot: 0.04      # cooling fraction toward ambient per 15-min slot
+  # ambient_c: 32.0              # ambient/floor temperature (deg C)
+  # temp_slack_penalty: 80.0      # EUR per deg C of ceiling overshoot (keeps solve feasible)
+
+  # --- per-gear charge & discharge efficiency (separate) ---
+  # charge_eff and discharge_eff are the gentle-gear anchors; round-trip = their
+  # product. Both AUTO-RECALIBRATE daily by least-squares on the per-hour energy
+  # balance  dStored_h = ceff*gridin_h - (1/deff)*gridout_h, which separates the
+  # two sides. Faster gears carry the measured eff_gear_offsets premium until
+  # they have enough real throughput to be fitted from data directly.
+  # charge_eff: 0.96              # starting charge anchor (auto-calibrated)
+  # discharge_eff: 0.96           # starting discharge anchor (auto-calibrated)
+  # --- per-gear efficiency fitting (mid/full become empirical as data accrues) ---
+  # Each gear's efficiency is fitted from history by splitting metered import/export
+  # across the gears actually run (via the battery-power integral) and regressing the
+  # energy balance, regularized toward the eff_gear_offsets prior. A gear stays on the
+  # assumption until it has real throughput; it switches to data-driven automatically.
+  # Fitted gears are kept in a SANITY BAND around the calibrated slow anchor
+  # (not forced monotonic -- mid can legitimately beat slow):
+  # gear_band_lo: 0.05            # fitted gear >= anchor - 5 pp
+  # gear_band_hi: 0.02            # fitted gear <= anchor + 2 pp
+  # calib_gear_prior_kwh: 6.0     # ridge strength (kWh) pulling a sparse gear to prior
+  # calib_gear_min_kwh: 5.0       # throughput before a gear is flagged "measured"
+
+  # --- auto-recalibration (daily 03:30 + ~90s after start) ---
+  # calib_enabled: true
+  # calib_days: 10                # history window to fit over
+  # calib_smoothing: 0.5          # 0..1 blend per run (0.5 = move halfway each day)
+
+
+# Merged future-price sensor: EPEX (primary, tax/VAT-inclusive) + Nord Pool
+# (fills missing future slots, converted to the EPEX total basis). Publishes
+# sensor.merged_power_price in EPEX format.
+venus_price_merge:
+  module: venus_price_merge
+  class: VenusPriceMerge
+
+  # --- all optional; shown with their defaults ---
+  # epex_entity: sensor.epex_spot_data_total_price
+  # nordpool_entity: sensor.nord_pool_nl_prices
+  # out_entity: sensor.merged_power_price
+  # interval: 300            # rebuild cadence, seconds
+  # fit_cache_path: <app dir>/venus_price_fit.json   # last good EPEX fit, survives restarts
+  #
+  # Fallback used ONLY when there's no EPEX overlap to fit (e.g. EPEX/ENTSO-E outage).
+  # Built from the real NL tax components so Nord-Pool-filled slots still carry tax:
+  #   total = (1+vat)*spot + [(1+vat)*energy_tax + supplier_markup]
+  # UPDATE energy_tax each year (energiebelasting is set annually).
+  # vat_rate: 0.21                      # 21% BTW
+  # energy_tax_per_kwh: 0.1108          # energiebelasting, excl VAT, <10 MWh tier
+  # supplier_markup_incl_vat: 0.0339    # inkoopvergoeding, incl VAT
+  # fallback_a / fallback_b: override the computed A/B directly (else derived above)

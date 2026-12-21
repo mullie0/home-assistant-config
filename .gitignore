@@ -58,3 +58,4 @@ www/
 tts/
 image/
 zigbee.db*
+appdaemon-live/apps/hello.py

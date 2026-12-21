@@ -9,7 +9,7 @@ it happily discharges 2.5 kW into the grid in the evening. In 2027 that loses mo
 What this app does
 - Solves an LP every 15 min over all known quarter-hours with TWO price vectors:
   import price and export (feed-in) price, plus a forecast of the house's net load
-  (house use minus solar, battery excluded).
+  (true house use minus solar; the battery's own flow is taken out).
 - Decision per slot: grid import, grid export, battery charge, battery discharge.
   Balance:  import - export = net_load + charge - discharge
 - By default the battery may only discharge up to the forecast net load
@@ -62,6 +62,9 @@ class VenusLP2027(hass.Hass):
         self.cap_entity = a.get("capacity_entity", "sensor.marstek_venus_modbus_battery_total_energy")
         self.house_entity = a.get("house_power_entity", "sensor.house_power_usage")
         self.solar_entity = a.get("solar_power_entity", "sensor.total_solar")
+        # sensor.house_power_usage = grid + solar, so the battery is hidden in it.
+        # Marstek AC power is +discharge / -charge; adding it back gives the true house load.
+        self.batt_ac_entity = a.get("battery_ac_power_entity", "sensor.marstek_venus_modbus_ac_power")
         self.live_plan_entity = a.get("live_plan_entity", "sensor.venus_lp_plan")
         self.plan_entity = a.get("plan_entity", "sensor.venus_lp_plan_2027")
 
@@ -125,6 +128,7 @@ class VenusLP2027(hass.Hass):
     def sample(self, kwargs):
         house = self.num(self.house_entity, float("nan"))
         solar = self.num(self.solar_entity, 0.0)
+        batt_ac = self.num(self.batt_ac_entity, 0.0)
         if house != house:  # NaN: house sensor unavailable
             return
         key = self.slot_key(datetime.now(timezone.utc))
@@ -136,7 +140,7 @@ class VenusLP2027(hass.Hass):
                 self.log("could not save load history: %s", ex, level="WARNING")
         if self.acc["slot"] != key:
             self.acc = {"slot": key, "sum": 0.0, "n": 0}
-        self.acc["sum"] += (house - solar) / 1000.0   # kW, battery excluded
+        self.acc["sum"] += (house + batt_ac - solar) / 1000.0   # kW, battery excluded
         self.acc["n"] += 1
 
     def forecast_net_load(self, starts):

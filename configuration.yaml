@@ -43,6 +43,7 @@ recorder:
     entity_globs:
       - sensor.epex_spot*    # energy prices: long-term data lives in InfluxDB
       - sensor.nord_pool*
+      - sensor.power_price_*  # 2027 price series: big "data" attributes, rebuilt every 15 min
       - sensor.*_firmware*
       - sensor.*_signal_*    # radio / Wi-Fi signal noise
       - sensor.*_rssi*

@@ -199,7 +199,7 @@
   use_blueprint:
     path: luka6000/PlayMusicTag.yaml
     input:
-      reader_id: 8417d83a2585a305dd10620462e789d1
+      reader_id: 33446e89edf2640744123132d01d22f7
       player: media_player.sonos_move
 - id: '1714042257118'
   alias: Lights Master Bedroom
@@ -556,20 +556,6 @@
       seconds: 15
   mode: single
   max_exceeded: silent
-- id: '1744133725991'
-  alias: Turn tv off
-  description: ''
-  triggers: []
-  conditions: []
-  actions:
-  - action: media_player.turn_off
-    metadata: {}
-    data: {}
-    target:
-      device_id:
-      - c0cfbc7df6d904666e7365cf2d70f4ef
-      - 1d07bb9d65bb5b7a11cc95e4f0e97702
-  mode: single
 - id: '1745668533827'
   alias: V1 turn solar panels off
   description: ''

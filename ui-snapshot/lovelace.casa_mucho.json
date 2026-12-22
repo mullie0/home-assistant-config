@@ -2968,7 +2968,7 @@
                     {
                       "type": "button",
                       "name": "OPNsense",
-                      "icon": "mdi:firewall",
+                      "icon": "mdi:wall-fire",
                       "tap_action": {
                         "action": "url",
                         "url_path": "https://192.168.1.1"
@@ -3180,8 +3180,12 @@
                   "icon": "mdi:play-speed",
                   "tap_action": {
                     "action": "perform-action",
-                    "perform_action": "speedtestdotnet.speedtest",
-                    "target": {}
+                    "data": {
+                      "entity_id": [
+                        "sensor.speedtest_download"
+                      ]
+                    },
+                    "perform_action": "homeassistant.update_entity"
                   }
                 }
               ]

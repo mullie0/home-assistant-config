@@ -4,9 +4,9 @@ turn_off_tv:
     metadata: {}
     data: {}
     target:
-      device_id:
-      - c0cfbc7df6d904666e7365cf2d70f4ef
-      - 1d07bb9d65bb5b7a11cc95e4f0e97702
+      entity_id:
+      - media_player.lg_webos_tv_ef9509
+      - media_player.living_room_2
   alias: Turn off TV
   description: ''
 turn_off_lights_living:
@@ -29,134 +29,19 @@ write_card:
       music_url: https://open.spotify.com/track/2qQt0QeoBY2WR3N9C3aEew?si=97cc9a1d2fca4cf0
   alias: write card
   description: ''
-white_light_disco:
-  alias: White-Light Disco MAX
-  sequence:
-  - repeat:
-      count: 100
-      sequence:
-      - choose:
-        - conditions:
-          - condition: template
-            value_template: '{{ range(0, 2) | random == 0 }}'
-          sequence:
-          - target:
-              device_id:
-              - 352daed29d1eeae1e5c44e18d97496e6
-              - 199079e7f79abdbf31ea19e768baf617
-              - c38119a74d3325ecd11f7cf9dbb3ecde
-            action: light.turn_off
-      - data:
-          brightness: '{{ [1, 50, 128, 200, 255] | random }}'
-          color_temp: '{{ range(200, 400) | random }}'
-        target:
-          device_id:
-          - 352daed29d1eeae1e5c44e18d97496e6
-          - 199079e7f79abdbf31ea19e768baf617
-          - c38119a74d3325ecd11f7cf9dbb3ecde
-          - 9907e10882570b9a262037ef7bf1f83f
-          - 7fdaf4f0cdaf6ad4a999b58be7e265d4
-          - de5a34b0aa96bf3f4185a43d82302034
-          - b8e023eb35accac22690942baf657589
-          - 8261e42a5c12cb88840517fcbbaa3cbf
-          - 05750834a3701377f5e4d29481126728
-          - fb6fa93b8430ddf4ef92779d545dc236
-          - b8288177201ad6688ba9a5a08fbcb409
-          - 45d2efdb542e0a9a0bfc355c153268e4
-          - fdaa04f0bd4872f7c6206c0ad8a81374
-          - bd96909e234cee5129c5a543f7e93d7b
-          - e4495bd3b43f972ee1944ba3ca9168f1
-          - f41bc637b73c1838edc6b5645c4d0616
-          - 1f1f56d107fbdc111e3773eae4a8914e
-          - 147ac31a4af1ac7ecaf4fdacaa68b6ce
-          - ad46b86c693367690400e257e258feb0
-        action: light.turn_on
-      - delay: '00:00:00.5'
-  mode: single
-dramatic_flash_disco:
-  alias: Ultra-Dramatic Flash Attack
-  sequence:
-  - repeat:
-      count: 50
-      sequence:
-      - choose:
-        - conditions:
-          - condition: template
-            value_template: '{{ range(0, 3) | random == 0 }}'
-          sequence:
-          - target:
-              device_id:
-              - 352daed29d1eeae1e5c44e18d97496e6
-              - 199079e7f79abdbf31ea19e768baf617
-              - c38119a74d3325ecd11f7cf9dbb3ecde
-            action: light.turn_off
-      - data:
-          brightness: '{{ [20, 100, 255] | random }}'
-          color_temp: '{{ range(200, 400) | random }}'
-        target:
-          device_id:
-          - 352daed29d1eeae1e5c44e18d97496e6
-          - 199079e7f79abdbf31ea19e768baf617
-          - c38119a74d3325ecd11f7cf9dbb3ecde
-          - 9907e10882570b9a262037ef7bf1f83f
-          - 7fdaf4f0cdaf6ad4a999b58be7e265d4
-          - de5a34b0aa96bf3f4185a43d82302034
-          - b8e023eb35accac22690942baf657589
-          - 8261e42a5c12cb88840517fcbbaa3cbf
-          - 05750834a3701377f5e4d29481126728
-          - fb6fa93b8430ddf4ef92779d545dc236
-          - b8288177201ad6688ba9a5a08fbcb409
-          - 45d2efdb542e0a9a0bfc355c153268e4
-          - fdaa04f0bd4872f7c6206c0ad8a81374
-          - bd96909e234cee5129c5a543f7e93d7b
-          - e4495bd3b43f972ee1944ba3ca9168f1
-          - f41bc637b73c1838edc6b5645c4d0616
-          - 1f1f56d107fbdc111e3773eae4a8914e
-          - 147ac31a4af1ac7ecaf4fdacaa68b6ce
-          - ad46b86c693367690400e257e258feb0
-        action: light.turn_on
-      - delay: '00:00:00.15'
-      - target:
-          device_id:
-          - 352daed29d1eeae1e5c44e18d97496e6
-          - 199079e7f79abdbf31ea19e768baf617
-          - c38119a74d3325ecd11f7cf9dbb3ecde
-          - 9907e10882570b9a262037ef7bf1f83f
-          - 7fdaf4f0cdaf6ad4a999b58be7e265d4
-          - de5a34b0aa96bf3f4185a43d82302034
-          - b8e023eb35accac22690942baf657589
-          - 8261e42a5c12cb88840517fcbbaa3cbf
-          - 05750834a3701377f5e4d29481126728
-          - fb6fa93b8430ddf4ef92779d545dc236
-          - b8288177201ad6688ba9a5a08fbcb409
-          - 45d2efdb542e0a9a0bfc355c153268e4
-          - fdaa04f0bd4872f7c6206c0ad8a81374
-          - bd96909e234cee5129c5a543f7e93d7b
-          - e4495bd3b43f972ee1944ba3ca9168f1
-          - f41bc637b73c1838edc6b5645c4d0616
-          - 1f1f56d107fbdc111e3773eae4a8914e
-          - 147ac31a4af1ac7ecaf4fdacaa68b6ce
-          - ad46b86c693367690400e257e258feb0
-        action: light.turn_off
-      - delay: '00:00:00.1'
-  mode: single
 bathroom_heater:
   sequence:
-  - type: turn_on
-    device_id: 0591a5489591bfa3aabef3565467f2f0
-    entity_id: 9256c91894a0ccd8b806a85ea08a01ea
-    domain: switch
+  - action: switch.turn_on
+    target:
+      entity_id: switch.shelly_pc
   - delay:
       hours: 0
       minutes: 15
       seconds: 0
       milliseconds: 0
-  - type: turn_off
-    device_id: 0591a5489591bfa3aabef3565467f2f0
-    entity_id: 9256c91894a0ccd8b806a85ea08a01ea
-    domain: switch
-    metadata:
-      secondary: false
+  - action: switch.turn_off
+    target:
+      entity_id: switch.shelly_pc
   alias: Bathroom Heater
   description: ''
 test_talk:
@@ -315,11 +200,11 @@ cooling_start:
       - climate.bedroom1
       - climate.bedroom2
       - climate.ground_floor_2
-  - device_id: cd5f144c77ad706c46d53b3a717901f8
-    domain: select
-    entity_id: b6dfd7140fe304f367c1fdca1f9adbb2
-    type: select_option
-    option: Cooling
+  - action: select.select_option
+    target:
+      entity_id: select.heat_pump_v2_operation_mode
+    data:
+      option: Cooling
   - delay:
       seconds: 10
   - action: number.set_value
@@ -333,35 +218,34 @@ cooling_start:
     device_id: da622eb4625665626ff0ef907fdc3008
     entity_id: 2aa4cd4f527e0b3d9967bb7b4d043281
     domain: light
-  - device_id: cd5f144c77ad706c46d53b3a717901f8
-    domain: select
-    entity_id: 8dd36364b4c66511ed246cb444031d56
-    type: select_option
-    option: Water inlet temp. control
+  - action: select.select_option
+    target:
+      entity_id: select.heat_pump_v2_control_method
+    data:
+      option: Water inlet temp. control
 cooling_stop:
   alias: Cooling – stop
   icon: mdi:fire
   mode: single
   sequence:
-  - device_id: cd5f144c77ad706c46d53b3a717901f8
-    domain: number
-    entity_id: 44b9bdc159a5dba6dd2eae1e04639046
-    type: set_value
-    value: 30
-  - device_id: cd5f144c77ad706c46d53b3a717901f8
-    domain: select
-    entity_id: b6dfd7140fe304f367c1fdca1f9adbb2
-    type: select_option
-    option: Heating
-  - device_id: cd5f144c77ad706c46d53b3a717901f8
-    domain: select
-    entity_id: 8dd36364b4c66511ed246cb444031d56
-    type: select_option
-    option: Water inlet temp. control
-  - type: turn_off
-    device_id: cd5f144c77ad706c46d53b3a717901f8
-    entity_id: 155ac8537aa26fa75345af9c53c79351
-    domain: switch
+  - action: number.set_value
+    target:
+      entity_id: number.heat_pump_v2_target_temperature
+    data:
+      value: 30
+  - action: select.select_option
+    target:
+      entity_id: select.heat_pump_v2_operation_mode
+    data:
+      option: Heating
+  - action: select.select_option
+    target:
+      entity_id: select.heat_pump_v2_control_method
+    data:
+      option: Water inlet temp. control
+  - action: switch.turn_off
+    target:
+      entity_id: switch.heat_pump_v2_hp_on_off
 holiday_mode_start:
   alias: Holiday Mode - Start
   icon: mdi:palm-tree

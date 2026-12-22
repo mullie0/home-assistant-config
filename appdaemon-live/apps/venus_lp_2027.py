@@ -315,12 +315,21 @@ class VenusLP2027(hass.Hass):
                     "temp_c": round(float(temp[i]), 1),
                 })
 
-            # Same horizon, same 2027 prices, three strategies.
+            # Same horizon, same 2027 prices, three strategies. Grid cost alone
+            # ignores what is left in the battery at the horizon end, so each
+            # strategy is credited for its end SoC (vs soc0) at the same value
+            # the LP uses: tv = median import price * discharge eff.
+            tv = float(np.median(pi)) * deff
             zero = np.zeros(len(starts))
-            cost_none = self.grid_cost(pi, pe, L, zero, zero)
-            cost_2027 = self.grid_cost(pi, pe, L, c, d)
             lc, ld = self.live_plan_vectors(starts)
-            cost_live = self.grid_cost(pi, pe, L, lc, ld)
+            end_2027 = float(soc[-1])
+            end_live = float(np.clip(soc0 + np.sum(ceff * lc - ld / deff), 0.0, cap))
+            grid_none = self.grid_cost(pi, pe, L, zero, zero)
+            grid_2027 = self.grid_cost(pi, pe, L, c, d)
+            grid_live = self.grid_cost(pi, pe, L, lc, ld)
+            cost_none = grid_none
+            cost_2027 = grid_2027 - tv * (end_2027 - soc0)
+            cost_live = grid_live - tv * (end_live - soc0)
             batt_to_grid_live = float(np.sum(np.maximum(ld - np.maximum(L, 0), 0)))
 
             self.set_state(self.plan_entity, state=plan[0]["action"], attributes={
@@ -332,6 +341,11 @@ class VenusLP2027(hass.Hass):
                 "horizon_slots": len(plan),
                 "export_allowed": export_ok,
                 "export_price_entity": self.export_entity,
+                "grid_cost_2027_plan_eur": round(grid_2027, 2),
+                "grid_cost_live_plan_eur": round(grid_live, 2),
+                "end_soc_2027_pct": round(end_2027 / cap * 100.0, 1),
+                "end_soc_live_pct": round(end_live / cap * 100.0, 1),
+                "stored_value_eur_per_kwh": round(tv, 4),
                 "cost_no_battery_eur": round(cost_none, 2),
                 "cost_2027_plan_eur": round(cost_2027, 2),
                 "cost_live_plan_eur": round(cost_live, 2),
@@ -341,7 +355,7 @@ class VenusLP2027(hass.Hass):
                 "note": "shadow mode: does not control the battery",
                 "solved_at": datetime.now(timezone.utc).isoformat(),
             })
-            self.log("LP2027 solved: now=%s slots=%d cost none/live/2027 = %.2f/%.2f/%.2f EUR",
+            self.log("LP2027 solved: now=%s slots=%d cost none/live/2027 = %.2f/%.2f/%.2f EUR (end-SoC adjusted)",
                      plan[0]["action"], len(plan), cost_none, cost_live, cost_2027)
         except Exception as ex:  # noqa: BLE001
             self.log("LP2027 solve failed: %s", ex, level="ERROR")

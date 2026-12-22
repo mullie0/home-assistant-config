@@ -4046,3 +4046,113 @@
       target:
         entity_id: '{{ targets }}'
   mode: single
+- id: '1797870087956'
+  alias: 'Maintenance: battery to-do items'
+  description: 'Once a day, adds a ''Battery: <device>'' item to the Home assistant
+    to-do list for every sensor labelled ''Battery watch'' that is below 15% or has
+    been offline for more than a day. Skips devices that already have an open item.'
+  triggers:
+  - at: 09:00:00
+    trigger: time
+  conditions: []
+  actions:
+  - action: todo.get_items
+    data:
+      status: needs_action
+    response_variable: todo
+    target:
+      entity_id: todo.home_assistant
+  - variables:
+      needed: '{% set ns = namespace(out=[]) %}{% for e in label_entities(''battery_watch'')
+        %}{% set s = states[e] %}{% if s is not none %}{% set name = s.name | replace(''
+        Battery'', '''') | trim %}{% if s.state in [''unavailable'',''unknown''] and
+        (now() - s.last_changed).total_seconds() > 86400 %}{% set ns.out = ns.out
+        + [{''name'': name, ''why'': ''offline for more than a day''}] %}{% elif is_number(s.state)
+        and s.state | float < 15 %}{% set ns.out = ns.out + [{''name'': name, ''why'':
+        ''battery at '' ~ (s.state | float | round(0) | int) ~ ''%''}] %}{% endif
+        %}{% endif %}{% endfor %}{{ ns.out }}'
+      open_items: '{{ todo[''todo.home_assistant''][''items''] | map(attribute=''summary'')
+        | join(''
+
+        '') }}'
+  - repeat:
+      for_each: '{{ needed }}'
+      sequence:
+      - if:
+        - condition: template
+          value_template: '{{ (''Battery: '' ~ repeat.item.name) not in open_items
+            }}'
+        then:
+        - action: todo.add_item
+          data:
+            description: Added automatically on {{ now().strftime('%d %b') }}.
+            item: 'Battery: {{ repeat.item.name }} ({{ repeat.item.why }})'
+          target:
+            entity_id: todo.home_assistant
+  mode: single
+- id: '1797870226786'
+  alias: 'Maintenance: tick off fixed batteries'
+  description: 'Ticks off a ''Battery: <device>'' item on the Home assistant to-do
+    list when that device''s battery comes back at 50% or more: it rose from below
+    50%, jumped by 20+ points, or came back after more than an hour offline. Ignores
+    the brief unavailable blip of an HA restart. Keep this entity list in step with
+    the ''Battery watch'' label.'
+  triggers:
+  - entity_id:
+    - sensor.backdoor_battery
+    - sensor.frontdoor_battery
+    - sensor.switch_toilet_battery
+    - sensor.switch_living_battery
+    - sensor.motion_toilet_battery
+    - sensor.switch_overloop1_battery
+    - sensor.thermometer_bedroom3_battery
+    - sensor.door_backdoor_battery
+    - sensor.switch_playroom_battery_2
+    - sensor.switch_bathroom_battery_2
+    - sensor.switch_temp_battery
+    - sensor.switch_living_kitchen_living_battery_2
+    - sensor.switch_dining_battery_2
+    - sensor.thermometre_bedroom1_battery
+    - sensor.thermometer_bathroom_battery
+    - sensor.switch_master_bedroom_battery_2
+    - sensor.motion_bathroom_battery
+    - sensor.motion_technical_closet_battery
+    - sensor.motion_tv_corner_battery
+    - sensor.temperature_office_battery
+    - sensor.thermo_garage_battery
+    - sensor.thermo_lili_new_battery
+    - sensor.hallway_switch_1_battery
+    - sensor.hallway_switch_2_battery
+    - sensor.switch_overloop2_battery
+    - sensor.switch_overloop_zolder_battery
+    - sensor.thermometer_living_battery
+    trigger: state
+  conditions:
+  - condition: template
+    value_template: '{% set f = trigger.from_state %}{% set t = trigger.to_state %}{%
+      if f is none or t is none or not is_number(t.state) or t.state | float < 50
+      %}false{% elif is_number(f.state) %}{{ f.state | float < 50 or (t.state | float
+      - f.state | float) >= 20 }}{% else %}{{ f.state in [''unavailable'', ''unknown'']
+      and (t.last_changed - f.last_changed).total_seconds() > 3600 }}{% endif %}'
+  actions:
+  - variables:
+      key: 'Battery: {{ trigger.to_state.name | replace('' Battery'', '''') | trim
+        }}'
+  - action: todo.get_items
+    data:
+      status: needs_action
+    response_variable: todo
+    target:
+      entity_id: todo.home_assistant
+  - repeat:
+      for_each: '{% set ns = namespace(u=[]) %}{% for i in todo[''todo.home_assistant''][''items'']
+        if key in i.summary %}{% set ns.u = ns.u + [i.uid] %}{% endfor %}{{ ns.u }}'
+      sequence:
+      - action: todo.update_item
+        data:
+          item: '{{ repeat.item }}'
+          status: completed
+        target:
+          entity_id: todo.home_assistant
+  max: 30
+  mode: queued

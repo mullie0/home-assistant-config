@@ -5538,6 +5538,34 @@
                 {
                   "badges": [
                     {
+                      "color": "orange",
+                      "entity": "todo.home_assistant",
+                      "show_state": true,
+                      "type": "entity"
+                    }
+                  ],
+                  "heading": "Home maintenance",
+                  "heading_style": "title",
+                  "icon": "mdi:wrench-clock",
+                  "type": "heading"
+                },
+                {
+                  "entity": "todo.home_assistant",
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": "auto"
+                  },
+                  "hide_completed": true,
+                  "type": "todo-list"
+                }
+              ],
+              "type": "grid"
+            },
+            {
+              "cards": [
+                {
+                  "badges": [
+                    {
                       "color": "state",
                       "entity": "binary_sensor.heat_pump_v2_compressor_running",
                       "show_state": true,

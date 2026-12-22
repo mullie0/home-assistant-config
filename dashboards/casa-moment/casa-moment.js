@@ -88,6 +88,7 @@ h1{font-size:36px;font-weight:700;letter-spacing:-.7px;line-height:1.1}h2{font-s
 .warm{display:flex;gap:12px;align-items:center;font-size:15px;padding:4px}.warm>div{flex:1;height:44px;position:relative;touch-action:pan-y;cursor:pointer}.warm>div:before{content:"";position:absolute;inset:7px 0;border-radius:15px;background:linear-gradient(90deg,#FF9A3C,#FFE2B0,#E9F1FF)}.warm i{position:absolute;top:4px;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:#fff;border:5px solid #FFC477}.warm.off{opacity:.45;pointer-events:none}
 .chk{display:flex;align-items:center;gap:16px;font-size:20px;padding:15px 2px;border-bottom:1px solid var(--track);width:100%}.chk b{font-weight:600}.chk span{margin-left:auto;opacity:.82;font-size:17px;text-align:right}.chk.no{opacity:.5}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 16px;border-radius:22px;background:var(--track);font-size:16px;font-weight:550;display:flex;align-items:center;gap:8px;max-width:100%}.chip.on{background:var(--fill);color:var(--fillfg)}.chip ha-icon{--mdc-icon-size:18px}
+.agenda{border:2px solid var(--track);border-radius:22px;padding:2px 14px}.ev{display:flex;align-items:center;gap:14px;padding:11px 0}.ev+.ev{border-top:2px solid var(--track)}.leaf{flex:none;width:48px;height:50px;border-radius:13px;background:var(--fg);color:var(--foot);display:grid;align-content:center;text-align:center;line-height:1.05;font-size:12.5px;font-weight:650}.leaf b{font-size:22px}.ev>div:last-child{min-width:0}.ev p{font-size:17px;font-weight:600}.ev span{font-size:15px;opacity:.86}
 .note{font-size:15px;opacity:.86;margin:0 4px}
 .slide{position:relative;height:96px;border-radius:48px;background:var(--acc);color:var(--accfg);touch-action:pan-y;display:grid;place-items:center;font-size:20px;font-weight:650;padding-left:80px;margin-top:8px}.knob{position:absolute;left:8px;top:8px;width:80px;height:80px;border-radius:50%;background:var(--fill);color:var(--fillfg);display:grid;place-items:center;transition:transform .25s}.drag .knob{transition:none}.knob ha-icon{--mdc-icon-size:32px}
 .np{display:flex;gap:14px;align-items:center}.np img,.np .art{width:76px;height:76px;border-radius:18px;object-fit:cover;background:var(--track);display:grid;place-items:center;flex:none}.np>div:last-child{min-width:0}.np b{display:block;font-size:18px}.np span{font-size:15px;opacity:.86}
@@ -230,7 +231,13 @@ class CasaMoment extends HTMLElement {
     const p = k.length ? Math.min(100, Math.max(0, (k.reduce((a, b) => a + b) / k.length - K0) / (K1 - K0) * 100)) : 0;
     return `<div class="warm ${k.length ? '' : 'off'}"><span>Warm</span><div data-s="warm" data-k="${g}" role="slider" tabindex="0" aria-label="Warm or cool light" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="left:calc(18px + (100% - 36px) * ${(p / 100).toFixed(3)})"></i></div><span>Cool</span></div>`;
   }
-  evRows(n) { return this.next(n).map(e => row('mdi:calendar-blank-outline', e.n, this.when(e))).join(''); }
+  evRows(n) { // a calendar page per appointment, in an outlined block, so it never looks like a button
+    const l = this.next(n).map(e => {
+      const d = e.s < day0(new Date()) ? new Date() : e.s, who = { lilian: 'Lili', isa: 'Isa' }[e.c];
+      return `<div class="ev"><div class="leaf" aria-hidden="true">${d.toLocaleDateString('en-GB', { weekday: 'short' })}<b>${d.getDate()}</b></div><div><p>${esc(e.n)}</p><span>${this.when(e)}${who ? `, ${who}` : ''}</span></div></div>`;
+    }).join('');
+    return l && `<div class="agenda">${l}</div>`;
+  }
   school() { const n = new Date(), e = this.ev.find(e => e.c === 'school' && e.s <= n && e.e > n); return e ? row('mdi:school-outline', 'School', e.n) : ''; }
   alertRows() { return this.alerts().map(a => row(...a)).join(''); }
   doorRow() { const u = this.doors(); return row(u.length ? 'mdi:lock-open-variant-outline' : 'mdi:lock-outline', 'Doors', !u.length ? 'Both locked' : u.length === 2 ? 'Both unlocked' : `${DOORS[u[0]]} is unlocked`); }

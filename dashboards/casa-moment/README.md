@@ -10,3 +10,6 @@ It sits next to the existing dashboards and replaces nothing.
 - Remove: delete the dashboard and that resource. Nothing else depends on it.
 
 Uses the existing scripts `light_toggle_warm`, `house_all_off`, `wtw_silence` and `wtw_silence_cancel`.
+
+When the person looking at the page is not at home (their `person.*` state), it shows the away view instead.
+If somebody else is home, the good night / close up slide is not offered. If nobody is, it lists what is still on or open.

@@ -13,3 +13,6 @@ Uses the existing scripts `light_toggle_warm`, `house_all_off`, `wtw_silence` an
 
 When the person looking at the page is not at home (their `person.*` state), it shows the away view instead.
 If somebody else is home, the good night / close up slide is not offered. If nobody is, it lists what is still on or open.
+
+Guest mode uses the helper `input_datetime.casa_guest_until` (made in the UI): guest mode is on while that time is in the future,
+so it always ends by itself. While on, "a guest" counts as somebody at home. Only this page reads it; no automation does yet.

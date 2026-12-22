@@ -29,6 +29,7 @@ const WX = { 'clear-night': 'clear', sunny: 'sunny', partlycloudy: 'partly cloud
 const MOMENTS = { morning: ['mdi:weather-sunset-up', 'Morning'], day: ['mdi:white-balance-sunny', 'Day'], evening: ['mdi:sofa', 'Evening'], night: ['mdi:weather-night', 'Night'] };
 const AWAY = ['mdi:map-marker-outline', 'Away from home'];
 const CAMS = { 'camera.doorcam': 'Front door', 'camera.backyard': 'Garden' };
+const GUEST = 'input_datetime.casa_guest_until';
 const TABS = { now: ['mdi:creation', 'Now'], rooms: ['mdi:lightbulb-group-outline', 'Rooms'], music: ['mdi:music', 'Music'], house: ['mdi:home-outline', 'House'] };
 const K0 = 2000, K1 = 5500, BAD = ['unavailable', 'unknown', undefined];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -143,7 +144,10 @@ class CasaMoment extends HTMLElement {
   lit(ks) { return ks.filter(k => this.room(k).on.length); }
   me() { return ['person.olivier', 'person.carla'].find(p => this.h.states[p]?.attributes.user_id === this.h.user?.id); } // whoever is looking at this page
   out() { const w = this.me() && this.v(this.me()); return !!w && w !== 'home' && !BAD.includes(w); }
-  others() { return ['person.olivier', 'person.carla'].filter(p => p !== this.me() && this.v(p) !== 'not_home' && (this.v(p) === 'home' || BAD.includes(this.v(p)))).map(p => p[7].toUpperCase() + p.slice(8)); } // no signal counts as home, to be safe
+  others() { return ['person.olivier', 'person.carla'].filter(p => p !== this.me() && this.v(p) !== 'not_home' && (this.v(p) === 'home' || BAD.includes(this.v(p)))).map(p => p[7].toUpperCase() + p.slice(8)).concat(this.guest() ? ['a guest'] : []); } // no signal counts as home, to be safe
+  guest() { const t = this.s(GUEST)?.attributes.timestamp * 1000; return t > Date.now() ? new Date(t) : null; } // guest mode ends by itself at this time
+  guestRow() { const g = this.guest(); return g ? row('mdi:account-group', 'Guest mode is on', `Until ${g.toLocaleDateString('en-GB', { weekday: 'long' })} ${hm(g)}`, btn('guest', 'Turn off', 'data-k="off"', 'pill soft')) : ''; }
+  guestPick() { return this.s(GUEST) && !this.guest() ? `<p class="note">Someone else in the house? Turn on guest mode:</p><div class="chips">${[['night', 'Until 06:00'], ['24', '1 day'], ['72', '3 days']].map(x => btn('guest', x[1], `data-k="${x[0]}"`, 'chip')).join('')}</div>` : ''; }
   moment() {
     if (this.pick && this.pickT > Date.now()) return this.pick;
     if (this.out()) return 'away';
@@ -257,27 +261,27 @@ class CasaMoment extends HTMLElement {
       + (p.music.length ? chk('music', 'mdi:music', 'Music', 'stops') : '') + (!wtw || p.quiet ? '' : chk('wtw', 'mdi:fan', 'Ventilation', 'quiet for 15 min'));
   }
   slide(t, i) { return `<div class="slide" data-s="slide"><button class="knob" data-a="knob" aria-label="${t}: do everything in the list">${ico(i)}</button>${t}</div>`; }
-  chips(p) { return p.rooms.length ? `<p class="note">Tap a room to keep its light on</p><div class="chips">${p.rooms.map(k => btn('keep', `${this.keep.has(k) ? ico('mdi:lightbulb-on') : ''}${ROOMS[k].n}`, `data-k="${k}" aria-pressed="${this.keep.has(k)}"`, 'chip' + (this.keep.has(k) ? ' on' : ''))).join('')}</div>` : ''; }
+  chips(p) { return p.rooms.length ? `<p class="note">${this.guest() && !this.out() ? 'You have a guest. ' : ''}Tap a room to keep its light on</p><div class="chips">${p.rooms.map(k => btn('keep', `${this.keep.has(k) ? ico('mdi:lightbulb-on') : ''}${ROOMS[k].n}`, `data-k="${k}" aria-pressed="${this.keep.has(k)}"`, 'chip' + (this.keep.has(k) ? ' on' : ''))).join('')}</div>` : ''; }
   away(hi) {
-    const o = this.others(), p = this.plan(), a = this.alertRows(), t = this.num('sensor.thermometer_living_temperature'), w = this.v(this.me());
+    const o = this.others(), are = o.length > 1 ? 'are' : 'is', cap = x => x[0].toUpperCase() + x.slice(1), p = this.plan(), a = this.alertRows(), t = this.num('sensor.thermometer_living_temperature'), w = this.v(this.me());
     if (!o.length && this.gn) return this.result(hi, 'All closed up');
     const place = !this.out() ? 'This is what you see when you are out. ' : w !== 'not_home' ? `You are at ${esc(w)}. ` : '', it = this.items(p, false), sun = this.num('sensor.total_solar'), bat = this.num('sensor.marstek_venus_modbus_battery_soc');
     const lights = p.rooms.length ? `Lights are on in ${p.rooms.length} room${p.rooms.length > 1 ? 's' : ''}` : 'All lights are off', temp = t === null ? '' : `, and it is ${t.toFixed(1)}° downstairs`;
-    const top = o.length || !it ? `${btn('tab', `${ico(a ? 'mdi:hand-wave-outline' : 'mdi:home-heart')}<div><b>${a ? 'Something for you' : 'All is well at home'}</b><span>${lights}${temp}.</span></div>`, `data-k="${o.length ? 'house' : 'rooms'}"`, 'big')}${a}${this.doorRow()}`
-      : `<div>${it}</div>${this.slide('Slide to close up', 'mdi:home-lock')}${this.chips(p)}${a}`;
+    const top = o.length || !it ? `${btn('tab', `${ico(a ? 'mdi:hand-wave-outline' : 'mdi:home-heart')}<div><b>${a ? 'Something for you' : 'All is well at home'}</b><span>${lights}${temp}.</span></div>`, `data-k="${o.length ? 'house' : 'rooms'}"`, 'big')}${this.guestRow()}${a}${this.doorRow()}${o.length ? '' : this.guestPick()}`
+      : `<div>${it}</div>${this.slide('Slide to close up', 'mdi:home-lock')}${this.chips(p)}${this.guestPick()}${a}`;
     const cams = Object.keys(CAMS).filter(c => this.h.states[c]?.attributes.entity_picture && !BAD.includes(this.v(c)));
-    return `${hi(o.length ? `${list(o)} is home` : it ? 'Nobody is home' : 'All closed up')}${place}${o.length ? '' : it ? 'This is still on or open:' : 'Nobody is home, everything is off and locked.'}</p></header><div class="col">${top}</div><div class="col">${cams.length ? `<div class="cams">${cams.map(c => btn('go', `<img alt="${CAMS[c]} camera" src="${esc(this.h.states[c].attributes.entity_picture)}&t=${Math.floor(Date.now() / 6e4)}"><span>${CAMS[c]}</span>`, 'data-k="/casa-phone/cameras"')).join('')}</div>` : ''}${this.car() ? row('mdi:car-outline', 'Car', this.car()) : ''}${this.evRows(2)}${row('mdi:dishwasher', 'Dishwasher', this.dish())}${bat === null ? '' : row('mdi:home-battery-outline', 'Home battery', `${Math.round(bat)}%${sun === null ? '' : `, solar gives ${Math.round(sun)} W`}`)}</div>`;
+    return `${hi(o.length ? `${cap(list(o))} ${are} home` : it ? 'Nobody is home' : 'All closed up')}${place}${o.length ? '' : it ? 'This is still on or open:' : 'Nobody is home, everything is off and locked.'}</p></header><div class="col">${top}</div><div class="col">${cams.length ? `<div class="cams">${cams.map(c => btn('go', `<img alt="${CAMS[c]} camera" src="${esc(this.h.states[c].attributes.entity_picture)}&t=${Math.floor(Date.now() / 6e4)}"><span>${CAMS[c]}</span>`, 'data-k="/casa-phone/cameras"')).join('')}</div>` : ''}${this.car() ? row('mdi:car-outline', 'Car', this.car()) : ''}${this.evRows(2)}${row('mdi:dishwasher', 'Dishwasher', this.dish())}${bat === null ? '' : row('mdi:home-battery-outline', 'Home battery', `${Math.round(bat)}%${sun === null ? '' : `, solar gives ${Math.round(sun)} W`}`)}</div>`;
   }
   now(m) {
     const name = (this.h.user?.name || '').split(' ')[0], hi = n => `<header><h1>${n}</h1><p class="sub">`;
     const car = this.car(), carRow = car ? row('mdi:car-outline', 'Car', car) : '';
     const g = { morning: 'Good morning', day: new Date().getHours() < 12 ? 'Good morning' : 'Good afternoon', evening: 'Good evening' }[m] + (name && name !== 'Tablet' ? `, ${esc(name)}` : '');
-    if (m === 'morning') return `${hi(g)}${this.weather()}</p></header><div class="col">${this.bigBtn()}</div><div class="col">${this.alertRows()}${carRow}${this.doorRow()}${this.school()}${this.evRows(1)}</div>`;
+    if (m === 'morning') return `${hi(g)}${this.weather()}</p></header><div class="col">${this.bigBtn()}</div><div class="col">${this.guestRow()}${this.alertRows()}${carRow}${this.doorRow()}${this.school()}${this.evRows(1)}</div>`;
     if (m === 'day') {
       const t = this.num('sensor.thermometer_living_temperature'), on = this.lit(Object.keys(ROOMS).filter(k => ROOMS[k].g !== 'Outside')), a = this.alertRows();
-      return `${hi(g)}${this.who()} ${this.weather()}</p></header><div class="col">${btn('tab', `${ico(a ? 'mdi:hand-wave-outline' : 'mdi:check-circle-outline')}<div><b>${a ? 'Something for you' : 'All is well'}</b><span>${t === null ? '' : `It is ${t.toFixed(1)}° downstairs. `}${on.length ? `Lights are on in ${on.length} room${on.length > 1 ? 's' : ''}.` : 'All lights are off.'}</span></div>`, 'data-k="rooms"', 'big')}${a}${on.length && !(this.out() && this.others().length) ? btn('alloff', this.sure === 'alloff' ? 'Tap again: everything off' : 'All lights and music off', '', 'pill soft') : ''}</div><div class="col">${this.evRows(3)}${row('mdi:dishwasher', 'Dishwasher', this.dish())}${carRow}</div>`;
+      return `${hi(g)}${this.who()} ${this.weather()}</p></header><div class="col">${btn('tab', `${ico(a ? 'mdi:hand-wave-outline' : 'mdi:check-circle-outline')}<div><b>${a ? 'Something for you' : 'All is well'}</b><span>${t === null ? '' : `It is ${t.toFixed(1)}° downstairs. `}${on.length ? `Lights are on in ${on.length} room${on.length > 1 ? 's' : ''}.` : 'All lights are off.'}</span></div>`, 'data-k="rooms"', 'big')}${this.guestRow()}${a}${on.length && !(this.out() && this.others().length) ? btn('alloff', this.sure === 'alloff' ? 'Tap again: everything off' : 'All lights and music off', '', 'pill soft') : ''}</div><div class="col">${this.evRows(3)}${row('mdi:dishwasher', 'Dishwasher', this.dish())}${carRow}</div>`;
     }
-    if (m === 'evening') return `${hi(g)}${this.who()}</p></header><div class="col"><div class="card">${['living', 'kitchen', 'dining'].map(k => this.dim(k)).join('')}${this.warm('main', MAIN)}</div>${btn('mom', `${ico('mdi:weather-night')}<div><b>Going to bed?</b><span>Everything off in one go</span></div>${ico('mdi:chevron-right')}`, 'data-k="night"', 'row')}</div><div class="col">${this.alertRows()}${row('mdi:dishwasher', 'Dishwasher', this.dish())}${this.evRows(2)}</div>`;
+    if (m === 'evening') return `${hi(g)}${this.who()}</p></header><div class="col"><div class="card">${['living', 'kitchen', 'dining'].map(k => this.dim(k)).join('')}${this.warm('main', MAIN)}</div>${btn('mom', `${ico('mdi:weather-night')}<div><b>Going to bed?</b><span>Everything off in one go</span></div>${ico('mdi:chevron-right')}`, 'data-k="night"', 'row')}</div><div class="col">${this.guestRow()}${this.alertRows()}${row('mdi:dishwasher', 'Dishwasher', this.dish())}${this.evRows(2)}</div>`;
     return m === 'away' ? this.away(hi) : this.night(hi);
   }
   plan() {
@@ -287,11 +291,11 @@ class CasaMoment extends HTMLElement {
   }
   night(hi) {
     const p = this.plan(), o = this.others();
-    if (this.out() && o.length) return `${hi('Good night')}You are not at home.</p></header><div class="col">${row('mdi:home-account', `${list(o)} is at home`, 'So the good night slide is off for you here')}${btn('tab', 'See all lights', 'data-k="rooms"', 'pill soft')}${btn('tab', 'See the doors', 'data-k="house"', 'pill soft')}</div>`;
+    if (this.out() && o.length) return `${hi('Good night')}You are not at home.</p></header><div class="col">${row('mdi:home-account', `At home: ${list(o)}`, 'So the good night slide is off for you here')}${this.guestRow()}${btn('tab', 'See all lights', 'data-k="rooms"', 'pill soft')}${btn('tab', 'See the doors', 'data-k="house"', 'pill soft')}</div>`;
     if (this.gn) return this.result(hi, 'Good night');
     const items = this.items(p, !this.out());
     const calm = !p.rooms.length && !p.doors.length && !p.music.length;
-    return `${hi(calm ? 'All quiet' : 'Going to bed?')}${calm ? 'Lights are off and the doors are locked.' : 'One slide does all of this:'}</p></header><div class="col"><div>${items}</div>${items ? this.slide('Slide for good night', 'mdi:weather-night') : ''}</div><div class="col">${this.chips(p)}${btn('mom', `${ico('mdi:tune-variant')}<div><b>Not yet</b><span>Dim the lights downstairs instead</span></div>${ico('mdi:chevron-right')}`, 'data-k="evening"', 'row')}</div>`;
+    return `${hi(calm ? 'All quiet' : 'Going to bed?')}${calm ? 'Lights are off and the doors are locked.' : 'One slide does all of this:'}</p></header><div class="col"><div>${items}</div>${items ? this.slide('Slide for good night', 'mdi:weather-night') : ''}</div><div class="col">${this.guestRow()}${this.chips(p)}${btn('mom', `${ico('mdi:tune-variant')}<div><b>Not yet</b><span>Dim the lights downstairs instead</span></div>${ico('mdi:chevron-right')}`, 'data-k="evening"', 'row')}</div>`;
   }
   rooms() {
     return `<header><h1>Rooms</h1><p class="sub">Tap for on or off, slide to dim.</p></header>` + ['Downstairs', 'Upstairs', 'Outside'].map(g => {
@@ -313,6 +317,7 @@ class CasaMoment extends HTMLElement {
     const w = (id, f = x => Math.round(x) + ' W') => { const n = this.num(id); return n === null ? '–' : f(n); };
     const c = this.cheap(), quiet = this.plan().quiet, warm = this.v('switch.shelly_pc');
     return `<header><h1>House</h1></header><h2>Doors</h2><div class="g">${Object.keys(DOORS).map(d => { const s = this.v(d), l = s === 'locked'; return row(l ? 'mdi:lock-outline' : 'mdi:lock-open-variant-outline', DOORS[d], BAD.includes(s) ? 'No contact' : s[0].toUpperCase() + s.slice(1), BAD.includes(s) || s.endsWith('ing') ? '' : btn('lock', l ? (this.sure === d ? 'Tap again' : 'Unlock') : 'Lock', `data-k="${d}" data-l="${l ? 1 : ''}"`, 'pill' + (l ? ' soft' : ''))); }).join('')}</div>
+${this.s(GUEST) ? `<h2>Guests</h2><div class="col wide">${this.guestRow() || this.guestPick()}</div>` : ''}
 <h2>Heating</h2><div class="g">${Object.keys(HEAT).map(i => { const a = this.s(i)?.attributes; if (!a) return ''; return row('mdi:thermometer', HEAT[i], a.current_temperature == null ? 'Sensor has no contact' : `Now ${a.current_temperature.toFixed(1)}°`, a.temperature == null ? '' : `<div class="step">${btn('heat', ico('mdi:minus'), `data-e="${i}" data-k="-0.5" aria-label="Cooler"`)}<span>${a.temperature.toFixed(1)}°</span>${btn('heat', ico('mdi:plus'), `data-e="${i}" data-k="0.5" aria-label="Warmer"`)}</div>`); }).join('')}</div>
 <h2>Around the house</h2><div class="g">${row('mdi:dishwasher', 'Dishwasher', this.dish())}${this.car() ? row('mdi:car-outline', 'Car', this.car()) : ''}${row('mdi:fan', 'Ventilation', quiet ? 'Quiet for a moment' : 'Normal', btn('wtw', quiet ? 'Normal' : 'Quiet', `data-k="${quiet ? '_cancel' : ''}"`, 'pill soft'))}${BAD.includes(warm) ? '' : row('mdi:heating-coil', 'Towel heater', warm === 'on' ? 'On' : 'Off', btn('sw', warm === 'on' ? 'Off' : 'On', 'data-k="switch.shelly_pc"', 'pill soft'))}</div>
 <h2>Energy now</h2><div class="stats wide"><div><b>${w('sensor.house_power_usage')}</b><span>House uses</span></div><div><b>${w('sensor.total_solar')}</b><span>Solar gives</span></div><div><b>${w('sensor.marstek_venus_modbus_battery_soc', x => Math.round(x) + '%')}</b><span>Home battery</span></div><div><b>${w('sensor.merged_power_price', x => '€' + x.toFixed(2))}</b><span>${c ? `Cheapest ${hm(new Date(c.t))}, €${c.p.toFixed(2)}` : 'Price per kWh'}</span></div></div>
@@ -377,6 +382,10 @@ class CasaMoment extends HTMLElement {
       const c = this.s(id).attributes, t = Math.min(c.max_temp ?? 24, Math.max(c.min_temp ?? 15, c.temperature + +k));
       this.set(id, undefined, { temperature: t }, 8000); this.draw();
       (this.ht ||= {}); clearTimeout(this.ht[id]); this.ht[id] = setTimeout(() => this.call('climate', 'set_temperature', { temperature: t }, id), 900);
+    }
+    else if (a === 'guest') {
+      const t = new Date(); if (k === 'night') { t.setDate(t.getDate() + (t.getHours() < 6 ? 0 : 1)); t.setHours(6, 0, 0, 0); } else if (k === 'off') t.setMinutes(t.getMinutes() - 1); else t.setHours(t.getHours() + +k);
+      const s = Math.floor(t / 1000); this.set(GUEST, undefined, { timestamp: s }); this.draw(); this.call('input_datetime', 'set_datetime', { timestamp: s }, GUEST);
     }
     else if (a === 'wtw') this.call('script', 'turn_on', {}, 'script.wtw_silence' + k);
     else if (a === 'sw') this.call('switch', 'toggle', {}, k);

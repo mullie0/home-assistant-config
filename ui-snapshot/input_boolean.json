@@ -50,8 +50,8 @@
       },
       {
         "id": "disco_mode",
-        "name": "Disco Mode",
-        "icon": "mdi:disco-ball"
+        "icon": "mdi:party-popper",
+        "name": "Disco Mode"
       },
       {
         "id": "cooling_week_mode",

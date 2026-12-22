@@ -13,3 +13,4 @@ Short log of changes to Home Assistant and to these notes. Newest first.
 - 2026-12-21: Added history/2026-07-20-github-repo-and-docs-planning.md (summary of the July 2026 planning chat).
 - 2026-12-21: AppDaemon apps served from git (appdaemon-live/apps); runtime JSON moved to add-on folder; added 2027 shadow planner venus_lp_2027 (no battery control).
 - 2026-12-22: venus_lp_2027 comparison credits end-of-horizon SoC (fair vs live plan).
+- 2026-12-22: venus_lp_2027 publishes 4 small EUR sensors (sensor.venus_lp_2027_*) with long-term statistics for the comparison.

@@ -355,6 +355,20 @@ class VenusLP2027(hass.Hass):
                 "note": "shadow mode: does not control the battery",
                 "solved_at": datetime.now(timezone.utc).isoformat(),
             })
+            # Small numeric sensors with state_class, so the recorder keeps
+            # long-term statistics (hourly mean, never purged). The plan sensor
+            # itself is too big to keep and is purged after 7 days.
+            for key, val, name in (
+                ("cost_no_battery", cost_none, "LP2027 compare: battery idle"),
+                ("cost_live_plan", cost_live, "LP2027 compare: live plan"),
+                ("cost_2027_plan", cost_2027, "LP2027 compare: 2027 plan"),
+                ("saving_vs_live", cost_live - cost_2027, "LP2027 compare: saving vs live"),
+            ):
+                self.set_state("sensor.venus_lp_2027_" + key, state=round(val, 3), attributes={
+                    "friendly_name": name, "unit_of_measurement": "EUR",
+                    "state_class": "measurement", "icon": "mdi:scale-balance",
+                    "horizon_slots": len(plan),
+                })
             self.log("LP2027 solved: now=%s slots=%d cost none/live/2027 = %.2f/%.2f/%.2f EUR (end-SoC adjusted)",
                      plan[0]["action"], len(plan), cost_none, cost_live, cost_2027)
         except Exception as ex:  # noqa: BLE001

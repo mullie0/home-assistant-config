@@ -11,6 +11,15 @@
         "name": "Excluded from Spook",
         "created_at": "2026-12-21T12:36:20.751325+00:00",
         "modified_at": "2026-12-21T12:36:20.751335+00:00"
+      },
+      {
+        "color": "orange",
+        "description": "House device batteries that get a to-do item when low (<15%) or offline for a day",
+        "icon": "mdi:battery-alert",
+        "label_id": "battery_watch",
+        "name": "Battery watch",
+        "created_at": "2026-12-21T16:20:44.334647+00:00",
+        "modified_at": "2026-12-21T16:20:44.334658+00:00"
       }
     ]
   }

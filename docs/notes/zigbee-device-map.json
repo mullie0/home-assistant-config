@@ -1805,64 +1805,52 @@
    "used_by": []
   },
   {
-   "ieee": "00:17:88:01:0d:53:2c:b0",
+   "ieee": "00:17:88:01:0f:ab:2c:40",
    "name": "Light.Dinning.Ceiling1",
-   "default": "Philips 929003045001_03",
-   "model": "Philips 929003045001_03",
+   "default": "Signify Netherlands B.V. LCG006",
+   "model": "Signify Netherlands B.V. LCG006",
    "area": "Living Area",
    "type": "Router",
-   "nwk": "0xB3FC",
+   "nwk": "0x1B24",
    "online": true,
-   "last_seen": "2026-12-21T20:06:48",
-   "device_id": "b8e023eb35accac22690942baf657589",
+   "last_seen": "2026-12-23T11:37:44",
+   "device_id": "dc7440e05e3267beb841d5d3cf7e652c",
    "groups": [
     "Lights.Dinning.Ceiling (id 2)"
    ],
    "entities": [
     {
-     "entity_id": "sensor.philips_929003045001_03_rssi_5",
+     "entity_id": "button.signify_netherlands_b_v_lcg006_identify",
      "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "sensor.philips_929003045001_03_lqi_5",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "update.light_dinning_ceiling1_firmware_5",
-     "name": "Firmware",
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "button.light_dinning_ceiling1_identify_5",
-     "name": "Identify",
      "disabled": null,
      "category": "diagnostic"
     },
     {
      "entity_id": "light.light_dinning_ceiling1_light_5",
-     "name": "Light",
+     "name": null,
      "disabled": null,
      "category": null
     },
     {
-     "entity_id": "select.light_dinning_ceiling1_start_up_behavior_4",
-     "name": "Start-up behavior",
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "number.light_dinning_ceiling1_start_up_current_level",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_power_on_level",
      "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_dinning_ceiling1_start_up_color_temperature",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_start_up_colour_temperature",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "select.signify_netherlands_b_v_lcg006_power_on_behaviour",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "update.signify_netherlands_b_v_lcg006_firmware",
      "name": null,
      "disabled": null,
      "category": "config"
@@ -1883,69 +1871,56 @@
    "removed": false,
    "used_by": [
     "energy dashboard",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
-   "ieee": "00:17:88:01:0d:53:2c:c4",
+   "ieee": "00:17:88:01:0f:b1:03:73",
    "name": "Light.Dinning.Ceiling2",
-   "default": "Philips 929003045001_02",
-   "model": "Philips 929003045001_02",
+   "default": "Signify Netherlands B.V. LCG006",
+   "model": "Signify Netherlands B.V. LCG006",
    "area": "Living Area",
    "type": "Router",
-   "nwk": "0xFF05",
+   "nwk": "0xAD2D",
    "online": true,
-   "last_seen": "2026-12-21T20:06:48",
-   "device_id": "8261e42a5c12cb88840517fcbbaa3cbf",
+   "last_seen": "2026-12-23T11:37:43",
+   "device_id": "f9b2bf2a0a9451c1a2cf1c8a7672cc0e",
    "groups": [
     "Lights.Dinning.Ceiling (id 2)"
    ],
    "entities": [
     {
-     "entity_id": "sensor.philips_929003045001_02_rssi_4",
+     "entity_id": "button.signify_netherlands_b_v_lcg006_identify_5",
      "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "sensor.philips_929003045001_02_lqi_4",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "update.light_dinning_ceiling2_firmware_4",
-     "name": "Firmware",
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "button.light_dinning_ceiling2_identify_4",
-     "name": "Identify",
      "disabled": null,
      "category": "diagnostic"
     },
     {
-     "entity_id": "light.light_dinning_ceiling2_light_4",
-     "name": "Light",
+     "entity_id": "light.light_dinning_ceiling2_light_5",
+     "name": null,
      "disabled": null,
      "category": null
     },
     {
-     "entity_id": "select.light_dinning_ceiling2_start_up_behavior",
-     "name": "Start-up behavior",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_power_on_level_5",
+     "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_dinning_ceiling2_start_up_current_level",
-     "name": "Start-up current level",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_start_up_colour_temperature_5",
+     "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_dinning_ceiling2_start_up_color_temperature",
+     "entity_id": "select.signify_netherlands_b_v_lcg006_power_on_behaviour_5",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "update.signify_netherlands_b_v_lcg006_firmware_5",
      "name": null,
      "disabled": null,
      "category": "config"
@@ -1965,69 +1940,56 @@
    ],
    "removed": false,
    "used_by": [
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
-   "ieee": "00:17:88:01:0d:4c:e6:a7",
+   "ieee": "00:17:88:01:10:95:cd:7c",
    "name": "Light.Dinning.Ceiling3",
-   "default": "Philips 929003045001_01",
-   "model": "Philips 929003045001_01",
+   "default": "Signify Netherlands B.V. LCG006",
+   "model": "Signify Netherlands B.V. LCG006",
    "area": "Living Area",
    "type": "Router",
-   "nwk": "0x6A63",
+   "nwk": "0x258D",
    "online": true,
-   "last_seen": "2026-12-21T20:03:28",
-   "device_id": "05750834a3701377f5e4d29481126728",
+   "last_seen": "2026-12-23T11:37:42",
+   "device_id": "809785abed4caf5ac8ba6d20b347cb1c",
    "groups": [
     "Lights.Dinning.Ceiling (id 2)"
    ],
    "entities": [
     {
-     "entity_id": "sensor.philips_929003045001_01_rssi_4",
+     "entity_id": "button.signify_netherlands_b_v_lcg006_identify_4",
      "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "sensor.philips_929003045001_01_lqi_4",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "update.light_dinning_ceiling3_firmware_4",
-     "name": "Firmware",
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "button.light_dinning_ceiling3_identify_4",
-     "name": "Identify",
      "disabled": null,
      "category": "diagnostic"
     },
     {
-     "entity_id": "light.light_dinning_ceiling3_light_4",
-     "name": "Light",
+     "entity_id": "light.light_dinning_ceiling3_light_5",
+     "name": null,
      "disabled": null,
      "category": null
     },
     {
-     "entity_id": "number.light_dinning_ceiling3_start_up_current_level",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_power_on_level_4",
      "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_dinning_ceiling3_start_up_color_temperature",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_start_up_colour_temperature_4",
      "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "select.light_dinning_ceiling3_start_up_behavior",
+     "entity_id": "select.signify_netherlands_b_v_lcg006_power_on_behaviour_4",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "update.signify_netherlands_b_v_lcg006_firmware_4",
      "name": null,
      "disabled": null,
      "category": "config"
@@ -2047,70 +2009,57 @@
    ],
    "removed": false,
    "used_by": [
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
-   "ieee": "00:17:88:01:0d:97:13:1a",
+   "ieee": "00:17:88:01:10:95:cd:5d",
    "name": "Light.Dinning.Ceiling4",
-   "default": "Philips 929003045001_03",
-   "model": "Philips 929003045001_03",
+   "default": "Signify Netherlands B.V. LCG006",
+   "model": "Signify Netherlands B.V. LCG006",
    "area": "Living Area",
    "type": "Router",
-   "nwk": "0x972E",
+   "nwk": "0x4903",
    "online": true,
-   "last_seen": "2026-12-21T20:06:48",
-   "device_id": "fb6fa93b8430ddf4ef92779d545dc236",
+   "last_seen": "2026-12-23T11:37:44",
+   "device_id": "af88a567e7df61d3ddef6434c4cbede0",
    "groups": [
     "Lights.Dinning.Ceiling (id 2)"
    ],
    "entities": [
     {
-     "entity_id": "sensor.philips_929003045001_03_rssi_4",
+     "entity_id": "button.signify_netherlands_b_v_lcg006_identify_3",
      "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "sensor.philips_929003045001_03_lqi_4",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "update.light_dinning_ceiling4_firmware_4",
-     "name": "Firmware",
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "button.light_dinning_ceiling4_identify_4",
-     "name": "Identify",
      "disabled": null,
      "category": "diagnostic"
     },
     {
-     "entity_id": "light.light_dinning_ceiling4_light_4",
-     "name": "Light",
+     "entity_id": "light.light_dinning_ceiling4_light_5",
+     "name": null,
      "disabled": null,
      "category": null
     },
     {
-     "entity_id": "select.light_dinning_ceiling4_start_up_behavior_3",
-     "name": "Start-up behavior",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_power_on_level_3",
+     "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_dinning_ceiling4_start_up_color_temperature_3",
-     "name": "Start-up color temperature",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_start_up_colour_temperature_3",
+     "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_dinning_ceiling4_start_up_current_level_2",
-     "name": "Start-up current level",
+     "entity_id": "select.signify_netherlands_b_v_lcg006_power_on_behaviour_3",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "update.signify_netherlands_b_v_lcg006_firmware_3",
+     "name": null,
      "disabled": null,
      "category": "config"
     },
@@ -2129,70 +2078,57 @@
    ],
    "removed": false,
    "used_by": [
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
-   "ieee": "00:17:88:01:0d:4b:d9:0f",
+   "ieee": "00:17:88:01:0f:ab:2c:3f",
    "name": "Light.Dinning.Ceiling5",
-   "default": "Philips 929003045001_01",
-   "model": "Philips 929003045001_01",
+   "default": "Signify Netherlands B.V. LCG006",
+   "model": "Signify Netherlands B.V. LCG006",
    "area": "Living Area",
    "type": "Router",
-   "nwk": "0xA426",
+   "nwk": "0xF8B2",
    "online": true,
-   "last_seen": "2026-12-21T20:06:48",
-   "device_id": "b8288177201ad6688ba9a5a08fbcb409",
+   "last_seen": "2026-12-23T11:37:44",
+   "device_id": "84ae6afe1c27f2d1679c30774b5b476d",
    "groups": [
     "Lights.Dinning.Ceiling (id 2)"
    ],
    "entities": [
     {
-     "entity_id": "sensor.philips_929003045001_01_rssi_5",
+     "entity_id": "button.signify_netherlands_b_v_lcg006_identify_2",
      "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "sensor.philips_929003045001_01_lqi_5",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "update.light_dinning_ceiling5_firmware_5",
-     "name": "Firmware",
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "button.light_dinning_ceiling5_identify_5",
-     "name": "Identify",
      "disabled": null,
      "category": "diagnostic"
     },
     {
      "entity_id": "light.light_dinning_ceiling5_light_5",
-     "name": "Light",
+     "name": null,
      "disabled": null,
      "category": null
     },
     {
-     "entity_id": "select.light_dinning_ceiling5_start_up_behavior_2",
-     "name": "Start-up behavior",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_power_on_level_2",
+     "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_dinning_ceiling5_start_up_color_temperature_2",
-     "name": "Start-up color temperature",
+     "entity_id": "number.signify_netherlands_b_v_lcg006_start_up_colour_temperature_2",
+     "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_dinning_ceiling5_start_up_current_level_2",
-     "name": "Start-up current level",
+     "entity_id": "select.signify_netherlands_b_v_lcg006_power_on_behaviour_2",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "update.signify_netherlands_b_v_lcg006_firmware_2",
+     "name": null,
      "disabled": null,
      "category": "config"
     },
@@ -2211,45 +2147,26 @@
    ],
    "removed": false,
    "used_by": [
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
-   "ieee": "00:17:88:01:0d:56:ee:74",
+   "ieee": "00:17:88:01:0d:4b:d9:0f",
    "name": "Light.Kitchen.Ceiling1",
    "default": "Philips 929003045001_01",
    "model": "Philips 929003045001_01",
    "area": "Living Area",
    "type": "Router",
-   "nwk": "0xE204",
+   "nwk": "0xA426",
    "online": true,
-   "last_seen": "2026-12-21T20:05:38",
-   "device_id": "352daed29d1eeae1e5c44e18d97496e6",
+   "last_seen": "2026-12-23T11:37:42",
+   "device_id": "b8288177201ad6688ba9a5a08fbcb409",
    "groups": [
     "Lights.Kitchen.Ceiling (id 3)"
    ],
    "entities": [
     {
-     "entity_id": "sensor.philips_929003045001_01_rssi_2",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "sensor.philips_929003045001_01_lqi_2",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "update.philips_929003045001_01_firmware_2",
-     "name": null,
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "button.philips_929003045001_01_identify_2",
+     "entity_id": "button.light_dinning_ceiling5_identify_5",
      "name": null,
      "disabled": null,
      "category": "diagnostic"
@@ -2261,19 +2178,25 @@
      "category": null
     },
     {
-     "entity_id": "number.light_kitchen_ceiling1_start_up_current_level",
+     "entity_id": "number.light_dinning_ceiling5_start_up_current_level_2",
      "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "number.light_kitchen_ceiling1_start_up_color_temperature",
+     "entity_id": "number.light_dinning_ceiling5_start_up_color_temperature_2",
      "name": null,
      "disabled": null,
      "category": "config"
     },
     {
-     "entity_id": "select.light_kitchen_ceiling1_start_up_behavior",
+     "entity_id": "select.light_dinning_ceiling5_start_up_behavior_2",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "update.light_dinning_ceiling5_firmware_5",
      "name": null,
      "disabled": null,
      "category": "config"
@@ -2293,9 +2216,7 @@
    ],
    "removed": false,
    "used_by": [
-    "automation: 🪩 Disco Mode — Living Room",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
@@ -2376,9 +2297,7 @@
    ],
    "removed": false,
    "used_by": [
-    "automation: 🪩 Disco Mode — Living Room",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
@@ -2459,9 +2378,7 @@
    ],
    "removed": false,
    "used_by": [
-    "automation: 🪩 Disco Mode — Living Room",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
@@ -2542,9 +2459,7 @@
    ],
    "removed": false,
    "used_by": [
-    "automation: 🪩 Disco Mode — Living Room",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
@@ -2625,9 +2540,7 @@
    ],
    "removed": false,
    "used_by": [
-    "automation: 🪩 Disco Mode — Living Room",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
@@ -2708,9 +2621,7 @@
    ],
    "removed": false,
    "used_by": [
-    "automation: 🪩 Disco Mode — Living Room",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "automation: 🪩 Disco Mode — Living Room"
    ]
   },
   {
@@ -2879,9 +2790,7 @@
    ],
    "removed": false,
    "used_by": [
-    "energy dashboard",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "energy dashboard"
    ]
   },
   {
@@ -2962,9 +2871,7 @@
    ],
    "removed": false,
    "used_by": [
-    "energy dashboard",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "energy dashboard"
    ]
   },
   {
@@ -3051,9 +2958,7 @@
     "helper: All Living Lights",
     "helper: Holiday Presence Lights",
     "scene: Lights Evening",
-    "scene: Living Cleaning",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "scene: Living Cleaning"
    ]
   },
   {
@@ -3139,9 +3044,7 @@
     "dashboard: casa_tablet",
     "helper: All Living Lights",
     "helper: Holiday Presence Lights",
-    "scene: Living Cleaning",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "scene: Living Cleaning"
    ]
   },
   {
@@ -3570,9 +3473,7 @@
     "dashboard: casa_phone",
     "dashboard: casa_tablet",
     "helper: All Living Lights",
-    "scene: Living Cleaning",
-    "script: dramatic_flash_disco",
-    "script: white_light_disco"
+    "scene: Living Cleaning"
    ]
   },
   {
@@ -5647,59 +5548,23 @@
    ]
   },
   {
-   "ieee": "00:17:88:01:0d:56:34:3a",
+   "ieee": "00:17:88:01:0d:53:2c:b0",
    "name": "Light.Toilet.Ceiling",
-   "default": "Philips 929003045001_01",
-   "model": "Philips 929003045001_01",
+   "default": "Philips 929003045001_03",
+   "model": "Philips 929003045001_03",
    "area": "Toilet",
    "type": "Router",
-   "nwk": "0x73A2",
+   "nwk": "0xB3FC",
    "online": true,
-   "last_seen": "2026-12-21T20:02:28",
-   "device_id": "aa06cdefe973ff283c8a05b88c4b2cef",
+   "last_seen": "2026-12-23T11:37:42",
+   "device_id": "b8e023eb35accac22690942baf657589",
    "groups": [],
    "entities": [
     {
-     "entity_id": "number.philips_929003045001_01_start_up_current_level",
-     "name": null,
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "number.philips_929003045001_01_start_up_color_temperature",
-     "name": null,
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "sensor.philips_929003045001_01_rssi",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "sensor.philips_929003045001_01_lqi",
-     "name": null,
-     "disabled": "integration",
-     "category": "diagnostic"
-    },
-    {
-     "entity_id": "update.philips_929003045001_01_firmware",
-     "name": null,
-     "disabled": null,
-     "category": "config"
-    },
-    {
-     "entity_id": "button.philips_929003045001_01_identify",
+     "entity_id": "button.light_dinning_ceiling1_identify_5",
      "name": null,
      "disabled": null,
      "category": "diagnostic"
-    },
-    {
-     "entity_id": "select.philips_929003045001_01_start_up_behavior",
-     "name": null,
-     "disabled": null,
-     "category": "config"
     },
     {
      "entity_id": "light.philips_929003045001_01_light",
@@ -5708,14 +5573,38 @@
      "category": null
     },
     {
+     "entity_id": "number.light_dinning_ceiling1_start_up_current_level",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "number.light_dinning_ceiling1_start_up_color_temperature",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "select.light_dinning_ceiling1_start_up_behavior_4",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
+     "entity_id": "update.light_dinning_ceiling1_firmware_5",
+     "name": null,
+     "disabled": null,
+     "category": "config"
+    },
+    {
      "entity_id": "sensor.light_toilet_ceiling_energy",
-     "name": "Energy",
+     "name": null,
      "disabled": null,
      "category": null
     },
     {
      "entity_id": "sensor.light_toilet_ceiling_power",
-     "name": "Power",
+     "name": null,
      "disabled": null,
      "category": null
     }
@@ -5724,9 +5613,9 @@
    "used_by": [
     "automation: toilet turn off",
     "automation: toilet.light.on",
-    "automation: 🪩 Disco Mode — Living Room",
     "dashboard: casa_phone",
-    "dashboard: casa_tablet"
+    "dashboard: casa_tablet",
+    "automation: toilet_light_switch"
    ]
   },
   {
@@ -5866,7 +5755,9 @@
     }
    ],
    "removed": false,
-   "used_by": []
+   "used_by": [
+    "automation: toilet_light_switch"
+   ]
   },
   {
    "ieee": "00:17:88:01:00:ba:43:93",
@@ -6218,11 +6109,11 @@
    "group_id": "0x0002",
    "entity_id": "light.silicon_labs_ezsp_lights_dinning_ceiling",
    "members": [
-    "00:17:88:01:0d:53:2c:b0",
-    "00:17:88:01:0d:53:2c:c4",
-    "00:17:88:01:0d:4c:e6:a7",
-    "00:17:88:01:0d:97:13:1a",
-    "00:17:88:01:0d:4b:d9:0f"
+    "00:17:88:01:0f:ab:2c:40",
+    "00:17:88:01:0f:b1:03:73",
+    "00:17:88:01:10:95:cd:7c",
+    "00:17:88:01:10:95:cd:5d",
+    "00:17:88:01:0f:ab:2c:3f"
    ]
   },
   {
@@ -6230,7 +6121,7 @@
    "group_id": "0x0003",
    "entity_id": "light.silicon_labs_ezsp_lights_kitchen_ceiling",
    "members": [
-    "00:17:88:01:0d:56:ee:74",
+    "00:17:88:01:0d:4b:d9:0f",
     "00:17:88:01:0b:50:28:8e",
     "00:17:88:01:0b:53:30:f9",
     "00:17:88:01:0d:4e:d6:b1",
@@ -6296,5 +6187,6 @@
     "00:17:88:01:0d:4c:d0:bb"
    ]
   }
- ]
+ ],
+ "updated_at": "2026-12-23 (dining, toilet and kitchen Ceiling1 lights only)"
 }

@@ -4142,3 +4142,30 @@
           entity_id: todo.home_assistant
   max: 30
   mode: queued
+- id: '1797969102595'
+  alias: toilet.light.switch
+  description: Wall switch in the toilet turns the toilet light on or off (either
+    button). Same brightness and colour as the motion automation. Motion on/off automations
+    are unchanged. Added 22 Dec 2026 at Olivier's request; device trigger like the
+    other RDM001 switches.
+  triggers:
+  - device_id: 54b4b937fef340a69479a4aa843745a6
+    domain: zha
+    subtype: turn_on
+    trigger: device
+    type: remote_button_short_press
+  - device_id: 54b4b937fef340a69479a4aa843745a6
+    domain: zha
+    subtype: right
+    trigger: device
+    type: remote_button_short_press
+  conditions: []
+  actions:
+  - action: light.toggle
+    data:
+      brightness_pct: 100
+      color_temp_kelvin: 2000
+      transition: 0.5
+    target:
+      entity_id: light.philips_929003045001_01_light
+  mode: single

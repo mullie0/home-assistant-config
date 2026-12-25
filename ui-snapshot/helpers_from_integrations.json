@@ -362,7 +362,7 @@
       "title": "Bathroom humidity 24h median",
       "entry_id": "01M5MCC2B131V2H5F2G7P7CZHR",
       "options": {
-        "entity_id": "sensor.thermometer_bathroom_humidity",
+        "entity_id": "sensor.thermometer_bathroom_humidity_zha_old",
         "keep_last_sample": true,
         "max_age": {
           "hours": 24

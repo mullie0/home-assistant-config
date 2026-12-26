@@ -242,11 +242,10 @@
     movement. Before Dec 2026 it sent no brightness and the lights came back at whatever
     level they last remembered (2 %).
   triggers:
-  - type: occupied
-    device_id: 2e2b3f67d1d866e5f18b281e7a067657
-    entity_id: f9b4eaba70b4e14c2e8698360e7d37dc
-    domain: binary_sensor
-    trigger: device
+  - trigger: state
+    entity_id: binary_sensor.motion_bathroom_occupancy
+    from: 'off'
+    to: 'on'
   conditions:
   - condition: state
     entity_id: light.lights_bathroom_ceiling_helper

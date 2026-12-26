@@ -214,10 +214,9 @@ cooling_start:
       value: '{{ water_target_cooling }}'
   - delay:
       seconds: 10
-  - type: turn_on
-    device_id: da622eb4625665626ff0ef907fdc3008
-    entity_id: 2aa4cd4f527e0b3d9967bb7b4d043281
-    domain: light
+  - action: light.turn_on
+    target:
+      entity_id: light.zigbeeswitch_light
   - action: select.select_option
     target:
       entity_id: select.heat_pump_v2_control_method

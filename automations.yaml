@@ -7,6 +7,11 @@
     type: remote_button_short_press
     subtype: right
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f4974
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: right_press_release
+    alias: Switch.Living.Kitchen+Living via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -23,6 +28,11 @@
     platform: device
     type: remote_button_short_press
     subtype: turn_on
+  - platform: mqtt
+    topic: zigbee2mqtt/0x001788010d9f4974
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Switch.Living.Kitchen+Living via Zigbee2MQTT
   condition: []
   action:
   - service: light.toggle
@@ -42,6 +52,11 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f49d7
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Switch.Bathroom via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -58,6 +73,11 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f49e0
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Switch.Dining via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -74,6 +94,11 @@
     type: remote_button_short_press
     subtype: right
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f49e0
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: right_press_release
+    alias: Switch.Dining via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -162,6 +187,11 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f4974
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Switch.Living.Kitchen+Living via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -180,6 +210,11 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f4664
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Switch.Playroom via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -205,6 +240,11 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f49d6
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: switch.master_bedroom via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -266,6 +306,11 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f4df2
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Switch.Lili_bedroom via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -627,11 +672,21 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010e7a69d3
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Hallway switch 1 via Zigbee2MQTT
   - device_id: 430fcee6c81f04670f6dfc1572adf09d
     domain: zha
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010e7a69d0
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Hallway switch 2 via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -649,11 +704,21 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f466d
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: switch.overloop1 via Zigbee2MQTT
   - device_id: 402b20ab15a4fa1fb2e35d5c75299a2a
     domain: zha
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010e7a62b0
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: switch overloop2 via Zigbee2MQTT
   conditions: []
   actions:
   - action: script.light_toggle_warm
@@ -670,6 +735,11 @@
     type: remote_button_short_press
     subtype: turn_on
     trigger: device
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010e7a62c4
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: switch overloop zolder via Zigbee2MQTT
   conditions: []
   actions:
   - type: toggle
@@ -4284,11 +4354,21 @@
     subtype: turn_on
     trigger: device
     type: remote_button_short_press
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f4ded
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: left_press_release
+    alias: Switch.Toilet via Zigbee2MQTT
   - device_id: 54b4b937fef340a69479a4aa843745a6
     domain: zha
     subtype: right
     trigger: device
     type: remote_button_short_press
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x001788010d9f4ded
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: right_press_release
+    alias: Switch.Toilet via Zigbee2MQTT
   conditions: []
   actions:
   - action: light.toggle

@@ -86,15 +86,10 @@
   alias: toilet.light.on
   description: ''
   triggers:
-  - type: occupied
-    device_id: 73ada743691376aaa65e5d636241c8a5
-    entity_id: 363fef3424fb0084e59973eb35c93d7e
-    domain: binary_sensor
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 0
-    trigger: device
+  - trigger: state
+    entity_id: binary_sensor.motion_toilet_occupancy
+    from: 'off'
+    to: 'on'
   conditions: []
   actions:
   - metadata: {}
@@ -306,11 +301,10 @@
   alias: closet turn lights on
   description: ''
   triggers:
-  - type: occupied
-    device_id: de67d18f87a637c59fc01238201a9ae4
-    entity_id: 7774bbb17db08f09cb8f003b40d368d8
-    domain: binary_sensor
-    trigger: device
+  - trigger: state
+    entity_id: binary_sensor.motion_technical_closet_occupancy
+    from: 'off'
+    to: 'on'
   conditions: []
   actions:
   - metadata: {}

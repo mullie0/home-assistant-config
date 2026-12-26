@@ -146,12 +146,30 @@
     },
     {
       "domain": "group",
+      "title": "Lights.Overloop (dashboards)",
+      "entry_id": "01MAQ7W6K5YFSPMY247N199CJ5",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.light_overloop_ceiling2_light_4",
+          "light.light_overloop_ceiling2_light_6"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Lights.Overloop (dashboards)"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
       "title": "lights.overloop",
       "entry_id": "01KA6DCKE8K9Q172M8MEJFEMC2",
       "options": {
         "all": false,
         "entities": [
-          "light.silicon_labs_ezsp_lights_overloop"
+          "light.light_overloop_ceiling2_light_4",
+          "light.light_overloop_ceiling2_light_6"
         ],
         "group_type": "light",
         "hide_members": false,

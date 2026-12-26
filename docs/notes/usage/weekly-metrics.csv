@@ -1,0 +1,2 @@
+week_start,week_end,switch_presses,repeat_presses_5s,app_light_sessions,app_sessions_living_area,corrections_2min,all_off_uses,ground_floor_lights_on_overnight_nights,bathroom_motion,toilet_motion,failed_bulbs,automations_idle_30d,scripts_idle_30d,offline_switches,notes
+2026-12-14,2026-12-21,170,16,11,11,4,3,3,531,265,3,27,26,1,"Baseline. Kitchen+Living switch offline since 17 Dec; app sessions per person: Carla 6, Olivier 5"

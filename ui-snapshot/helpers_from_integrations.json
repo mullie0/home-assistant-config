@@ -107,8 +107,10 @@
       "options": {
         "all": false,
         "entities": [
-          "light.silicon_labs_ezsp_lights_bathroom",
-          "light.light_bathroom_ceiling2_light"
+          "light.light_bathroom_ceiling1_light",
+          "light.light_bathroom_ceiling2_light",
+          "light.light_bathroom_ceiling3_light",
+          "light.light_bathroom_ceiling4_light"
         ],
         "group_type": "light",
         "hide_members": true,
@@ -229,14 +231,15 @@
       "options": {
         "all": false,
         "entities": [
-          "light.silicon_labs_ezsp_lights_master_bedroom",
           "light.light_masterbedroom1_light",
           "light.light_masterbedroom2_light_2",
           "light.light_master_bedroom3_light_3",
           "light.light_master_bedroom4_light",
           "light.light_master_bedroom5_light_2",
           "light.light_master_bedroom6_light_3",
-          "light.light_masterbedroom8_light_2"
+          "light.light_masterbedroom7_light",
+          "light.light_masterbedroom8_light_2",
+          "light.light_masterbedroom9_light_3"
         ],
         "group_type": "light",
         "hide_members": false,

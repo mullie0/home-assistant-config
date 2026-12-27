@@ -3494,14 +3494,21 @@
   description: '10 minutes after the last person (Olivier/Carla) leaves home, checks
     indoor lights (ground floor, bedrooms, attic), the Sonos speakers and the TV.
     If anything is on, both phones get a notification with a ''Turn everything off''
-    button (handled by ''Away: turn everything off from notification'').'
+    button (handled by ''Away: turn everything off from notification''). Stays quiet
+    while guest mode (set in Casa new) is on.'
   triggers:
   - entity_id: zone.home
     for:
       minutes: 10
     to: '0'
     trigger: state
-  conditions: []
+  conditions:
+  - condition: template
+    note: 'Guest mode is on until this date and time. A time condition only looks at
+      the time of day, not the date. If the helper is missing, the message is still
+      sent.'
+    value_template: '{{ (state_attr(''input_datetime.casa_guest_until'', ''timestamp'')
+      or 0) <= now().timestamp() }}'
   actions:
   - variables:
       light_areas: '{{ [''ground_floor'',''bedrooms'',''attic''] | map(''floor_areas'')

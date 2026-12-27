@@ -1,0 +1,2835 @@
+{
+ "views": [
+  {
+   "title": "Home",
+   "path": "home",
+   "icon": "mdi:home",
+   "type": "sections",
+   "max_columns": 3,
+   "dense_section_placement": true,
+   "badges": [
+    {
+     "type": "entity",
+     "entity": "person.olivier",
+     "show_entity_picture": true,
+     "show_name": true
+    },
+    {
+     "type": "entity",
+     "entity": "person.carla",
+     "show_entity_picture": true,
+     "show_name": true
+    },
+    {
+     "type": "entity",
+     "entity": "lock.frontdoor",
+     "name": "Front",
+     "show_name": true,
+     "color": "state"
+    },
+    {
+     "type": "entity",
+     "entity": "lock.backdoor",
+     "name": "Back",
+     "show_name": true,
+     "color": "state"
+    },
+    {
+     "type": "shortcut",
+     "text": "Doorbell",
+     "icon": "mdi:doorbell-video",
+     "tap_action": {
+      "action": "navigate",
+      "navigation_path": "/casa-next/cameras"
+     }
+    }
+   ],
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "tile",
+       "entity": "lock.frontdoor",
+       "name": "Front door",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:lock-open-alert",
+       "color": "red",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "lock.frontdoor",
+         "state": "unlocked"
+        },
+        {
+         "condition": "template",
+         "value_template": "{{ (not is_state('person.olivier','home') and not is_state('person.carla','home')) or (now().hour * 60 + now().minute >= 1350 or now().hour < 6) }}"
+        }
+       ],
+       "features": [
+        {
+         "type": "lock-commands"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "lock.backdoor",
+       "name": "Back door",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:lock-open-alert",
+       "color": "red",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "lock.backdoor",
+         "state": "unlocked"
+        },
+        {
+         "condition": "template",
+         "value_template": "{{ (not is_state('person.olivier','home') and not is_state('person.carla','home')) or (now().hour * 60 + now().minute >= 1350 or now().hour < 6) }}"
+        }
+       ],
+       "features": [
+        {
+         "type": "lock-commands"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.all_living_lights",
+       "name": "Lights still on",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:lightbulb-alert",
+       "color": "amber",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.all_living_lights",
+         "state": "on"
+        },
+        {
+         "condition": "template",
+         "value_template": "{{ not is_state('person.olivier','home') and not is_state('person.carla','home') }}"
+        }
+       ],
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "calendar.afvalbeheer_gad",
+       "name": "Put the bin out",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:trash-can",
+       "color": "green",
+       "visibility": [
+        {
+         "condition": "template",
+         "value_template": "{{ state_attr('calendar.afvalbeheer_gad','start_time') is not none and (((as_datetime(state_attr('calendar.afvalbeheer_gad','start_time')).date() - now().date()).days == 1 and now().hour >= 16) or ((as_datetime(state_attr('calendar.afvalbeheer_gad','start_time')).date() - now().date()).days == 0 and now().hour < 9)) }}"
+        }
+       ],
+       "state_content": [
+        "message",
+        "start_time"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.blue_thunder_battery",
+       "name": "Car is low and not plugged in",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:car-electric",
+       "color": "red",
+       "visibility": [
+        {
+         "condition": "template",
+         "value_template": "{{ is_state('device_tracker.blue_thunder_location_tracker','home') and is_state('binary_sensor.blue_thunder_charger','off') and states('sensor.blue_thunder_battery')|float(100) < 40 and now().hour >= 17 }}"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.dishwasher_operation_state",
+       "name": "Dishwasher is done",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:dishwasher",
+       "color": "green",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.dishwasher_operation_state",
+         "state": "finished"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frontdoor_battery",
+       "name": "Front door lock needs batteries",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:battery-alert",
+       "color": "orange",
+       "visibility": [
+        {
+         "condition": "numeric_state",
+         "entity": "sensor.frontdoor_battery",
+         "below": 25
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.backdoor_battery",
+       "name": "Back door lock needs batteries",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:battery-alert",
+       "color": "orange",
+       "visibility": [
+        {
+         "condition": "numeric_state",
+         "entity": "sensor.backdoor_battery",
+         "below": 25
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.heat_pump_v2_error_code",
+       "name": "Heat pump reports an error",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:heat-pump",
+       "color": "red",
+       "visibility": [
+        {
+         "condition": "template",
+         "value_template": "{{ states('sensor.heat_pump_v2_error_code')|float(0) != 0 }}"
+        }
+       ]
+      }
+     ],
+     "column_span": 3
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Living area",
+       "heading_style": "title",
+       "icon": "mdi:sofa",
+       "badges": [
+        {
+         "type": "entity",
+         "entity": "sensor.thermometer_living_temperature",
+         "show_icon": false,
+         "show_state": true,
+         "visibility": [
+          {
+           "condition": "state",
+           "entity": "sensor.thermometer_living_temperature",
+           "state_not": [
+            "unavailable",
+            "unknown"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_living_ceiling_helper",
+       "name": "Living",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_kitchen_ceiling_helper",
+       "name": "Kitchen",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.silicon_labs_ezsp_lights_dinning_ceiling",
+       "name": "Dining",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.dining_table_light",
+       "name": "Dining table",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.signify_netherlands_b_v_lcl006_light",
+       "name": "Pantry",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "shortcut",
+       "label": "Evening",
+       "icon": "mdi:weather-sunset",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "scene.turn_on",
+        "target": {
+         "entity_id": "scene.lights_evening"
+        }
+       },
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "color": "amber"
+      },
+      {
+       "type": "shortcut",
+       "label": "Everything off",
+       "icon": "mdi:power",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.house_all_off"
+        },
+        "confirmation": {
+         "text": "Turn off all lights and pause the music?"
+        }
+       },
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "color": "red"
+      },
+      {
+       "type": "heading",
+       "heading": "Also on",
+       "heading_style": "subtitle",
+       "icon": "mdi:lightbulb-group",
+       "visibility": [
+        {
+         "condition": "or",
+         "conditions": [
+          {
+           "condition": "state",
+           "entity": "light.lights_hallway",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.lights_overloop",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.philips_929003045001_01_light",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.lights_bathroom_ceiling_helper",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.master_bedroom_spots",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.light_lili_light",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.lsc_party_string_light_rgbic_cct",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.ikea_of_sweden_jetstrom_3030_ceiling_light",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.light_playroom_ceiling_light",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.office_desk_lamp",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.office_standing_lamp",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.garden_lights",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.outside_decklights_light",
+           "state": "on"
+          },
+          {
+           "condition": "state",
+           "entity": "light.light_garage_outside_light",
+           "state": "on"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_hallway",
+       "name": "Hall",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.lights_hallway",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_overloop",
+       "name": "Landing",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.lights_overloop",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.philips_929003045001_01_light",
+       "name": "Toilet",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.philips_929003045001_01_light",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_bathroom_ceiling_helper",
+       "name": "Bathroom",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.lights_bathroom_ceiling_helper",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.master_bedroom_spots",
+       "name": "Bedroom",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.master_bedroom_spots",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.light_lili_light",
+       "name": "Lili",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.light_lili_light",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.lsc_party_string_light_rgbic_cct",
+       "name": "Lili bed lights",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.lsc_party_string_light_rgbic_cct",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.ikea_of_sweden_jetstrom_3030_ceiling_light",
+       "name": "Isa",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.ikea_of_sweden_jetstrom_3030_ceiling_light",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.light_playroom_ceiling_light",
+       "name": "Playroom",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.light_playroom_ceiling_light",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.office_desk_lamp",
+       "name": "Office desk",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.office_desk_lamp",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.office_standing_lamp",
+       "name": "Office lamp",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.office_standing_lamp",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.garden_lights",
+       "name": "Garden",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.garden_lights",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.outside_decklights_light",
+       "name": "Deck",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.outside_decklights_light",
+         "state": "on"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.light_garage_outside_light",
+       "name": "Garage",
+       "grid_options": {
+        "columns": 6
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "light.light_garage_outside_light",
+         "state": "on"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Coming up",
+       "heading_style": "title",
+       "icon": "mdi:calendar"
+      },
+      {
+       "type": "tile",
+       "entity": "weather.forecast_home",
+       "name": "Weather",
+       "state_content": [
+        "state",
+        "temperature"
+       ],
+       "features": [
+        {
+         "type": "temperature-forecast",
+         "forecast_type": "hourly",
+         "hours_to_show": 12,
+         "show_labels": true
+        }
+       ],
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "calendar.school",
+       "name": "School",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:school",
+       "color": "purple",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "calendar.school",
+         "state": "on"
+        }
+       ],
+       "state_content": [
+        "message"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "calendar.school",
+       "name": "School",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:school",
+       "color": "purple",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "calendar.school",
+         "state": "off"
+        },
+        {
+         "condition": "template",
+         "value_template": "{{ state_attr('calendar.school','start_time') is not none and as_datetime(state_attr('calendar.school','start_time')).date() <= now().date() + timedelta(days=7) }}"
+        }
+       ],
+       "state_content": [
+        "message",
+        "start_time"
+       ]
+      },
+      {
+       "type": "calendar",
+       "initial_view": "listWeek",
+       "entities": [
+        "calendar.mucho",
+        "calendar.lilian",
+        "calendar.isa",
+        "calendar.gezin",
+        "calendar.thuis",
+        "calendar.afvalbeheer_gad"
+       ],
+       "grid_options": {
+        "columns": 12,
+        "rows": 6
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Power and appliances",
+       "heading_style": "title",
+       "icon": "mdi:lightning-bolt",
+       "badges": [
+        {
+         "type": "button",
+         "text": "More",
+         "icon": "mdi:chevron-right",
+         "tap_action": {
+          "action": "navigate",
+          "navigation_path": "/casa-next/energy"
+         }
+        }
+       ]
+      },
+      {
+       "type": "markdown",
+       "content": "{% set ns = namespace(f=[], best=none, at=none) -%}\n{% for x in state_attr('sensor.merged_power_price','data') or [] -%}\n{% if as_datetime(x.end_time) > now() %}{% set ns.f = ns.f + [x] %}{% endif -%}\n{% endfor -%}\n{% for i in range([[ns.f|length - 7, 96]|min, 0]|max) -%}\n{% set a = ns.f[i:i+8]|map(attribute='price_per_kwh')|average -%}\n{% if ns.best is none or a < ns.best - 0.0005 %}{% set ns.best = a %}{% set ns.at = i %}{% endif -%}\n{% endfor -%}\n{% if ns.at is none -%}\nNo prices available right now.\n{%- else -%}\n{% set nu = ns.f[:8]|map(attribute='price_per_kwh')|average -%}\n{% set s = as_local(as_datetime(ns.f[ns.at].start_time)) -%}\n{% set e = as_local(as_datetime(ns.f[ns.at + 7].end_time)) -%}\n{% if ns.at == 0 or nu - ns.best < 0.01 -%}\n**Now is a good time** to start the dishwasher or washing machine (€{{ '%.2f'|format(nu) }} per kWh).\n{%- else -%}\n**Cheapest 2 hours: {{ 'tomorrow ' if s.date() > now().date() }}{{ s.strftime('%H:%M') }} to {{ e.strftime('%H:%M') }}**, €{{ '%.2f'|format(ns.best) }} per kWh. Starting now costs €{{ '%.2f'|format(nu) }}.\n{%- endif %}\n{%- endif %}",
+       "grid_options": {
+        "columns": 12,
+        "rows": "auto"
+       },
+       "entity_id": [
+        "sensor.merged_power_price"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.dishwasher_remaining_program_time",
+       "name": "Dishwasher ready",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:dishwasher",
+       "color": "blue",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.dishwasher_operation_state",
+         "state": "run"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.dishwasher_operation_state",
+       "name": "Dishwasher starts later",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:dishwasher",
+       "color": "orange",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.dishwasher_operation_state",
+         "state": "delayedstart"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "timer.towel_heater_timer",
+       "name": "Towel heater off in",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:radiator",
+       "color": "orange",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "timer.towel_heater_timer",
+         "state_not": "idle"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.marstek_venus_modbus_battery_soc",
+       "name": "Home battery",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:home-battery",
+       "color": "green"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.blue_thunder_battery",
+       "name": "Car",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:car-electric",
+       "color": "blue"
+      },
+      {
+       "type": "heading",
+       "heading": "Music",
+       "heading_style": "title",
+       "icon": "mdi:music"
+      },
+      {
+       "type": "tile",
+       "entity": "media_player.sonos_living",
+       "name": "Living",
+       "grid_options": {
+        "columns": 12
+       },
+       "state_content": [
+        "state",
+        "media_title"
+       ],
+       "features": [
+        {
+         "type": "media-player-playback"
+        },
+        {
+         "type": "media-player-volume-slider"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "media_player.kitchen",
+       "name": "Kitchen",
+       "grid_options": {
+        "columns": 12
+       },
+       "state_content": [
+        "state",
+        "media_title"
+       ],
+       "features": [
+        {
+         "type": "media-player-playback"
+        },
+        {
+         "type": "media-player-volume-slider"
+        }
+       ]
+      },
+      {
+       "type": "shortcut",
+       "label": "Play together",
+       "icon": "mdi:speaker-multiple",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.sonos_living_all_together"
+        }
+       },
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       }
+      },
+      {
+       "type": "shortcut",
+       "label": "Separate",
+       "icon": "mdi:speaker-off",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.sonos_living_separate"
+        }
+       },
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Rooms",
+   "path": "rooms",
+   "icon": "mdi:floor-plan",
+   "type": "sections",
+   "max_columns": 3,
+   "dense_section_placement": true,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Living area",
+       "heading_style": "title",
+       "icon": "mdi:sofa",
+       "badges": [
+        {
+         "type": "entity",
+         "entity": "sensor.thermometer_living_temperature",
+         "show_icon": false,
+         "show_state": true,
+         "visibility": [
+          {
+           "condition": "state",
+           "entity": "sensor.thermometer_living_temperature",
+           "state_not": [
+            "unavailable",
+            "unknown"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_living_ceiling_helper",
+       "name": "Living",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_kitchen_ceiling_helper",
+       "name": "Kitchen",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.silicon_labs_ezsp_lights_dinning_ceiling",
+       "name": "Dining",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.dining_table_light",
+       "name": "Dining table",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.kajplats_gu10_ws_575lm",
+       "name": "Wall spot 1",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.kajplats_gu10_ws_575lm_2",
+       "name": "Wall spot 2",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.light_living_wall1up_light",
+       "name": "Wall lights",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.wall_light_2_light",
+       "name": "Wall light 2",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.signify_netherlands_b_v_lcl006_light",
+       "name": "Pantry",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.light_playroom_ceiling_light",
+       "name": "Playroom",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "switch.plug_quooker_switch",
+       "name": "Quooker",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:kettle-steam"
+      },
+      {
+       "type": "tile",
+       "entity": "input_boolean.tv_bedtime_lock",
+       "name": "TV bedtime lock",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:television-off"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Bedroom",
+       "heading_style": "title",
+       "icon": "mdi:bed-king-outline",
+       "badges": [
+        {
+         "type": "entity",
+         "entity": "sensor.thermometre_bedroom1_temperature",
+         "show_icon": false,
+         "show_state": true,
+         "visibility": [
+          {
+           "condition": "state",
+           "entity": "sensor.thermometre_bedroom1_temperature",
+           "state_not": [
+            "unavailable",
+            "unknown"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.master_bedroom_spots",
+       "name": "Lights",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "heading",
+       "heading": "Lili",
+       "heading_style": "title",
+       "icon": "mdi:bed-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.light_lili_light",
+       "name": "Lights",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "light.lsc_party_string_light_rgbic_cct",
+       "name": "Bed lights",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "heading",
+       "heading": "Isa",
+       "heading_style": "title",
+       "icon": "mdi:bed-single-outline",
+       "badges": [
+        {
+         "type": "entity",
+         "entity": "sensor.thermometer_bedroom3_temperature",
+         "show_icon": false,
+         "show_state": true,
+         "visibility": [
+          {
+           "condition": "state",
+           "entity": "sensor.thermometer_bedroom3_temperature",
+           "state_not": [
+            "unavailable",
+            "unknown"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.ikea_of_sweden_jetstrom_3030_ceiling_light",
+       "name": "Lights",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "heading",
+       "heading": "Bathroom",
+       "heading_style": "title",
+       "icon": "mdi:shower-head",
+       "badges": [
+        {
+         "type": "entity",
+         "entity": "sensor.thermometer_bathroom_temperature",
+         "show_icon": false,
+         "show_state": true,
+         "visibility": [
+          {
+           "condition": "state",
+           "entity": "sensor.thermometer_bathroom_temperature",
+           "state_not": [
+            "unavailable",
+            "unknown"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_bathroom_ceiling_helper",
+       "name": "Lights",
+       "grid_options": {
+        "columns": 12
+       },
+       "features": [
+        {
+         "type": "light-brightness"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "switch.shelly_pc",
+       "name": "Towel heater",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:radiator"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Hall and landing",
+       "heading_style": "title",
+       "icon": "mdi:stairs"
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_hallway",
+       "name": "Hall",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.lights_overloop",
+       "name": "Landing",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.philips_929003045001_01_light",
+       "name": "Toilet",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "heading",
+       "heading": "Office",
+       "heading_style": "title",
+       "icon": "mdi:desk",
+       "badges": [
+        {
+         "type": "entity",
+         "entity": "sensor.temperature_office_temperature",
+         "show_icon": false,
+         "show_state": true,
+         "visibility": [
+          {
+           "condition": "state",
+           "entity": "sensor.temperature_office_temperature",
+           "state_not": [
+            "unavailable",
+            "unknown"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.office_desk_lamp",
+       "name": "Desk lamp",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.office_standing_lamp",
+       "name": "Standing lamp",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "switch.plug_office_olivier_switch",
+       "name": "Desk power",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:power-socket-eu"
+      },
+      {
+       "type": "tile",
+       "entity": "switch.shelly1pm_e8db84d2d790",
+       "name": "3D printer",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:printer-3d"
+      },
+      {
+       "type": "heading",
+       "heading": "Outside",
+       "heading_style": "title",
+       "icon": "mdi:flower-outline",
+       "badges": [
+        {
+         "type": "entity",
+         "entity": "sensor.heat_pump_v2_outside_temperature",
+         "show_icon": false,
+         "show_state": true,
+         "visibility": [
+          {
+           "condition": "state",
+           "entity": "sensor.heat_pump_v2_outside_temperature",
+           "state_not": [
+            "unavailable",
+            "unknown"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "light.garden_lights",
+       "name": "Garden",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.outside_decklights_light",
+       "name": "Deck",
+       "grid_options": {
+        "columns": 6
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "light.light_garage_outside_light",
+       "name": "Garage",
+       "grid_options": {
+        "columns": 6
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Heating",
+   "path": "heating",
+   "icon": "mdi:thermometer",
+   "type": "sections",
+   "max_columns": 3,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Rooms",
+       "heading_style": "title",
+       "icon": "mdi:home-thermometer-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "climate.ground_floor_2",
+       "name": "Living area",
+       "grid_options": {
+        "columns": 12
+       },
+       "state_content": [
+        "hvac_action",
+        "current_temperature"
+       ],
+       "features": [
+        {
+         "type": "target-temperature"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "climate.bathroom",
+       "name": "Bathroom",
+       "grid_options": {
+        "columns": 12
+       },
+       "state_content": [
+        "hvac_action",
+        "current_temperature"
+       ],
+       "features": [
+        {
+         "type": "target-temperature"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "climate.bedroom1",
+       "name": "Bedroom",
+       "grid_options": {
+        "columns": 12
+       },
+       "state_content": [
+        "hvac_action",
+        "current_temperature"
+       ],
+       "features": [
+        {
+         "type": "target-temperature"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "climate.bedroom2",
+       "name": "Lili",
+       "grid_options": {
+        "columns": 12
+       },
+       "state_content": [
+        "hvac_action",
+        "current_temperature"
+       ],
+       "features": [
+        {
+         "type": "target-temperature"
+        }
+       ],
+       "features_position": "inline"
+      },
+      {
+       "type": "tile",
+       "entity": "climate.bedroom3",
+       "name": "Isa",
+       "grid_options": {
+        "columns": 12
+       },
+       "state_content": [
+        "hvac_action",
+        "current_temperature"
+       ],
+       "features": [
+        {
+         "type": "target-temperature"
+        }
+       ],
+       "features_position": "inline"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "What it's doing",
+       "heading_style": "title",
+       "icon": "mdi:heat-pump"
+      },
+      {
+       "type": "markdown",
+       "content": "{% set m = states('input_select.heating_strategy') -%}\n{% if is_state('binary_sensor.heat_pump_v2_dhw_heating','on') -%}\n**Heating the hot water** right now.\n{%- elif is_state('select.heat_pump_v2_operation_mode','Cooling') -%}\n**Cooling** the house.\n{%- elif is_state('input_select.hvac_season','Off') -%}\n**Off** for the season.\n{%- elif m == 'coast' -%}\n**Pausing** while power is expensive. The floor keeps the house warm.\n{%- elif m == 'cheap_heat' -%}\n**Heating while power is cheap.**\n{%- elif m == 'preheat' -%}\n**Warming up early**, before power gets expensive.\n{%- else -%}\n**Heating normally.**\n{%- endif %}",
+       "grid_options": {
+        "columns": 12,
+        "rows": "auto"
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.heat_pump_v2_dhw_temperature",
+       "name": "Hot water",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:water-boiler",
+       "color": "orange"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.heat_pump_v2_outside_temperature",
+       "name": "Outside",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:thermometer",
+       "color": "blue"
+      },
+      {
+       "type": "heading",
+       "heading": "Ventilation",
+       "heading_style": "subtitle",
+       "icon": "mdi:fan"
+      },
+      {
+       "type": "shortcut",
+       "label": "Quiet for now",
+       "icon": "mdi:fan-off",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.wtw_silence"
+        }
+       },
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       }
+      },
+      {
+       "type": "shortcut",
+       "label": "Back to normal",
+       "icon": "mdi:fan",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.wtw_silence_cancel"
+        }
+       },
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       }
+      },
+      {
+       "type": "heading",
+       "heading": "Technical",
+       "heading_style": "subtitle",
+       "icon": "mdi:cog"
+      },
+      {
+       "type": "shortcut",
+       "label": "Heat pump details",
+       "icon": "mdi:chart-line",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/climate-monitor/overview"
+       },
+       "grid_options": {
+        "columns": 12,
+        "rows": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Energy",
+   "path": "energy",
+   "icon": "mdi:lightning-bolt",
+   "type": "sections",
+   "max_columns": 3,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Power price",
+       "heading_style": "title",
+       "icon": "mdi:currency-eur"
+      },
+      {
+       "type": "markdown",
+       "content": "{% set ns = namespace(f=[], best=none, at=none) -%}\n{% for x in state_attr('sensor.merged_power_price','data') or [] -%}\n{% if as_datetime(x.end_time) > now() %}{% set ns.f = ns.f + [x] %}{% endif -%}\n{% endfor -%}\n{% for i in range([[ns.f|length - 7, 96]|min, 0]|max) -%}\n{% set a = ns.f[i:i+8]|map(attribute='price_per_kwh')|average -%}\n{% if ns.best is none or a < ns.best - 0.0005 %}{% set ns.best = a %}{% set ns.at = i %}{% endif -%}\n{% endfor -%}\n{% if ns.at is none -%}\nNo prices available right now.\n{%- else -%}\n{% set nu = ns.f[:8]|map(attribute='price_per_kwh')|average -%}\n{% set s = as_local(as_datetime(ns.f[ns.at].start_time)) -%}\n{% set e = as_local(as_datetime(ns.f[ns.at + 7].end_time)) -%}\n{% if ns.at == 0 or nu - ns.best < 0.01 -%}\n**Now is a good time** to start the dishwasher or washing machine (€{{ '%.2f'|format(nu) }} per kWh).\n{%- else -%}\n**Cheapest 2 hours: {{ 'tomorrow ' if s.date() > now().date() }}{{ s.strftime('%H:%M') }} to {{ e.strftime('%H:%M') }}**, €{{ '%.2f'|format(ns.best) }} per kWh. Starting now costs €{{ '%.2f'|format(nu) }}.\n{%- endif %}\n{%- endif %}",
+       "grid_options": {
+        "columns": "full",
+        "rows": "auto"
+       },
+       "entity_id": [
+        "sensor.merged_power_price"
+       ]
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "graph_span": "48h",
+       "span": {
+        "start": "day"
+       },
+       "header": {
+        "show": false
+       },
+       "now": {
+        "show": true,
+        "label": "Now"
+       },
+       "apex_config": {
+        "chart": {
+         "height": 220
+        },
+        "legend": {
+         "show": false
+        }
+       },
+       "yaxis": [
+        {
+         "min": 0,
+         "decimals": 2
+        }
+       ],
+       "series": [
+        {
+         "entity": "sensor.merged_power_price",
+         "name": "Price",
+         "type": "column",
+         "float_precision": 3,
+         "extend_to": false,
+         "data_generator": "return (entity.attributes.data || []).map((e) => [new Date(e.start_time).getTime(), e.price_per_kwh]);"
+        }
+       ],
+       "grid_options": {
+        "columns": "full",
+        "rows": "auto"
+       }
+      }
+     ],
+     "column_span": 2
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Right now",
+       "heading_style": "title",
+       "icon": "mdi:home-lightning-bolt"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.house_power_usage",
+       "name": "House uses",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:home-lightning-bolt",
+       "color": "blue"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.total_solar",
+       "name": "Solar gives",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:solar-power-variant",
+       "color": "amber"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.marstek_venus_modbus_battery_soc",
+       "name": "Home battery",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:home-battery",
+       "color": "green",
+       "features": [
+        {
+         "type": "bar-gauge",
+         "min": 0,
+         "max": 100
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.blue_thunder_battery",
+       "name": "Car",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:car-electric",
+       "color": "blue",
+       "features": [
+        {
+         "type": "bar-gauge",
+         "min": 0,
+         "max": 100
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "binary_sensor.blue_thunder_charger",
+       "name": "Cable",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:ev-plug-type2"
+      },
+      {
+       "type": "tile",
+       "entity": "input_boolean.blue_thunder_smart_charging_enabled",
+       "name": "Smart charging",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:brain"
+      },
+      {
+       "type": "shortcut",
+       "label": "Battery details",
+       "icon": "mdi:battery-charging",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/venus-battery"
+       },
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       }
+      },
+      {
+       "type": "shortcut",
+       "label": "Energy history",
+       "icon": "mdi:chart-bar",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/energy"
+       },
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "dense_section_placement": true,
+   "icon": "mdi:cctv",
+   "max_columns": 1,
+   "path": "cameras",
+   "sections": [
+    {
+     "cards": [
+      {
+       "badges": [
+        {
+         "entity": "event.outside_doorbell_doorbell",
+         "name": "Last ring",
+         "show_icon": true,
+         "show_name": true,
+         "show_state": true,
+         "state_content": [
+          "name",
+          "state"
+         ],
+         "type": "entity"
+        }
+       ],
+       "heading": "Doorbell",
+       "heading_style": "title",
+       "icon": "mdi:doorbell-video",
+       "type": "heading"
+      },
+      {
+       "cameras": [
+        {
+         "camera_entity": "camera.doorcam",
+         "dimensions": {
+          "aspect_ratio": "16:9"
+         },
+         "live_provider": "go2rtc",
+         "triggers": {
+          "entities": [
+           "event.outside_doorbell_doorbell"
+          ]
+         }
+        }
+       ],
+       "grid_options": {
+        "columns": "full",
+        "rows": "auto"
+       },
+       "live": {
+        "controls": {
+         "builtin": false,
+         "call": {
+          "enabled": true,
+          "lock": true,
+          "ringtone": {
+           "type": "none"
+          }
+         }
+        },
+        "draggable": false,
+        "lazy_unload": [
+         "unselected",
+         "hidden"
+        ],
+        "show_image_during_load": false,
+        "zoomable": true,
+        "microphone": {
+         "auto_unmute": [
+          "call"
+         ]
+        }
+       },
+       "menu": {
+        "alignment": "right",
+        "button_size": 64,
+        "buttons": {
+         "call": {
+          "enabled": true,
+          "permanent": true,
+          "priority": 60
+         },
+         "cameras": {
+          "enabled": false
+         },
+         "clips": {
+          "enabled": false
+         },
+         "fullscreen": {
+          "enabled": false
+         },
+         "live": {
+          "enabled": false
+         },
+         "microphone": {
+          "enabled": true,
+          "priority": 55,
+          "type": "toggle"
+         },
+         "mute": {
+          "enabled": true,
+          "priority": 50
+         },
+         "snapshots": {
+          "enabled": false
+         }
+        },
+        "position": "top",
+        "style": "outside"
+       },
+       "profiles": [
+        "low-performance"
+       ],
+       "status_bar": {
+        "style": "none"
+       },
+       "type": "custom:advanced-camera-card",
+       "view": {
+        "triggers": {
+         "actions": {
+          "interaction_mode": "all",
+          "trigger": "call",
+          "untrigger": "call"
+         },
+         "event_hold_seconds": 45,
+         "show_trigger_status": true
+        }
+       }
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "heading": "Backyard",
+       "heading_style": "title",
+       "icon": "mdi:cctv",
+       "type": "heading"
+      },
+      {
+       "cameras": [
+        {
+         "camera_entity": "camera.backyard",
+         "dimensions": {
+          "aspect_ratio": "16:9"
+         }
+        }
+       ],
+       "grid_options": {
+        "columns": "full",
+        "rows": "auto"
+       },
+       "live": {
+        "lazy_unload": [
+         "unselected",
+         "hidden"
+        ],
+        "preload": false
+       },
+       "menu": {
+        "buttons": {
+         "clips": {
+          "enabled": false
+         },
+         "snapshots": {
+          "enabled": false
+         }
+        },
+        "position": "top",
+        "style": "overlay"
+       },
+       "type": "custom:advanced-camera-card"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "heading": "Last detections",
+       "heading_style": "title",
+       "icon": "mdi:motion-sensor",
+       "type": "heading"
+      },
+      {
+       "grid_options": {
+        "columns": 12,
+        "rows": "auto"
+       },
+       "image_entity": "image.doorcam_person",
+       "type": "picture"
+      },
+      {
+       "grid_options": {
+        "columns": 12,
+        "rows": "auto"
+       },
+       "image_entity": "image.doorcam_car",
+       "type": "picture"
+      },
+      {
+       "grid_options": {
+        "columns": 12,
+        "rows": "auto"
+       },
+       "image_entity": "image.backyard_person",
+       "type": "picture"
+      }
+     ],
+     "type": "grid"
+    }
+   ],
+   "title": "Cameras",
+   "type": "sections"
+  },
+  {
+   "dense_section_placement": true,
+   "icon": "mdi:account-wrench-outline",
+   "max_columns": 1,
+   "path": "olivier",
+   "sections": [
+    {
+     "cards": [
+      {
+       "badges": [
+        {
+         "color": "orange",
+         "entity": "todo.home_assistant",
+         "show_state": true,
+         "type": "entity"
+        }
+       ],
+       "heading": "Home maintenance",
+       "heading_style": "title",
+       "icon": "mdi:wrench-clock",
+       "type": "heading"
+      },
+      {
+       "entity": "todo.home_assistant",
+       "grid_options": {
+        "columns": "full",
+        "rows": "auto"
+       },
+       "hide_completed": true,
+       "type": "todo-list"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "badges": [
+        {
+         "color": "state",
+         "entity": "binary_sensor.heat_pump_v2_compressor_running",
+         "show_state": true,
+         "type": "entity"
+        },
+        {
+         "color": "state",
+         "entity": "switch.heat_pump_v2_hp_on_off",
+         "show_state": true,
+         "type": "entity"
+        }
+       ],
+       "heading": "Heating & hot water",
+       "heading_style": "title",
+       "icon": "mdi:heat-pump",
+       "type": "heading"
+      },
+      {
+       "entity": "input_select.heating_strategy",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "{% set m = states('input_select.heating_strategy') %}{% if is_state('select.heat_pump_v2_operation_mode','Cooling') %}mdi:snowflake{% elif is_state('input_select.hvac_season','Off') %}mdi:radiator-off{% elif m == 'coast' %}mdi:leaf{% elif m == 'cheap_heat' %}mdi:fire{% elif m == 'preheat' %}mdi:timer-sand{% else %}mdi:radiator{% endif %}",
+       "icon_color": "{% set m = states('input_select.heating_strategy') %}{% if is_state('select.heat_pump_v2_operation_mode','Cooling') %}cyan{% elif is_state('input_select.hvac_season','Off') %}grey{% elif m == 'coast' %}green{% elif m == 'cheap_heat' %}deep-orange{% elif m == 'preheat' %}amber{% else %}blue{% endif %}",
+       "multiline_secondary": true,
+       "primary": "{% set m = states('input_select.heating_strategy') %}{% set s = states('input_select.hvac_season') %}{% if is_state('select.heat_pump_v2_operation_mode','Cooling') %}Cooling the house{% elif s == 'Off' %}Heating is off{% elif m == 'coast' %}Coasting — power is expensive now{% elif m == 'cheap_heat' %}Heating — power is cheap now{% elif m == 'preheat' %}Pre-heating before expensive hours{% else %}Holding the temperature{% endif %}",
+       "secondary": "Living {{ states('sensor.thermometer_living_temperature') | float(0) | round(1) }}° · outside {{ states('sensor.heat_pump_v2_outside_temperature') | float(0) | round(1) }}° · water {{ states('number.heat_pump_v2_target_temperature') | float(0) | round(0) | int }}°",
+       "tap_action": {
+        "action": "more-info",
+        "entity": "climate.ground_floor_2"
+       },
+       "type": "custom:mushroom-template-card"
+      },
+      {
+       "color": "orange",
+       "entity": "input_select.hvac_season",
+       "features": [
+        {
+         "type": "select-options"
+        }
+       ],
+       "features_position": "bottom",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:sun-snowflake",
+       "name": "Season",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "grid_options": {
+        "columns": 12
+       },
+       "hold_action": {
+        "action": "more-info",
+        "entity": "input_datetime.cooling_override_until"
+       },
+       "icon": "mdi:snowflake",
+       "icon_color": "{% if is_state('select.heat_pump_v2_operation_mode','Cooling') %}cyan{% else %}disabled{% endif %}",
+       "primary": "{% if is_state('select.heat_pump_v2_operation_mode','Cooling') %}Cooling ON{% else %}Cooling OFF{% endif %}",
+       "secondary": "{% set ts = state_attr('input_datetime.cooling_override_until','timestamp') | float(0) %}{% if now().timestamp() < ts %}Manual override until {{ ts | timestamp_custom('%a %H:%M', true) }}{% else %}Tap to toggle (24h hold){% endif %}",
+       "tap_action": {
+        "action": "perform-action",
+        "confirmation": {
+         "text": "Toggle cooling now and hold auto-cooling for 24h?"
+        },
+        "perform_action": "input_button.press",
+        "target": {
+         "entity_id": "input_button.cooling_toggle_manual"
+        }
+       },
+       "type": "custom:mushroom-template-card"
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "input_boolean.cooling_week_mode",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:weather-sunny",
+       "name": "Week cooling mode",
+       "type": "custom:bubble-card"
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "input_boolean.hp_manager_dry_run",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:test-tube",
+       "name": "HP manager dry-run",
+       "type": "custom:bubble-card"
+      },
+      {
+       "entity": "input_select.heating_strategy",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:strategy",
+       "name": "Strategy mode",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "entity": "select.heat_pump_v2_operation_mode",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:sun-snowflake-variant",
+       "name": "Operation mode",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "color": "red",
+       "entity": "number.heat_pump_v2_target_temperature",
+       "features": [
+        {
+         "style": "slider",
+         "type": "numeric-input"
+        }
+       ],
+       "features_position": "bottom",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:thermometer-water",
+       "name": "Water target",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "switch.heat_pump_v2_hp_on_off",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:heat-pump",
+       "name": "Heat pump",
+       "type": "custom:bubble-card"
+      },
+      {
+       "button_action": {
+        "tap_action": {
+         "action": "perform-action",
+         "data": {
+          "light": "light.zigbeeswitch_light"
+         },
+         "perform_action": "script.light_toggle_warm"
+        }
+       },
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "light.zigbeeswitch_light",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:pump",
+       "name": "Floor heating pump",
+       "tap_action": {
+        "action": "more-info"
+       },
+       "type": "custom:bubble-card"
+      },
+      {
+       "badges": [
+        {
+         "color": "state",
+         "entity": "binary_sensor.heat_pump_v2_dhw_heating",
+         "show_state": true,
+         "type": "entity"
+        }
+       ],
+       "heading": "Hot water",
+       "heading_style": "subtitle",
+       "icon": "mdi:water-boiler",
+       "type": "heading"
+      },
+      {
+       "entity": "sensor.heat_pump_v2_dhw_temperature",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:water-boiler",
+       "icon_color": "{% if is_state('binary_sensor.heat_pump_v2_dhw_heating','on') %}orange{% elif states('sensor.heat_pump_v2_dhw_temperature') | float(0) >= 42 %}green{% else %}amber{% endif %}",
+       "multiline_secondary": true,
+       "primary": "Hot water {{ states('sensor.heat_pump_v2_dhw_temperature') | float(0) | round(0) | int }}°",
+       "secondary": "{% if is_state('binary_sensor.heat_pump_v2_dhw_heating','on') %}Heating up right now{% elif states('sensor.heat_pump_v2_dhw_temperature') | float(0) >= 42 %}Plenty for showers{% else %}On the low side — reheats in the next cheap slot{% endif %}",
+       "tap_action": {
+        "action": "more-info"
+       },
+       "type": "custom:mushroom-template-card"
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "switch.heat_pump_v2_dhw_on_off",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:water-boiler",
+       "name": "DHW",
+       "type": "custom:bubble-card"
+      },
+      {
+       "entity": "number.heat_pump_v2_dhw_target_temperature",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:thermometer",
+       "name": "DHW target",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "color": "orange",
+       "entity": "input_number.dhw_temperature_comfort",
+       "features": [
+        {
+         "style": "slider",
+         "type": "numeric-input"
+        }
+       ],
+       "features_position": "bottom",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:thermometer-low",
+       "name": "DHW comfort",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "color": "red",
+       "entity": "input_number.dhw_temperature_max",
+       "features": [
+        {
+         "style": "slider",
+         "type": "numeric-input"
+        }
+       ],
+       "features_position": "bottom",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:thermometer-high",
+       "name": "DHW max",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "entity": "number.wtw_wtw_modbus_step_setting",
+       "features": [
+        {
+         "style": "buttons",
+         "type": "numeric-input"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:fan",
+       "name": "Ventilation (WTW) step",
+       "type": "tile",
+       "vertical": false
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "heading": "Battery & car",
+       "heading_style": "title",
+       "icon": "mdi:home-battery",
+       "type": "heading"
+      },
+      {
+       "color": "green",
+       "entity": "sensor.marstek_venus_modbus_battery_soc",
+       "features": [
+        {
+         "max": 100,
+         "min": 0,
+         "type": "bar-gauge"
+        }
+       ],
+       "features_position": "bottom",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:home-battery",
+       "name": "Battery SoC",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "entity": "sensor.venus_action",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:robot-outline",
+       "name": "Action",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "entity": "sensor.marstek_venus_modbus_battery_power",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:battery-charging",
+       "name": "Power",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "entity": "input_select.venus_strategy",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:chart-timeline-variant",
+       "name": "Strategy",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "input_boolean.venus_auto_planner",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:calendar-clock",
+       "name": "Auto planner",
+       "type": "custom:bubble-card"
+      },
+      {
+       "entity": "input_number.venus_reserve_soc",
+       "features": [
+        {
+         "style": "slider",
+         "type": "numeric-input"
+        }
+       ],
+       "features_position": "bottom",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:battery-lock",
+       "name": "Reserve SoC",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "heading": "Blue Thunder",
+       "heading_style": "subtitle",
+       "icon": "mdi:car-electric",
+       "type": "heading"
+      },
+      {
+       "badge_color": "{% if is_state('binary_sensor.blue_thunder_charging', 'on') %}green{% elif is_state('binary_sensor.blue_thunder_charger', 'on') %}blue{% else %}red{% endif %}",
+       "badge_icon": "{% set b = states('sensor.blue_thunder_battery') %}{% if is_state('binary_sensor.blue_thunder_charging', 'on') %}mdi:lightning-bolt{% elif is_state('binary_sensor.blue_thunder_charger', 'on') %}mdi:power-plug{% elif b not in ['unknown', 'unavailable'] and b | int < 20 %}mdi:battery-alert{% endif %}",
+       "entity": "sensor.blue_thunder_battery",
+       "fill_container": true,
+       "grid_options": {
+        "columns": "full",
+        "rows": 1
+       },
+       "icon": "mdi:car-electric",
+       "icon_color": "{% set b = states('sensor.blue_thunder_battery') %}{% if is_state('binary_sensor.blue_thunder_charging', 'on') %}green{% elif is_state('binary_sensor.blue_thunder_charger', 'on') %}blue{% elif b not in ['unknown', 'unavailable'] and b | int < 20 %}red{% else %}grey{% endif %}",
+       "multiline_secondary": true,
+       "primary": "Blue Thunder",
+       "secondary": "{% set b = states('sensor.blue_thunder_battery') %}{{ (b | int) ~ '%' if b not in ['unknown', 'unavailable'] else 'Battery unknown (car asleep)' }}{% set a = states('number.blue_thunder_charging_amps') %}{% if is_state('binary_sensor.blue_thunder_charging', 'on') %} · ⚡ charging{% if a not in ['unknown', 'unavailable'] %} at {{ a | int }} A{% endif %}{% elif is_state('binary_sensor.blue_thunder_charger', 'on') %} · plugged in, not charging{% else %} · not plugged in{% endif %}",
+       "tap_action": {
+        "action": "more-info"
+       },
+       "type": "custom:mushroom-template-card"
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "input_boolean.blue_thunder_smart_charging_enabled",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:brain",
+       "name": "Smart charging",
+       "type": "custom:bubble-card"
+      },
+      {
+       "color": "teal",
+       "entity": "sensor.blue_thunder_cheap_charge_hours_next_12h",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:clock-check",
+       "name": "Cheap hours (12h)",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "color": "orange",
+       "entity": "input_number.blue_thunder_max_charge_price",
+       "features": [
+        {
+         "style": "slider",
+         "type": "numeric-input"
+        }
+       ],
+       "features_position": "bottom",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:currency-eur",
+       "name": "Max charge price (€/MWh)",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "entity": "number.blue_thunder_charging_amps",
+       "features": [
+        {
+         "style": "buttons",
+         "type": "numeric-input"
+        }
+       ],
+       "features_position": "inline",
+       "grid_options": {
+        "columns": 12
+       },
+       "icon": "mdi:current-ac",
+       "name": "Charging amps",
+       "type": "tile",
+       "vertical": false
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "heading": "Office",
+       "heading_style": "title",
+       "icon": "mdi:desk",
+       "type": "heading"
+      },
+      {
+       "grid_options": {
+        "columns": 4,
+        "rows": 1
+       },
+       "icon": "mdi:video",
+       "label": "Call",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "scene.turn_on",
+        "target": {
+         "entity_id": "scene.office_call"
+        }
+       },
+       "type": "shortcut"
+      },
+      {
+       "grid_options": {
+        "columns": 4,
+        "rows": 1
+       },
+       "icon": "mdi:desk-lamp",
+       "label": "Work",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "scene.turn_on",
+        "target": {
+         "entity_id": "scene.office_work"
+        }
+       },
+       "type": "shortcut"
+      },
+      {
+       "grid_options": {
+        "columns": 4,
+        "rows": 1
+       },
+       "icon": "mdi:lightbulb-off-outline",
+       "label": "Off",
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "scene.turn_on",
+        "target": {
+         "entity_id": "scene.office_off"
+        }
+       },
+       "type": "shortcut"
+      },
+      {
+       "heading": "House modes",
+       "heading_style": "title",
+       "icon": "mdi:home-switch",
+       "type": "heading"
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "input_boolean.presence_simulation",
+       "grid_options": {
+        "columns": 12,
+        "rows": 1
+       },
+       "icon": "mdi:home-clock",
+       "name": "Presence simulation",
+       "type": "custom:bubble-card"
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "input_boolean.do_not_disturb",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:bell-off-outline",
+       "name": "Doorbell do-not-disturb",
+       "type": "custom:bubble-card"
+      },
+      {
+       "button_type": "switch",
+       "card_layout": "large",
+       "card_type": "button",
+       "entity": "input_boolean.tv_bedtime_lock",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:television-off",
+       "name": "TV bedtime lock",
+       "type": "custom:bubble-card"
+      },
+      {
+       "heading": "Holiday mode",
+       "heading_style": "subtitle",
+       "icon": "mdi:palm-tree",
+       "type": "heading"
+      },
+      {
+       "entity": "input_datetime.holiday_start",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:airplane-takeoff",
+       "name": "Away from",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "entity": "input_datetime.holiday_end",
+       "grid_options": {
+        "columns": 6
+       },
+       "icon": "mdi:airplane-landing",
+       "name": "Back on",
+       "type": "tile",
+       "vertical": false
+      },
+      {
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:palm-tree",
+       "label": "Start holiday mode",
+       "tap_action": {
+        "action": "perform-action",
+        "confirmation": {
+         "text": "Start holiday mode (season Off, DHW/WTW/Quooker off, presence sim)?"
+        },
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.holiday_mode_start"
+        }
+       },
+       "type": "shortcut"
+      },
+      {
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:home-import-outline",
+       "label": "End holiday mode",
+       "tap_action": {
+        "action": "perform-action",
+        "confirmation": {
+         "text": "End holiday mode and restore everything?"
+        },
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.holiday_mode_end"
+        }
+       },
+       "type": "shortcut"
+      }
+     ],
+     "type": "grid"
+    },
+    {
+     "cards": [
+      {
+       "heading": "Your other dashboards",
+       "heading_style": "title",
+       "icon": "mdi:view-dashboard-outline",
+       "type": "heading"
+      },
+      {
+       "color": "pink",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:home-heart",
+       "label": "Casa Mucho (classic)",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/casa-mucho/0"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "red",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:heat-pump",
+       "label": "Heat pump",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/casa-mucho/heatpump"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "deep-orange",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:chart-line",
+       "label": "Heat pump charts",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/casa-mucho/heatpump-details"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "green",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:battery-charging",
+       "label": "Venus battery",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/venus-battery"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "cyan",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:home-thermometer",
+       "label": "Climate monitor",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/climate-monitor"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "amber",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:finance",
+       "label": "Energy ROI",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/energy-roi"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "teal",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:palm-tree",
+       "label": "Holiday",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/holiday-mode"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "blue",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:server-network",
+       "label": "Services & infra",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/casa-mucho/services"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "purple",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:desktop-tower",
+       "label": "Gaming PC",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/gaming-pc"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "light-blue",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:fan",
+       "label": "WTW",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/dashboard-new"
+       },
+       "type": "shortcut"
+      },
+      {
+       "color": "yellow",
+       "grid_options": {
+        "columns": 6,
+        "rows": 1
+       },
+       "icon": "mdi:lightning-bolt",
+       "label": "HA energy",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/energy"
+       },
+       "type": "shortcut"
+      }
+     ],
+     "type": "grid"
+    }
+   ],
+   "title": "Olivier",
+   "type": "sections",
+   "visibility": [
+    {
+     "condition": "user",
+     "users": [
+      "03bf17e6bcff4ec5b6752067291c5a03"
+     ]
+    }
+   ]
+  }
+ ]
+}

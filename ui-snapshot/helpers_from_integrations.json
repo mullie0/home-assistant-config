@@ -31,11 +31,7 @@
       "options": {
         "all": false,
         "entities": [
-          "light.light_dinning_ceiling1_light_5",
-          "light.light_dinning_ceiling2_light_5",
-          "light.light_dinning_ceiling3_light_5",
-          "light.light_dinning_ceiling4_light_5",
-          "light.light_dinning_ceiling5_light_5"
+          "light.group_dining_ceiling"
         ],
         "group_type": "light",
         "hide_members": true,
@@ -107,10 +103,7 @@
       "options": {
         "all": false,
         "entities": [
-          "light.light_bathroom_ceiling1_light",
-          "light.light_bathroom_ceiling2_light",
-          "light.light_bathroom_ceiling3_light",
-          "light.light_bathroom_ceiling4_light"
+          "light.group_bathroom_ceiling"
         ],
         "group_type": "light",
         "hide_members": true,
@@ -136,18 +129,28 @@
     },
     {
       "domain": "group",
+      "title": "Lights.Hallway",
+      "entry_id": "01MAVFGNTHAXY2DFA66BMNRT0B",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.group_hallway_ceiling"
+        ],
+        "group_type": "light",
+        "hide_members": true,
+        "name": "Lights.Hallway"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
       "title": "Lights.Kitchen.Ceiling",
       "entry_id": "01MARTY3K8FQGSSG2SSX7CACND",
       "options": {
         "all": false,
         "entities": [
-          "light.philips_929003045001_01_light_2",
-          "light.philips_929003045001_02_light",
-          "light.philips_929003045001_01_light_3",
-          "light.philips_929003045001_03_light",
-          "light.philips_929003045001_02_light_3",
-          "light.philips_929003045001_03_light_2",
-          "light.signify_netherlands_b_v_lcl006_light"
+          "light.group_kitchen_ceiling"
         ],
         "group_type": "light",
         "hide_members": false,
@@ -248,15 +251,7 @@
       "options": {
         "all": false,
         "entities": [
-          "light.light_masterbedroom1_light",
-          "light.light_masterbedroom2_light_2",
-          "light.light_master_bedroom3_light_3",
-          "light.light_master_bedroom4_light",
-          "light.light_master_bedroom5_light_2",
-          "light.light_master_bedroom6_light_3",
-          "light.light_masterbedroom7_light",
-          "light.light_masterbedroom8_light_2",
-          "light.light_masterbedroom9_light_3"
+          "light.group_master_bedroom_ceiling"
         ],
         "group_type": "light",
         "hide_members": false,
@@ -472,6 +467,30 @@
       "entry_id": "01MARWTC63ZZ57PPKRED11S05G",
       "options": {
         "entity_id": "switch.zigbeeswitch",
+        "invert": false,
+        "target_domain": "light"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "switch_as_x",
+      "title": "garden_lights",
+      "entry_id": "01MAVCKZDHBW07E69Q6HKWQWP4",
+      "options": {
+        "entity_id": "switch.garden_lights",
+        "invert": false,
+        "target_domain": "light"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "switch_as_x",
+      "title": "outside_decklights",
+      "entry_id": "01MAVCH1XS2TXMMDN8QT53ZMPP",
+      "options": {
+        "entity_id": "switch.outside_decklights",
         "invert": false,
         "target_domain": "light"
       },

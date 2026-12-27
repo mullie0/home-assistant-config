@@ -1,0 +1,110 @@
+# Dishwasher: when it is waiting on a delayed start in the evening or at night,
+# move the start to the cheapest stretch of the night.
+#
+# - Looks at the price over the whole programme, not only the first hour.
+# - Starts at 23:00 at the earliest and is done by input_datetime.dishwasher_ready_by.
+# - Leaves the start time alone if the programme no longer fits or prices are missing.
+# - Prices: sensor.power_price_import (quarter hours, also right after 1 January 2027).
+# - Runs once per delayed start, so a time changed by hand afterwards stays.
+#   Turn the automation off to stop it altogether.
+
+input_datetime:
+  dishwasher_ready_by:
+    # No "initial": that would undo a changed time at every restart.
+    name: Dishwasher ready by
+    icon: mdi:clock-check-outline
+    has_date: false
+    has_time: true
+
+automation:
+  - id: dishwasher_cheapest_night_start
+    alias: Dishwasher – start at the cheapest night hours
+    description: >-
+      Moves a delayed start to the cheapest stretch of the night, finished by
+      input_datetime.dishwasher_ready_by.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: sensor.dishwasher_operation_state
+        to: delayedstart
+        not_from:
+          - unavailable
+          - unknown
+        for: "00:02:00"
+        note: Two minutes, so the delay can still be adjusted on the machine first.
+      - trigger: time
+        at: "18:00:00"
+        note: Picks up a delayed start that was already set in the afternoon.
+    conditions:
+      - condition: state
+        entity_id: sensor.dishwasher_operation_state
+        state: delayedstart
+      - condition: time
+        after: "17:59:00"
+        before: "06:00:00"
+    variables:
+      # Measured 20-27 Dec 2026 and rounded up; intensive 70 and the default are estimates.
+      minutes: >-
+        {{ {'dishcare_dishwasher_program_eco_50': 270,
+            'dishcare_dishwasher_program_auto_2': 150,
+            'dishcare_dishwasher_program_kurz_60': 105,
+            'dishcare_dishwasher_program_quick_45': 75,
+            'dishcare_dishwasher_program_intensiv_70': 165}
+           .get(states('select.dishwasher_active_program'), 270) }}
+      now_ts: "{{ as_timestamp(now()) | int }}"
+      ready_by: >-
+        {% set t = today_at(states('input_datetime.dishwasher_ready_by')) %}
+        {{ as_timestamp(t if t > now() else t + timedelta(days=1)) | int }}
+      earliest: >-
+        {% set t = today_at('23:00') %}
+        {{ as_timestamp(t if now().hour >= 12 else t - timedelta(days=1)) | int }}
+      best: |-
+        {%- set ns = namespace(by={}, best=none) -%}
+        {%- for r in state_attr('sensor.power_price_import', 'data') or [] -%}
+          {%- set ns.by = dict(ns.by, **{as_timestamp(r.start_time) | int | string: r.price_per_kwh}) -%}
+        {%- endfor -%}
+        {%- set quarters = (minutes / 15) | round(0, 'ceil') | int -%}
+        {%- set first = ([earliest, now_ts + 120] | max / 900) | round(0, 'ceil') | int * 900 -%}
+        {%- set last = ready_by - minutes * 60 -%}
+        {%- for start in range(first, last | int + 1, 900) -%}
+          {%- set p = namespace(sum=0, n=0) -%}
+          {%- for q in range(quarters) -%}
+            {%- set price = ns.by.get((start + q * 900) | string) -%}
+            {%- if price is number -%}
+              {%- set p.sum = p.sum + price -%}
+              {%- set p.n = p.n + 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if p.n == quarters and (ns.best is none or p.sum < ns.best.sum) -%}
+            {%- set ns.best = {'sum': p.sum, 'start': start, 'price': (p.sum / quarters) | round(4)} -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ {'start': ns.best.start, 'price': ns.best.price} if ns.best else {'start': 0, 'price': 0} }}
+    actions:
+      - condition: template
+        value_template: "{{ best.start > 0 }}"
+        note: Otherwise nothing fits before the ready-by time, or prices are missing.
+      - condition: template
+        value_template: >-
+          {{ (now_ts + states('number.dishwasher_start_in_relative') | int(0) - best.start) | abs > 600 }}
+        note: Already within ten minutes of the best start.
+      - action: home_connect.start_selected_program
+        continue_on_error: true
+        note: This is how Home Connect changes the delay of a programme that is already waiting.
+        data:
+          device_id: "{{ device_id('sensor.dishwasher_operation_state') }}"
+          b_s_h_common_option_start_in_relative: >-
+            {{ ((best.start - as_timestamp(now())) / 60) | round(0) | int * 60 }}
+      - delay: "00:01:00"
+      - condition: template
+        value_template: >-
+          {{ not is_state('sensor.dishwasher_operation_state', 'run')
+             and (not is_state('sensor.dishwasher_operation_state', 'delayedstart')
+                  or (as_timestamp(now()) + states('number.dishwasher_start_in_relative') | int(0) - best.start) | abs > 600) }}
+        note: Only continue if the dishwasher did not take the new time.
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          title: Dishwasher start time not changed
+          message: >-
+            The cheapest start is {{ best.start | timestamp_custom('%H:%M') }}, but the
+            dishwasher did not accept it. Please check that it is still set to start.

@@ -1,0 +1,9 @@
+services:
+  musicassistant:
+    image: ghcr.io/music-assistant/server:2.11.2
+    container_name: musicassistant
+    network_mode: host # required for Sonos
+    restart: unless-stopped
+    volumes:
+      - /DATA/apps/musicassistant:/data
+      - /etc/localtime:/etc/localtime:ro

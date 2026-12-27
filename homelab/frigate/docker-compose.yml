@@ -1,0 +1,25 @@
+# Cameras. FRIGATE_RTSP_PASSWORD is set as an environment variable in Portainer.
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:0.18.4
+    container_name: frigate
+    privileged: false
+    restart: unless-stopped
+    network_mode: host
+    devices:
+      - /dev/dri:/dev/dri # Intel iGPU
+    tmpfs:
+      - /tmp/cache:size=1000000000
+    volumes:
+      - /DATA/frigate/config:/config
+      - /DATA/frigate/media:/media/frigate
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      LIBVA_DRIVER_NAME: "iHD"
+      FRIGATE_RTSP_PASSWORD: ${FRIGATE_RTSP_PASSWORD:?set in Portainer}
+    shm_size: "512m"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

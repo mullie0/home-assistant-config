@@ -209,6 +209,23 @@
     },
     {
       "domain": "group",
+      "title": "Living Ceiling",
+      "entry_id": "01MASVKVPHSW28Z653AD8JJE58",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.philips_929003045001_02_light_2",
+          "light.philips_929003045001_03_light_3"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Living Ceiling"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
       "title": "lights.overloop",
       "entry_id": "01KA6DCKE8K9Q172M8MEJFEMC2",
       "options": {

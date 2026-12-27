@@ -118,6 +118,15 @@
         "require_admin": false,
         "show_in_sidebar": true,
         "mode": "storage"
+      },
+      {
+        "id": "casa_x",
+        "url_path": "casa-x",
+        "title": "Casa X",
+        "icon": "mdi:cube-scan",
+        "show_in_sidebar": true,
+        "require_admin": false,
+        "mode": "storage"
       }
     ]
   }

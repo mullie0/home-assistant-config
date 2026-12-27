@@ -4292,7 +4292,7 @@
     - sensor.motion_toilet_battery
     - sensor.switch_overloop1_battery
     - sensor.thermometer_bedroom3_battery
-    - sensor.door_backdoor_battery
+    - sensor.spare_hue_dimmer_battery
     - sensor.switch_playroom_battery_2
     - sensor.switch_bathroom_battery_2
     - sensor.switch_temp_battery
@@ -4379,3 +4379,103 @@
     target:
       entity_id: light.philips_929003045001_01_light
   mode: single
+- id: '1798387920000'
+  alias: Dimmer playroom
+  description: 'Hue dimmer (first generation, 0x0017880104f0c7d7 in Zigbee2MQTT) for
+    the playroom ceiling light. On = warm white at the level for the time of day, Off
+    = off, brighter/dimmer = 15% per press. Holding keeps going, because the dimmer
+    repeats its hold message. Dimming stops at 5% and does nothing while the light is
+    off.'
+  triggers:
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x0017880104f0c7d7
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: on_press
+    id: turn_on
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x0017880104f0c7d7
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: off_press
+    id: turn_off
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x0017880104f0c7d7
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: up_press
+    id: brighter
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x0017880104f0c7d7
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: up_hold
+    id: brighter
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x0017880104f0c7d7
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: down_press
+    id: dimmer
+  - trigger: mqtt
+    topic: zigbee2mqtt/0x0017880104f0c7d7
+    value_template: '{{ value_json.action | default('''') }}'
+    payload: down_hold
+    id: dimmer
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: turn_on
+      sequence:
+      - action: script.light_toggle_warm
+        data:
+          light: light.light_playroom_ceiling_light
+          force_on: true
+    - conditions:
+      - condition: trigger
+        id: turn_off
+      sequence:
+      - action: light.turn_off
+        data:
+          transition: 0.4
+        target:
+          entity_id: light.light_playroom_ceiling_light
+    - conditions:
+      - condition: trigger
+        id: brighter
+      - condition: state
+        entity_id: light.light_playroom_ceiling_light
+        state: 'on'
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_step_pct: 15
+          transition: 0.4
+        target:
+          entity_id: light.light_playroom_ceiling_light
+    - conditions:
+      - condition: trigger
+        id: dimmer
+      - condition: state
+        entity_id: light.light_playroom_ceiling_light
+        state: 'on'
+      sequence:
+      - if:
+        - condition: numeric_state
+          entity_id: light.light_playroom_ceiling_light
+          attribute: brightness
+          above: 51
+        then:
+        - action: light.turn_on
+          data:
+            brightness_step_pct: -15
+            transition: 0.4
+          target:
+            entity_id: light.light_playroom_ceiling_light
+        else:
+        - action: light.turn_on
+          note: A step down from here could reach 0, which switches the light off.
+          data:
+            brightness_pct: 5
+            transition: 0.4
+          target:
+            entity_id: light.light_playroom_ceiling_light
+  mode: queued
+  max: 10

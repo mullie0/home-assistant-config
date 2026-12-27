@@ -5,24 +5,15 @@
     "items": [
       {
         "id": "dashboard_new",
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "title": "WTW",
         "require_admin": false,
         "mode": "storage",
         "url_path": "dashboard-new"
       },
       {
-        "id": "dashboard_network",
-        "show_in_sidebar": true,
-        "icon": "mdi:check-network-outline",
-        "title": "network",
-        "require_admin": true,
-        "mode": "storage",
-        "url_path": "dashboard-network"
-      },
-      {
         "id": "casa_mucho",
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "icon": "mdi:home-heart",
         "title": "Casa Mucho",
         "require_admin": false,
@@ -52,7 +43,7 @@
         "url_path": "holiday-mode",
         "title": "Holiday",
         "require_admin": false,
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "icon": "mdi:palm-tree",
         "mode": "storage"
       },
@@ -61,7 +52,7 @@
         "url_path": "energy-roi",
         "title": "Energy ROI",
         "require_admin": false,
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "icon": "mdi:finance",
         "mode": "storage"
       },
@@ -70,7 +61,7 @@
         "url_path": "gaming-pc",
         "title": "Gaming PC",
         "require_admin": false,
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "icon": "mdi:desktop-tower",
         "mode": "storage"
       },
@@ -88,7 +79,7 @@
         "url_path": "casa-phone",
         "title": "Casa Phone",
         "require_admin": false,
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "icon": "mdi:cellphone",
         "mode": "storage"
       },
@@ -107,7 +98,7 @@
         "title": "Heating",
         "icon": "mdi:radiator",
         "require_admin": true,
-        "show_in_sidebar": true,
+        "show_in_sidebar": false,
         "mode": "storage"
       },
       {
@@ -115,6 +106,15 @@
         "url_path": "jungle-party",
         "title": "Jungle Party",
         "icon": "mdi:party-popper",
+        "require_admin": false,
+        "show_in_sidebar": false,
+        "mode": "storage"
+      },
+      {
+        "id": "casa_moment",
+        "url_path": "casa-moment",
+        "title": "Casa new",
+        "icon": "mdi:creation",
         "require_admin": false,
         "show_in_sidebar": true,
         "mode": "storage"

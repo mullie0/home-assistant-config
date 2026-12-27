@@ -1,0 +1,20 @@
+{
+  "key": "lovelace.casa_moment",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "cards": [
+            {
+              "type": "custom:casa-moment"
+            }
+          ],
+          "path": "now",
+          "title": "Casa new",
+          "type": "panel"
+        }
+      ]
+    }
+  }
+}

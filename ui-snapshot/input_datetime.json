@@ -109,6 +109,12 @@
         "icon": "mdi:fan-off",
         "has_date": true,
         "has_time": true
+      },
+      {
+        "id": "casa_guest_until",
+        "name": "Casa guest until",
+        "has_date": true,
+        "has_time": true
       }
     ]
   }

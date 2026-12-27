@@ -26,6 +26,26 @@
     },
     {
       "domain": "group",
+      "title": "Dining Ceiling",
+      "entry_id": "01MARX3AG5F116JVR8CPWE4DGE",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.light_dinning_ceiling1_light_5",
+          "light.light_dinning_ceiling2_light_5",
+          "light.light_dinning_ceiling3_light_5",
+          "light.light_dinning_ceiling4_light_5",
+          "light.light_dinning_ceiling5_light_5"
+        ],
+        "group_type": "light",
+        "hide_members": true,
+        "name": "Dining Ceiling"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
       "title": "Dining Table Light",
       "entry_id": "01M535G7X8F56MPYE9T4NEQVEY",
       "options": {
@@ -85,8 +105,12 @@
       "title": "Lights.Bathroom.Ceiling.Helper",
       "entry_id": "db2294cef3319d06b98329b9130288d1",
       "options": {
+        "all": false,
         "entities": [
-          "light.silicon_labs_ezsp_lights_bathroom"
+          "light.light_bathroom_ceiling1_light",
+          "light.light_bathroom_ceiling2_light",
+          "light.light_bathroom_ceiling3_light",
+          "light.light_bathroom_ceiling4_light"
         ],
         "group_type": "light",
         "hide_members": true,
@@ -106,6 +130,28 @@
         "group_type": "light",
         "hide_members": true,
         "name": "Lights.Dining.Ceiling"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Lights.Kitchen.Ceiling",
+      "entry_id": "01MARTY3K8FQGSSG2SSX7CACND",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.philips_929003045001_01_light_2",
+          "light.philips_929003045001_02_light",
+          "light.philips_929003045001_01_light_3",
+          "light.philips_929003045001_03_light",
+          "light.philips_929003045001_02_light_3",
+          "light.philips_929003045001_03_light_2",
+          "light.signify_netherlands_b_v_lcl006_light"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Lights.Kitchen.Ceiling"
       },
       "data": {},
       "disabled_by": null
@@ -146,12 +192,47 @@
     },
     {
       "domain": "group",
+      "title": "Lights.Overloop (dashboards)",
+      "entry_id": "01MAQ7W6K5YFSPMY247N199CJ5",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.light_overloop_ceiling2_light_4",
+          "light.light_overloop_ceiling2_light_6"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Lights.Overloop (dashboards)"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
+      "title": "Living Ceiling",
+      "entry_id": "01MASVKVPHSW28Z653AD8JJE58",
+      "options": {
+        "all": false,
+        "entities": [
+          "light.philips_929003045001_02_light_2",
+          "light.philips_929003045001_03_light_3"
+        ],
+        "group_type": "light",
+        "hide_members": false,
+        "name": "Living Ceiling"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "group",
       "title": "lights.overloop",
       "entry_id": "01KA6DCKE8K9Q172M8MEJFEMC2",
       "options": {
         "all": false,
         "entities": [
-          "light.silicon_labs_ezsp_lights_overloop"
+          "light.light_overloop_ceiling2_light_4",
+          "light.light_overloop_ceiling2_light_6"
         ],
         "group_type": "light",
         "hide_members": false,
@@ -165,8 +246,17 @@
       "title": "master_bedroom_spots",
       "entry_id": "183c1626f97b675cf60ca647e03399c8",
       "options": {
+        "all": false,
         "entities": [
-          "light.silicon_labs_ezsp_lights_master_bedroom"
+          "light.light_masterbedroom1_light",
+          "light.light_masterbedroom2_light_2",
+          "light.light_master_bedroom3_light_3",
+          "light.light_master_bedroom4_light",
+          "light.light_master_bedroom5_light_2",
+          "light.light_master_bedroom6_light_3",
+          "light.light_masterbedroom7_light",
+          "light.light_masterbedroom8_light_2",
+          "light.light_masterbedroom9_light_3"
         ],
         "group_type": "light",
         "hide_members": false,
@@ -360,7 +450,7 @@
     {
       "domain": "statistics",
       "title": "Bathroom humidity 24h median",
-      "entry_id": "01M5MCC2B131V2H5F2G7P7CZHR",
+      "entry_id": "01MAPR81Y8EQR9WQXPPXRXFYAT",
       "options": {
         "entity_id": "sensor.thermometer_bathroom_humidity",
         "keep_last_sample": true,
@@ -372,6 +462,18 @@
         "precision": 1.0,
         "sampling_size": 5000.0,
         "state_characteristic": "median"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
+      "domain": "switch_as_x",
+      "title": "0xa4c13846e3460a39",
+      "entry_id": "01MARWTC63ZZ57PPKRED11S05G",
+      "options": {
+        "entity_id": "switch.zigbeeswitch",
+        "invert": false,
+        "target_domain": "light"
       },
       "data": {},
       "disabled_by": null

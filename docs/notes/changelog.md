@@ -2,6 +2,7 @@
 
 Short log of changes to Home Assistant and to these notes. Newest first.
 
+- 2026-12-23: Dining ceiling now has five Hue White and Color GU10 lights (LCG006). They took over the names and entity IDs `light.light_dinning_ceiling1_light_5` to `..5_light_5`, Zigbee group 2 and the energy sensors. Two old dining lights moved to the toilet and Kitchen.Ceiling1; the other three and the two faulty lights were removed. New automation `toilet_light_switch`. Disco Mode now includes the five dining ceiling lights (at most one change per 1.5 s). zigbee-device-map updated.
 - 2026-12-21: Added 2026-12-21-zigbee-network-check.md (read-only Zigbee check), zigbee-device-map.md/.json (every Zigbee device by IEEE address with entity IDs, groups and what uses them, for a rebuild) and 2026-12-21-zigbee-migration-plan.md (plan for a new network on the ZigStar; nothing changed).
 - 2026-12-21: Nightly GitHub sync (packages/git_sync.yaml, tools/ha_git_sync.py): readable copy of UI-made config in ui-snapshot/, UI edits pushed to branch from-ha and merged by a GitHub Action.
 - 2026-12-21: Added notes/2026-12-21-light-reconciliation.md (48 h reconciliation of lights vs wall switches, motion sensors and app commands; read-only).

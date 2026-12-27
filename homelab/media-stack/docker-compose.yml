@@ -1,5 +1,5 @@
-# Downloads and Jellyfin. Secrets and PUID/PGID/TZ are set as environment variables in
-# Portainer, never here.
+# Downloads and Jellyfin, in the fileserver container on nuc2 (CT 108, 192.168.1.89).
+# Secrets and PUID/PGID/TZ come from /opt/media-stack/.env there, never from here.
 name: media-stack
 
 services:
@@ -19,8 +19,8 @@ services:
     environment:
       - VPN_SERVICE_PROVIDER=private internet access
       - VPN_TYPE=openvpn
-      - OPENVPN_USER=${OPENVPN_USER:?set in Portainer}
-      - OPENVPN_PASSWORD=${OPENVPN_PASSWORD:?set in Portainer}
+      - OPENVPN_USER=${OPENVPN_USER:?set in .env}
+      - OPENVPN_PASSWORD=${OPENVPN_PASSWORD:?set in .env}
       - SERVER_REGIONS=Netherlands
       - UPDATER_PERIOD=480h # refresh the VPN server list, so it does not go stale again
       - TZ=${TZ}
@@ -41,8 +41,8 @@ services:
       - WEBUI_PORT=8080
     volumes:
       - /opt/media-stack/qbittorrent:/config
-      - /mnt/storage/torrents:/downloads # existing downloads
-      - /mnt/storage:/data # shared with Sonarr and Radarr, so files are linked, not copied
+      - /srv/storage/torrents:/downloads # existing downloads
+      - /srv/storage:/data # shared with Sonarr and Radarr, so files are linked, not copied
     restart: unless-stopped
 
   prowlarr:
@@ -69,9 +69,9 @@ services:
       - TZ=${TZ}
     volumes:
       - /opt/media-stack/sonarr:/config
-      - /mnt/storage/media/tv:/tv
-      - /mnt/storage/torrents:/downloads
-      - /mnt/storage:/data
+      - /srv/storage/media/tv:/tv
+      - /srv/storage/torrents:/downloads
+      - /srv/storage:/data
     restart: unless-stopped
 
   radarr:
@@ -85,9 +85,9 @@ services:
       - TZ=${TZ}
     volumes:
       - /opt/media-stack/radarr:/config
-      - /mnt/storage/media/movies:/movies
-      - /mnt/storage/torrents:/downloads
-      - /mnt/storage:/data
+      - /srv/storage/media/movies:/movies
+      - /srv/storage/torrents:/downloads
+      - /srv/storage:/data
     restart: unless-stopped
 
   jellyfin:
@@ -100,7 +100,9 @@ services:
     volumes:
       - /opt/media-stack/jellyfin:/config
       - /opt/media-stack/jellyfin-cache:/cache
-      - /mnt/storage/media:/media
+      - /srv/storage/media:/media
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128 # Intel graphics, for converting video
     restart: unless-stopped
 
   jellyseerr:

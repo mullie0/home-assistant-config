@@ -1,16 +1,18 @@
-# Homelab: Docker apps on nuc
+# Homelab: Docker apps
 
-The apps that run in the `docker` container (CT 100, 192.168.1.63), one folder per
-Portainer stack. Home Assistant ignores this folder.
+One folder per set of apps. Home Assistant ignores this folder.
 
-**Merging a change here does nothing yet.** It takes effect once each stack in Portainer
-is connected to this repository. Until then these files are the agreed target.
+**Merging a change here does nothing yet.** It takes effect once Portainer is connected to
+this repository. Until then these files are the agreed target.
 
-| Folder | Apps |
-| --- | --- |
-| `media-stack` | gluetun (VPN), qBittorrent, Prowlarr, Sonarr, Radarr, Jellyfin, Jellyseerr |
-| `frigate` | Frigate |
-| `musicassistant` | Music Assistant |
+| Folder | Runs in | Apps |
+| --- | --- | --- |
+| `media-stack` | fileserver, CT 108 on nuc2, 192.168.1.89 | gluetun (VPN), qBittorrent, Prowlarr, Sonarr, Radarr, Jellyfin, Jellyseerr |
+| `frigate` | docker, CT 100 on nuc, 192.168.1.63 | Frigate |
+| `musicassistant` | docker, CT 100 on nuc, 192.168.1.63 | Music Assistant |
+
+The videos and downloads are on the fileserver's own disk, `/srv/storage`, next to the
+media apps.
 
 ## Rules
 
@@ -18,9 +20,9 @@ is connected to this repository. Until then these files are the agreed target.
   going back is reverting it.
 - An app that upgraded its own database may not start on the older version. Restore its
   data folder from the backup as well.
-- No passwords here. They are environment variables in Portainer: `OPENVPN_USER`,
-  `OPENVPN_PASSWORD`, `PUID`, `PGID`, `TZ` (media-stack) and `FRIGATE_RTSP_PASSWORD`
-  (frigate).
+- No passwords here. `OPENVPN_USER`, `OPENVPN_PASSWORD`, `PUID`, `PGID` and `TZ` are in
+  `/opt/media-stack/.env` on the fileserver. `FRIGATE_RTSP_PASSWORD` is an environment
+  variable in Portainer.
 
 ## Not included
 

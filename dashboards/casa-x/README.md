@@ -1,0 +1,11 @@
+# Casa X
+
+The house as a live 3D model: dashboard `/casa-x`, one panel view with `custom:casa-x`, plus one inline dashboard resource.
+
+- Real: lights (tap a room), solar, grid, battery, car, room temperatures, weather, sun position, every state change as a spark.
+- Made up: the floor plan, the furniture and where the battery stands.
+- "Relive the last 24 hours" reads recorder history (lights) and 5-minute statistics (power).
+- "Light show" saves the lights in `scene.casa_x_before_show`, changes one light group every 1.6 s, then puts them back.
+- three.js 0.170.0 comes from jsDelivr (unpkg as fallback) and is checked against a fixed hash.
+- Update: edit `casa-x.js`, put the same content in the resource, compare its hash with `sha256sum`.
+- Remove: delete the dashboard and the resource.

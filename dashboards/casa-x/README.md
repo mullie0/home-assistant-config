@@ -9,3 +9,4 @@ The house as a live 3D model: dashboard `/casa-x`, one panel view with `custom:c
 - three.js 0.170.0 comes from jsDelivr (unpkg as fallback) and is checked against a fixed hash.
 - Update: edit `casa-x.js`, put the same content in the resource, compare its hash with `sha256sum`.
 - Remove: delete the dashboard and the resource.
+- Add `?debug=1` to the address to see frame rate and drawn colours in words: the kitchen tablet's own screenshots leave the 3D part black. Measured there on 27 Dec 2026: 48 fps.

@@ -447,6 +447,10 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const intro = 1 - ease(clamp(age / 4.2)), fit = Math.max(1, (1.45 / Math.max(.42, this.W / this.Hh)) ** .68), D = (30.5 + 11 * this.e) * this.zoom * fit + intro * 70, ph = clamp(this.pitch + intro * .75, .06, 1.4), ya = this.yaw - intro * 2.6, cy = 2.9 + 3.6 * this.e;
     X.cam.position.set(Math.sin(ya) * Math.cos(ph) * D, cy + Math.sin(ph) * D, Math.cos(ya) * Math.cos(ph) * D - .5); X.cam.lookAt(0, cy - 1.7, -.5);
     X.renderer.render(X.scene, X.cam);
+    if (location.search.includes('debug') && now - (this.dbg || 0) > 1000) { // the tablet's own screenshots leave the 3D part out, so say in words what was drawn
+      const g = X.renderer.getContext(), p = new Uint8Array(4), d = [.5, .2, .8].map(y => { g.readPixels(g.drawingBufferWidth / 2, g.drawingBufferHeight * y, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p.slice(0, 3)].join('/'); }), r = this.$('[data-a=open]').getBoundingClientRect();
+      this.note = [`${((X.renderer.info.render.frame - (this.fr || 0)) * 1000 / (now - this.dbg)).toFixed(0)} fps, ratio ${this.ratio.toFixed(2)}, pixels ${d.join(' ')}, error ${g.getError()}, screen ${innerWidth}x${innerHeight}, button ${r.top.toFixed(0)}-${r.bottom.toFixed(0)}`, now]; this.dbg = now; this.fr = X.renderer.info.render.frame;
+    }
     this.text(now, age, at, w);
   }
   text(now, age, at, w) {

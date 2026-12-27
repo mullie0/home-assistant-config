@@ -1992,103 +1992,75 @@
                 ceil_tick: '{{ step // ceil_every }}'
                 ceil_go: '{{ step % ceil_every == 0 }}'
                 ceil_fade: '{{ [fade, speed * ceil_every] | min }}'
-            - action: light.turn_on
+            - alias: Change the 3 table spots without waiting for them
+              note: These IKEA spots are on Matter, not Zigbee, and now and then take up to 15
+                s to answer. Started on their own, they skip a beat instead of freezing the
+                whole disco (seen 27 Dec 2026).
+              action: script.turn_on
               target:
-                entity_id: light.light_living_wall1up_light
+                entity_id: script.disco_table_spots
               data:
-                brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                  ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
-                  100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
-                  }}{% else %}{{ full }}{% endif %}'
-                hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                  base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                  45 + 0 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                  }}, {{ sat }}]{% endif %}'
-                transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
-                  }}'
+                variables:
+                  step: '{{ step }}'
+                  style: '{{ style }}'
+                  base_hue: '{{ base_hue }}'
+                  fade: '{{ [fade, speed] | min }}'
+                  bri: '{{ bri }}'
+                  sat: '{{ sat }}'
+                  flash: '{{ flash }}'
               continue_on_error: true
-            - action: light.turn_on
-              target:
-                entity_id: light.signify_netherlands_b_v_lcl006_light
-              data:
-                brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                  ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
-                  100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
-                  }}{% else %}{{ full }}{% endif %}'
-                hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                  base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                  45 + 1 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                  }}, {{ sat }}]{% endif %}'
-                transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
-                  }}'
-              continue_on_error: true
-            - action: light.turn_on
-              target:
-                entity_id: light.light_playroom_ceiling_light
-              data:
-                brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                  ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
-                  100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
-                  }}{% else %}{{ full }}{% endif %}'
-                hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                  base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                  45 + 2 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                  }}, {{ sat }}]{% endif %}'
-                transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
-                  }}'
-              continue_on_error: true
-            - action: light.turn_on
-              target:
-                entity_id: light.living_area_dining_spot_1
-              data:
-                brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                  ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
-                  100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
-                  }}{% else %}{{ full }}{% endif %}'
-                hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                  base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                  45 + 3 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                  }}, {{ sat }}]{% endif %}'
-                transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
-                  }}'
-              continue_on_error: true
-            - action: light.turn_on
-              target:
-                entity_id: light.living_area_dining_spot_2
-              data:
-                brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                  ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
-                  100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
-                  }}{% else %}{{ full }}{% endif %}'
-                hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                  base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                  45 + 4 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                  }}, {{ sat }}]{% endif %}'
-                transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
-                  }}'
-              continue_on_error: true
-            - action: light.turn_on
-              target:
-                entity_id: light.living_area_dining_spot_3
-              data:
-                brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                  ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
-                  100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
-                  }}{% else %}{{ full }}{% endif %}'
-                hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                  base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                  45 + 5 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                  }}, {{ sat }}]{% endif %}'
-                transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
-                  }}'
-              continue_on_error: true
-            - alias: Wait for the next step, and meanwhile change the dining ceiling
+            - alias: Wait for the next step, and meanwhile change the Zigbee lights
               note: 'The 5 dining ceiling lights are on Zigbee: they change at most
                 every 1.5 s, and with separate colours half of them per turn, to keep
                 the network calm.'
               parallel:
               - delay:
                   milliseconds: '{{ (speed * 1000) | int }}'
+              - action: light.turn_on
+                target:
+                  entity_id: light.light_living_wall1up_light
+                data:
+                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                    ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+                    100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
+                    }}{% else %}{{ full }}{% endif %}'
+                  hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
+                    45 + 0 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                    }}, {{ sat }}]{% endif %}'
+                  transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
+                    }}'
+                continue_on_error: true
+              - action: light.turn_on
+                target:
+                  entity_id: light.signify_netherlands_b_v_lcl006_light
+                data:
+                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                    ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+                    100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
+                    }}{% else %}{{ full }}{% endif %}'
+                  hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
+                    45 + 1 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                    }}, {{ sat }}]{% endif %}'
+                  transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
+                    }}'
+                continue_on_error: true
+              - action: light.turn_on
+                target:
+                  entity_id: light.light_playroom_ceiling_light
+                data:
+                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+                    ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+                    100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
+                    }}{% else %}{{ full }}{% endif %}'
+                  hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
+                    45 + 2 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+                    }}, {{ sat }}]{% endif %}'
+                  transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
+                    }}'
+                continue_on_error: true
               - if:
                 - condition: template
                   value_template: '{{ ceil_go }}'
@@ -2200,6 +2172,11 @@
       - condition: trigger
         id: stop
       sequence:
+      - alias: Stop the table spots first, so a late colour cannot undo the restore
+        action: script.turn_off
+        target:
+          entity_id: script.disco_table_spots
+        continue_on_error: true
       - alias: Restore every living-area light from the snapshot
         action: scene.turn_on
         target:
@@ -2225,6 +2202,50 @@
         target:
           entity_id: input_boolean.disco_mode
   mode: restart
+- id: '1798387800000'
+  alias: 'Family board: disco screen'
+  description: While Disco Mode is on, keeps the kitchen tablet's screen on so its
+    disco look can be seen, and puts the 30 s screen-off timer back afterwards. The
+    look itself is in the casa_mucho repo, familyboard/src/disco.ts.
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.disco_mode
+    to: 'on'
+    id: start
+  - trigger: state
+    entity_id: input_boolean.disco_mode
+    to: 'off'
+    id: end
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: start
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.23073rpbfg_screen_off_timer
+        data:
+          value: 3600
+        note: Disco Mode switches itself off after an hour, so this is long enough.
+      - action: switch.turn_on
+        target:
+          entity_id: switch.23073rpbfg_screen
+    - conditions:
+      - condition: trigger
+        id: end
+      - condition: numeric_state
+        entity_id: number.23073rpbfg_screen_off_timer
+        above: 3599
+        note: Only undo our own 3600; a timer someone set by hand is left alone.
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.23073rpbfg_screen_off_timer
+        data:
+          value: 30
+  mode: queued
 - id: '1782574109668'
   alias: Venus Battery Price Planner
   description: 'Applies the price-arbitrage plan from sensor.venus_action (which honors

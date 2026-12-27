@@ -989,3 +989,54 @@ jungle_sound:
       media_content_type: music
     target:
       entity_id: media_player.sonos_living
+disco_table_spots:
+  alias: 'Disco: table spots'
+  description: One disco step for the 3 IKEA table spots, started by the Disco Mode
+    automation. If the previous step is still waiting for a spot, this one is skipped.
+  icon: mdi:track-light
+  mode: single
+  max_exceeded: silent
+  sequence:
+  - parallel:
+    - action: light.turn_on
+      target:
+        entity_id: light.living_area_dining_spot_1
+      data:
+        brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+          ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+          100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
+          }}{% else %}{{ full }}{% endif %}'
+        hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+          base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
+          45 + 3 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+          }}, {{ sat }}]{% endif %}'
+        transition: '{{ 0 if style == ''Strobe'' else fade }}'
+      continue_on_error: true
+    - action: light.turn_on
+      target:
+        entity_id: light.living_area_dining_spot_2
+      data:
+        brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+          ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+          100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
+          }}{% else %}{{ full }}{% endif %}'
+        hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+          base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
+          45 + 4 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+          }}, {{ sat }}]{% endif %}'
+        transition: '{{ 0 if style == ''Strobe'' else fade }}'
+      continue_on_error: true
+    - action: light.turn_on
+      target:
+        entity_id: light.living_area_dining_spot_3
+      data:
+        brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
+          ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+          100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
+          }}{% else %}{{ full }}{% endif %}'
+        hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
+          base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
+          45 + 5 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
+          }}, {{ sat }}]{% endif %}'
+        transition: '{{ 0 if style == ''Strobe'' else fade }}'
+      continue_on_error: true

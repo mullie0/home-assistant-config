@@ -1,0 +1,115 @@
+# Downloads and Jellyfin. Secrets and PUID/PGID/TZ are set as environment variables in
+# Portainer, never here.
+name: media-stack
+
+services:
+  gluetun:
+    # The build that repaired the VPN on 27 Dec 2026. Pinned by digest because the image
+    # does not say which release it is.
+    image: qmcgaw/gluetun:latest@sha256:b404f9f1f56d4b53138615cba5b880434e4187f2cb4d1b64276a3e11b08fd12f
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - "8080:8080" # qBittorrent
+    volumes:
+      - /opt/media-stack/gluetun:/gluetun
+    environment:
+      - VPN_SERVICE_PROVIDER=private internet access
+      - VPN_TYPE=openvpn
+      - OPENVPN_USER=${OPENVPN_USER:?set in Portainer}
+      - OPENVPN_PASSWORD=${OPENVPN_PASSWORD:?set in Portainer}
+      - SERVER_REGIONS=Netherlands
+      - UPDATER_PERIOD=480h # refresh the VPN server list, so it does not go stale again
+      - TZ=${TZ}
+      - FIREWALL=on
+      - FIREWALL_OUTBOUND_SUBNETS=192.168.1.0/24
+    restart: unless-stopped
+
+  qbittorrent:
+    image: linuxserver/qbittorrent:5.1.4-r2-ls446
+    container_name: qbittorrent
+    network_mode: "service:gluetun" # all traffic goes through the VPN
+    depends_on:
+      - gluetun
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - WEBUI_PORT=8080
+    volumes:
+      - /opt/media-stack/qbittorrent:/config
+      - /mnt/storage/torrents:/downloads # existing downloads
+      - /mnt/storage:/data # shared with Sonarr and Radarr, so files are linked, not copied
+    restart: unless-stopped
+
+  prowlarr:
+    image: linuxserver/prowlarr:2.3.0.5236-ls139
+    container_name: prowlarr
+    ports:
+      - "9696:9696"
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - /opt/media-stack/prowlarr:/config
+    restart: unless-stopped
+
+  sonarr:
+    image: linuxserver/sonarr:4.0.17.2952-ls305
+    container_name: sonarr
+    ports:
+      - "8989:8989"
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - /opt/media-stack/sonarr:/config
+      - /mnt/storage/media/tv:/tv
+      - /mnt/storage/torrents:/downloads
+      - /mnt/storage:/data
+    restart: unless-stopped
+
+  radarr:
+    image: linuxserver/radarr:6.0.4.10291-ls295
+    container_name: radarr
+    ports:
+      - "7878:7878"
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - /opt/media-stack/radarr:/config
+      - /mnt/storage/media/movies:/movies
+      - /mnt/storage/torrents:/downloads
+      - /mnt/storage:/data
+    restart: unless-stopped
+
+  jellyfin:
+    image: jellyfin/jellyfin:10.11.6
+    container_name: jellyfin
+    ports:
+      - "8096:8096"
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - /opt/media-stack/jellyfin:/config
+      - /opt/media-stack/jellyfin-cache:/cache
+      - /mnt/storage/media:/media
+    restart: unless-stopped
+
+  jellyseerr:
+    image: ghcr.io/seerr-team/seerr:v3.1.0
+    container_name: jellyseerr
+    ports:
+      - "5055:5055"
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - /opt/media-stack/jellyseerr:/app/config
+    restart: unless-stopped

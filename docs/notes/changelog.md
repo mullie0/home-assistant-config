@@ -2,6 +2,7 @@
 
 Short log of changes to Home Assistant and to these notes. Newest first.
 
+- 2026-12-28: Dishwasher cheap start: the machine refused `home_connect.start_selected_program` while waiting on a delayed start; now changes `number.dishwasher_start_in_relative` instead.
 - 2026-12-27: New `packages/dishwasher_cheap_start.yaml`: a delayed start of the dishwasher moves to the cheapest stretch of the night (from 23:00, done by `input_datetime.dishwasher_ready_by`), over the whole programme.
 - 2026-12-27: Disco Mode no longer waits for the three IKEA table spots (Matter): they run in the new `script.disco_table_spots` and skip a beat when slow. In a live run they froze all disco lights, once for about 15 s; Zigbee2MQTT itself logged no errors with three firmware updates running alongside. New automation "Family board: disco screen" keeps the kitchen tablet's screen on during the disco.
 - 2026-12-23: Dining ceiling now has five Hue White and Color GU10 lights (LCG006). They took over the names and entity IDs `light.light_dinning_ceiling1_light_5` to `..5_light_5`, Zigbee group 2 and the energy sensors. Two old dining lights moved to the toilet and Kitchen.Ceiling1; the other three and the two faulty lights were removed. New automation `toilet_light_switch`. Disco Mode now includes the five dining ceiling lights (at most one change per 1.5 s). zigbee-device-map updated.

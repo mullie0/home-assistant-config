@@ -67,6 +67,12 @@ class VenusLP2027(hass.Hass):
         self.batt_ac_entity = a.get("battery_ac_power_entity", "sensor.marstek_venus_modbus_ac_power")
         self.live_plan_entity = a.get("live_plan_entity", "sensor.venus_lp_plan")
         self.plan_entity = a.get("plan_entity", "sensor.venus_lp_plan_2027")
+        # Go-live: from the time in takeover_entity this app also publishes the plan
+        # the battery automation acts on (actuator_plan_entity), in the live LP's format,
+        # and reads the old LP (still calibrating) from legacy_plan_entity.
+        self.takeover_entity = a.get("takeover_entity")
+        self.actuator_plan_entity = a.get("actuator_plan_entity", "sensor.venus_lp_plan")
+        self.legacy_plan_entity = a.get("legacy_plan_entity", "sensor.venus_lp_plan_legacy")
 
         self.e_charge_w = a.get("charge_power_entity", "input_number.venus_charge_power")
         self.e_discharge_w = a.get("discharge_power_entity", "input_number.venus_discharge_power")
@@ -86,7 +92,7 @@ class VenusLP2027(hass.Hass):
         self.acc = {"slot": None, "sum": 0.0, "n": 0}
 
         self.run_every(self.sample, "now+5", 60)
-        self.run_every(self.solve, "now+30", 900)
+        self.run_every(self.solve, "now+30", int(a.get("interval", 300)))
         self.listen_state(self.on_price, self.import_entity, attribute="data")
         self.listen_state(self.on_price, self.export_entity, attribute="data")
         self.log("VenusLP2027 shadow planner started (import=%s export=%s, %d load slots stored)",
@@ -247,7 +253,7 @@ class VenusLP2027(hass.Hass):
 
     def live_plan_vectors(self, starts):
         """Live LP plan as (c, d) kWh per slot, aligned to our starts."""
-        plan = self.get_state(self.live_plan_entity, attribute="plan") or []
+        plan = self.get_state(self.source_plan_entity(), attribute="plan") or []
         by = {p.get("start"): p for p in plan}
         c, d = np.zeros(len(starts)), np.zeros(len(starts))
         for i, s in enumerate(starts):
@@ -260,6 +266,52 @@ class VenusLP2027(hass.Hass):
             elif p.get("action") == "discharge":
                 d[i] = abs(w) / 1000.0 * H
         return c, d
+
+    def takeover_active(self):
+        if not self.takeover_entity:
+            return False
+        try:
+            when = datetime.fromisoformat(str(self.get_state(self.takeover_entity))).astimezone()
+        except (TypeError, ValueError):
+            return False
+        return datetime.now().astimezone() >= when
+
+    def source_plan_entity(self):
+        """Where the old LP publishes: its own entity before go-live, legacy after."""
+        return self.legacy_plan_entity if self.takeover_active() else self.live_plan_entity
+
+    def publish_actuator_plan(self, plan, starts, cost_none, cost_2027):
+        """Publish our plan as sensor.venus_lp_plan in the live LP's format, so the
+        existing automation, watchdogs and dashboards keep working unchanged.
+        charge -> charge, cover/export -> discharge, hold -> idle. The planned
+        discharge for 'cover' is a forecast; the cover follower automation trims
+        it to the real house load so the battery does not feed the grid."""
+        amap = {"charge": "charge", "cover": "discharge", "export": "discharge", "hold": "idle"}
+        out = []
+        for p in plan:
+            a = amap.get(p["action"], "idle")
+            w = p["power_w"] if a != "idle" else 0
+            out.append({"start": p["start"], "action": a, "power_w": w,
+                        "action_2027": p["action"], "price": p["import_price"],
+                        "export_price": p["export_price"], "soc_pct": p["soc_pct"],
+                        "temp_c": p["temp_c"]})
+        # Keep the old LP's calibration attributes (dashboards read them).
+        legacy = self.get_state(self.legacy_plan_entity, attribute="all") or {}
+        attrs = dict(legacy.get("attributes") or {})
+        attrs.update({
+            "friendly_name": "Venus LP plan",
+            "icon": "mdi:robot-outline",
+            "plan": out,
+            "anchor": starts[0],
+            "slot_minutes": 15,
+            "horizon_slots": len(out),
+            "margin_eur": round(cost_none - cost_2027, 3),
+            "strategy": "Optimal 2027 (LP)",
+            "source": self.plan_entity,
+            "solved_at": datetime.now(timezone.utc).isoformat(),
+            "trigger": "venus_lp_2027",
+        })
+        self.set_state(self.actuator_plan_entity, state=out[0]["action"], attributes=attrs)
 
     # -------------------------------------------------------------------- main
     def on_price(self, entity, attribute, old, new, kwargs):
@@ -277,7 +329,7 @@ class VenusLP2027(hass.Hass):
             floor = min(self.num(self.e_reserve, 12.0) / 100.0 * cap, soc0)
             cmax = self.num(self.e_charge_w, 2500.0) / 1000.0 * H
             dmax = self.num(self.e_discharge_w, 2500.0) / 1000.0 * H
-            lp = self.live_plan_entity
+            lp = self.source_plan_entity()
             ceff = self.attr_num(lp, "charge_eff", 0.88)
             deff = self.attr_num(lp, "discharge_eff", 0.906)
             alpha = self.attr_num(lp, "heat_alpha", 3.9)
@@ -352,7 +404,7 @@ class VenusLP2027(hass.Hass):
                 "saving_vs_live_eur": round(cost_live - cost_2027, 2),
                 "live_battery_to_grid_kwh": round(batt_to_grid_live, 2),
                 "forecast_days_stored": len({k[:10] for k in self.load_hist}),
-                "note": "shadow mode: does not control the battery",
+                "note": ("ACTIVE: drives sensor.venus_lp_plan" if self.takeover_active() else "shadow mode: does not control the battery"),
                 "solved_at": datetime.now(timezone.utc).isoformat(),
             })
             # Small numeric sensors with state_class, so the recorder keeps
@@ -369,8 +421,11 @@ class VenusLP2027(hass.Hass):
                     "state_class": "measurement", "icon": "mdi:scale-balance",
                     "horizon_slots": len(plan),
                 })
-            self.log("LP2027 solved: now=%s slots=%d cost none/live/2027 = %.2f/%.2f/%.2f EUR (end-SoC adjusted)",
-                     plan[0]["action"], len(plan), cost_none, cost_live, cost_2027)
+            live = self.takeover_active()
+            if live:
+                self.publish_actuator_plan(plan, starts, cost_none, cost_2027)
+            self.log("LP2027 %s: now=%s slots=%d cost none/live/2027 = %.2f/%.2f/%.2f EUR (end-SoC adjusted)",
+                     "ACTIVE" if live else "shadow", plan[0]["action"], len(plan), cost_none, cost_live, cost_2027)
         except Exception as ex:  # noqa: BLE001
             self.log("LP2027 solve failed: %s", ex, level="ERROR")
 

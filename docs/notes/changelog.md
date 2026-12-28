@@ -18,3 +18,4 @@ Short log of changes to Home Assistant and to these notes. Newest first.
 - 2026-12-21: AppDaemon apps served from git (appdaemon-live/apps); runtime JSON moved to add-on folder; added 2027 shadow planner venus_lp_2027 (no battery control).
 - 2026-12-22: venus_lp_2027 comparison credits end-of-horizon SoC (fair vs live plan).
 - 2026-12-22: venus_lp_2027 publishes 4 small EUR sensors (sensor.venus_lp_2027_*) with long-term statistics for the comparison.
+- 2026-12-28 (branch battery-2027-takeover): 2027 planner takes over sensor.venus_lp_plan at input_datetime.price_saldering_end; old LP -> sensor.venus_lp_plan_legacy; cover follower automation trims discharge to house load; shadow export price -> power_price_export_value.

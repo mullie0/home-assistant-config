@@ -29,6 +29,11 @@ venus_lp:
   grid_in_entity: sensor.marstek_venus_modbus_total_charging_energy
   grid_out_entity: sensor.marstek_venus_modbus_total_discharging_energy
 
+  # 2027 handover: from this datetime publish to sensor.venus_lp_plan_legacy instead
+  # (keeps solving + calibrating; venus_lp_2027 takes over sensor.venus_lp_plan).
+  takeover_entity: input_datetime.price_saldering_end
+  legacy_plan_entity: sensor.venus_lp_plan_legacy
+
   # --- power gears (2026-08-04): boundaries moved 800/1500 -> 900/1600 ---
   # The actuator's workhorse setpoints plateau at ~797 W and ~1495 W (5-min AC
   # power statistics). With the old 800/1500 boundaries those setpoints sat ON
@@ -135,10 +140,16 @@ venus_lp_2027:
   module: venus_lp_2027
   class: VenusLP2027
   import_price_entity: sensor.power_price_import
-  export_price_entity: sensor.power_price_feed_in      # from 1 Jan: sensor.power_price_export_value
+  # = import price until the saldering end date, the real feed-in price after it
+  export_price_entity: sensor.power_price_export_value
   house_power_entity: sensor.house_power_usage
   solar_power_entity: sensor.total_solar
   live_plan_entity: sensor.venus_lp_plan
   plan_entity: sensor.venus_lp_plan_2027
   export_allowed_entity: input_boolean.venus_battery_export_allowed
   store_path: /config/venus_lp_2027_load.json
+  # Go-live: from this datetime the 2027 planner publishes sensor.venus_lp_plan
+  # (what the battery automation acts on) and the old LP moves to
+  # sensor.venus_lp_plan_legacy. To postpone or undo, change the date in the helper.
+  takeover_entity: input_datetime.price_saldering_end
+  interval: 300

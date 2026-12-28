@@ -2328,7 +2328,9 @@
             %}{% set a=state_attr(''sensor.venus_lp_plan'',''anchor'') %}{% set i=(((now()-as_datetime(a)).total_seconds()/900)|int)
             if a else -1 %}{% set lp = s==''Optimal (LP)'' and p and a and 0<=i<(p|length)
             and ''power_w'' in p[i] %}{% set w = (p[i].power_w|abs) if lp else states(''input_number.venus_discharge_power'')|float(800)
-            %}{{ [ [ (w/50)|round*50, 50 ]|max, 2500 ]|min }}'
+            %}{% if lp and p[i].action_2027 is defined and p[i].action_2027 == ''cover'' %}{% set
+            w = states(''sensor.marstek_venus_modbus_ac_power'')|float(0) + states(''sensor.net_power'')|float(0)*1000
+            - 50 %}{% set w = [w, 100]|max %}{% endif %}{{ [ [ (w/50)|round*50, 50 ]|max, 2500 ]|min }}'
       - action: select.select_option
         data:
           option: discharge
@@ -4507,3 +4509,39 @@
             entity_id: light.light_playroom_ceiling_light
   mode: queued
   max: 10
+- id: venus_cover_follower_2027
+  alias: Venus cover follower (2027)
+  description: 'From 1 Jan 2027 (no saldering). In a "cover" slot of the 2027 plan the
+    battery should only supply the house, never the grid. The plan''s discharge power
+    is a forecast, so every 20 s this trims the discharge setpoint to the real house
+    load: current battery output + grid import, minus a 50 W margin. Only acts while
+    the 2027 planner owns sensor.venus_lp_plan (strategy "Optimal 2027 (LP)").'
+  triggers:
+  - trigger: time_pattern
+    seconds: /20
+  conditions:
+  - condition: state
+    entity_id: input_boolean.venus_auto_planner
+    state: 'on'
+  - condition: state
+    entity_id: select.marstek_venus_modbus_force_mode
+    state: discharge
+  - condition: template
+    value_template: '{% set p=state_attr(''sensor.venus_lp_plan'',''plan'') %}{% set
+      a=state_attr(''sensor.venus_lp_plan'',''anchor'') %}{% set i=(((now()-as_datetime(a)).total_seconds()/900)|int)
+      if a else -1 %}{{ state_attr(''sensor.venus_lp_plan'',''strategy'') == ''Optimal 2027 (LP)''
+      and p and 0<=i<(p|length) and p[i].action_2027 is defined and p[i].action_2027 == ''cover'' }}'
+  actions:
+  - variables:
+      target: '{% set w = states(''sensor.marstek_venus_modbus_ac_power'')|float(0)
+        + states(''sensor.net_power'')|float(0)*1000 - 50 %}{{ [ [ (w/50)|round*50,
+        100 ]|max, 2500 ]|min }}'
+      current: '{{ states(''number.marstek_venus_modbus_set_discharge_power'')|float(0) }}'
+  - condition: template
+    value_template: '{{ (target|float - current|float)|abs >= 100 }}'
+  - action: number.set_value
+    target:
+      entity_id: number.marstek_venus_modbus_set_discharge_power
+    data:
+      value: '{{ target }}'
+  mode: single

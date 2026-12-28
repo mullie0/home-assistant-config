@@ -78,6 +78,11 @@ class VenusLP(hass.Hass):
         self.price_entity = a.get("price_entity", "sensor.epex_spot_data_total_price")
         self.soc_entity = a.get("soc_entity", "sensor.marstek_venus_modbus_battery_soc")
         self.plan_entity = a.get("plan_entity", "sensor.venus_lp_plan")
+        # 2027 handover: from the time in takeover_entity (end of saldering) this app
+        # keeps solving and calibrating, but publishes to legacy_plan_entity so the
+        # 2027 planner can own plan_entity. Leave takeover_entity unset to never yield.
+        self.legacy_plan_entity = a.get("legacy_plan_entity", "sensor.venus_lp_plan_legacy")
+        self.takeover_entity = a.get("takeover_entity")
 
         # live-tunable parameter entities
         self.e_charge_w = a.get("charge_power_entity", "input_number.venus_charge_power")
@@ -678,6 +683,20 @@ class VenusLP(hass.Hass):
         margin = float(p @ (d - c))
         return c, d, soc, temp, margin
 
+    def _takeover_active(self):
+        """True once now >= the datetime in takeover_entity (input_datetime)."""
+        if not self.takeover_entity:
+            return False
+        raw = self.get_state(self.takeover_entity)
+        try:
+            when = datetime.fromisoformat(str(raw)).astimezone()
+        except (TypeError, ValueError):
+            return False
+        return datetime.now().astimezone() >= when
+
+    def _out_entity(self):
+        return self.legacy_plan_entity if self._takeover_active() else self.plan_entity
+
     # ---- main ----------------------------------------------------------------
     def solve_and_publish(self, reason):
         try:
@@ -686,7 +705,7 @@ class VenusLP(hass.Hass):
             soc0 = soc_pct / 100.0 * self.CAP
 
             if anchor is None or len(prices) < 4:
-                self.set_state(self.plan_entity, state="idle", attributes={
+                self.set_state(self._out_entity(), state="idle", attributes={
                     "friendly_name": "Venus LP plan",
                     "icon": "mdi:robot-outline",
                     "plan": [], "anchor": None, "slot_minutes": 15,
@@ -748,7 +767,7 @@ class VenusLP(hass.Hass):
 
             peak_temp = round(float(temp.max()), 1)
             current = plan[0]["action"]
-            self.set_state(self.plan_entity, state=current, attributes={
+            self.set_state(self._out_entity(), state=current, attributes={
                 "friendly_name": "Venus LP plan",
                 "icon": "mdi:robot-outline",
                 "plan": plan,

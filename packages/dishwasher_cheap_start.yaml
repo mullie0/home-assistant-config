@@ -88,13 +88,15 @@ automation:
         value_template: >-
           {{ (now_ts + states('number.dishwasher_start_in_relative') | int(0) - best.start) | abs > 600 }}
         note: Already within ten minutes of the best start.
-      - action: home_connect.start_selected_program
+      - action: number.set_value
         continue_on_error: true
-        note: This is how Home Connect changes the delay of a programme that is already waiting.
+        note: >-
+          Changes the delay of the waiting programme. start_selected_program is refused
+          in this state (WrongOperationState, 27 Dec 2026).
+        target:
+          entity_id: number.dishwasher_start_in_relative
         data:
-          device_id: "{{ device_id('sensor.dishwasher_operation_state') }}"
-          b_s_h_common_option_start_in_relative: >-
-            {{ ((best.start - as_timestamp(now())) / 60) | round(0) | int * 60 }}
+          value: "{{ ((best.start - as_timestamp(now())) / 60) | round(0) | int * 60 }}"
       - delay: "00:01:00"
       - condition: template
         value_template: >-

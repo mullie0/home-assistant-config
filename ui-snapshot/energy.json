@@ -4,149 +4,149 @@
   "data": {
     "energy_sources": [
       {
-        "type": "grid",
-        "stat_energy_from": "sensor.electricity_meter_energy_consumption_tarif_1",
-        "stat_cost": null,
-        "entity_energy_price": "sensor.epex_spot_data_total_price",
+        "entity_energy_price": "sensor.power_price_import",
+        "entity_energy_price_export": "sensor.power_price_export_value",
         "number_energy_price": null,
-        "stat_energy_to": "sensor.electricity_meter_energy_production_tarif_1",
-        "stat_compensation": null,
-        "entity_energy_price_export": "sensor.epex_spot_data_total_price",
         "number_energy_price_export": null,
-        "stat_rate": "sensor.net_power"
-      },
-      {
-        "type": "grid",
-        "stat_energy_from": "sensor.electricity_meter_energy_consumption_tarif_2",
-        "stat_cost": null,
-        "entity_energy_price": "sensor.epex_spot_data_total_price",
-        "number_energy_price": null,
-        "stat_energy_to": "sensor.electricity_meter_energy_production_tarif_2",
         "stat_compensation": null,
-        "entity_energy_price_export": "sensor.epex_spot_data_total_price",
-        "number_energy_price_export": null
+        "stat_cost": null,
+        "stat_energy_from": "sensor.electricity_meter_energy_consumption_tarif_1",
+        "stat_energy_to": "sensor.electricity_meter_energy_production_tarif_1",
+        "stat_rate": "sensor.net_power",
+        "type": "grid"
       },
       {
-        "type": "solar",
+        "entity_energy_price": "sensor.power_price_import",
+        "entity_energy_price_export": "sensor.power_price_export_value",
+        "number_energy_price": null,
+        "number_energy_price_export": null,
+        "stat_compensation": null,
+        "stat_cost": null,
+        "stat_energy_from": "sensor.electricity_meter_energy_consumption_tarif_2",
+        "stat_energy_to": "sensor.electricity_meter_energy_production_tarif_2",
+        "type": "grid"
+      },
+      {
+        "config_entry_solar_forecast": [
+          "01JQP8S83KA145T77WA0XBZKE6"
+        ],
         "stat_energy_from": "sensor.inverter_1_ch1_yieldtotal",
-        "config_entry_solar_forecast": [
-          "01JQP8S83KA145T77WA0XBZKE6"
-        ],
-        "stat_rate": "sensor.inverter_1_ch1_power"
+        "stat_rate": "sensor.inverter_1_ch1_power",
+        "type": "solar"
       },
       {
-        "type": "solar",
+        "config_entry_solar_forecast": [
+          "01JQP8R1BFMWPXD98CKTHEG5A7"
+        ],
         "stat_energy_from": "sensor.inverter_1_ch2_yieldtotal",
-        "config_entry_solar_forecast": [
-          "01JQP8R1BFMWPXD98CKTHEG5A7"
-        ],
-        "stat_rate": "sensor.inverter_1_ch2_power"
+        "stat_rate": "sensor.inverter_1_ch2_power",
+        "type": "solar"
       },
       {
-        "type": "solar",
+        "config_entry_solar_forecast": [
+          "01JQP8S83KA145T77WA0XBZKE6"
+        ],
         "stat_energy_from": "sensor.inverter_2_ch1_yieldtotal",
+        "stat_rate": "sensor.inverter_2_ch1_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JQP8S83KA145T77WA0XBZKE6"
         ],
-        "stat_rate": "sensor.inverter_2_ch1_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.inverter_2_ch2_yieldtotal",
-        "config_entry_solar_forecast": [
-          "01JQP8S83KA145T77WA0XBZKE6"
-        ],
-        "stat_rate": "sensor.inverter_2_ch2_power"
+        "stat_rate": "sensor.inverter_2_ch2_power",
+        "type": "solar"
       },
       {
-        "type": "solar",
+        "config_entry_solar_forecast": [
+          "01JQP8R1BFMWPXD98CKTHEG5A7"
+        ],
         "stat_energy_from": "sensor.inverter_2_ch3_yieldtotal",
+        "stat_rate": "sensor.inverter_2_ch3_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JQP8R1BFMWPXD98CKTHEG5A7"
         ],
-        "stat_rate": "sensor.inverter_2_ch3_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.inverter_2_ch4_yieldtotal",
-        "config_entry_solar_forecast": [
-          "01JQP8R1BFMWPXD98CKTHEG5A7"
-        ],
-        "stat_rate": "sensor.inverter_2_ch4_power"
+        "stat_rate": "sensor.inverter_2_ch4_power",
+        "type": "solar"
       },
       {
-        "type": "solar",
+        "config_entry_solar_forecast": [
+          "01JSGZVFEVG0QE55YVWG34TRX1"
+        ],
         "stat_energy_from": "sensor.roof_bottom_ch2_yieldtotal",
+        "stat_rate": "sensor.roof_bottom_ch2_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JSGZVFEVG0QE55YVWG34TRX1"
         ],
-        "stat_rate": "sensor.roof_bottom_ch2_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.roof_bottom_ch1_yieldtotal",
+        "stat_rate": "sensor.roof_bottom_ch1_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JSGZVFEVG0QE55YVWG34TRX1"
         ],
-        "stat_rate": "sensor.roof_bottom_ch1_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.roof_bottom_ch3_yieldtotal",
+        "stat_rate": "sensor.roof_bottom_ch3_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JSGZVFEVG0QE55YVWG34TRX1"
         ],
-        "stat_rate": "sensor.roof_bottom_ch3_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.roof_bottom_ch4_yieldtotal",
+        "stat_rate": "sensor.roof_bottom_ch4_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JSGZVFEVG0QE55YVWG34TRX1"
         ],
-        "stat_rate": "sensor.roof_bottom_ch4_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.roof_top_ch1_yieldtotal",
+        "stat_rate": "sensor.roof_top_ch1_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JSGZVFEVG0QE55YVWG34TRX1"
         ],
-        "stat_rate": "sensor.roof_top_ch1_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.roof_top_ch2_yieldtotal",
+        "stat_rate": "sensor.roof_top_ch2_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JSGZVFEVG0QE55YVWG34TRX1"
         ],
-        "stat_rate": "sensor.roof_top_ch2_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.roof_top_ch3_yieldtotal",
+        "stat_rate": "sensor.roof_top_ch3_power",
+        "type": "solar"
+      },
+      {
         "config_entry_solar_forecast": [
           "01JSGZVFEVG0QE55YVWG34TRX1"
         ],
-        "stat_rate": "sensor.roof_top_ch3_power"
-      },
-      {
-        "type": "solar",
         "stat_energy_from": "sensor.roof_top_ch4_yieldtotal",
-        "config_entry_solar_forecast": [
-          "01JSGZVFEVG0QE55YVWG34TRX1"
-        ],
-        "stat_rate": "sensor.roof_top_ch4_power"
+        "stat_rate": "sensor.roof_top_ch4_power",
+        "type": "solar"
       },
       {
-        "type": "battery",
-        "stat_energy_from": "sensor.marstek_venus_modbus_total_discharging_energy",
-        "stat_energy_to": "sensor.marstek_venus_modbus_total_charging_energy",
         "power_config": {
           "stat_rate": "sensor.marstek_venus_modbus_ac_power"
         },
+        "stat_energy_from": "sensor.marstek_venus_modbus_total_discharging_energy",
+        "stat_energy_to": "sensor.marstek_venus_modbus_total_charging_energy",
+        "stat_rate": "sensor.marstek_venus_modbus_ac_power",
         "stat_soc": "sensor.marstek_venus_modbus_battery_soc",
-        "stat_rate": "sensor.marstek_venus_modbus_ac_power"
+        "type": "battery"
       }
     ],
     "device_consumption": [

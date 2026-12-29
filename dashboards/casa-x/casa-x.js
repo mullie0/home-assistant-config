@@ -24,7 +24,7 @@ const ROOMS = {
   garden: { n: 'Garden', f: 0, out: 1, b: [-5, -13, 5, -7.6], l: ['light.garden_lights'], a: ['outside'] },
   garage: { n: 'Garage', f: 0, out: 1, b: [7.4, -3, 11, 2.4], l: ['light.light_garage_outside_light'], a: ['car'] },
 };
-const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total' };
+const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total', down: 'sensor.ucg_ultra_port_5_rx', up: 'sensor.ucg_ultra_port_5_tx' }; // down and up: internet port of the router, Mbit/s
 const SHOW = ['light.lights_living_ceiling_helper', 'light.silicon_labs_ezsp_lights_dinning_ceiling', 'light.dining_table_light', 'light.light_playroom_ceiling_light', 'light.light_living_wall1up_light'];
 const SWATCH = { Warm: [255, 170, 87], Red: [255, 30, 20], Orange: [255, 110, 0], Green: [30, 255, 60], Blue: [30, 60, 255], Purple: [160, 30, 255], Pink: [255, 40, 140] };
 const LIGHTS = Object.values(ROOMS).flatMap(r => r.l);
@@ -34,6 +34,7 @@ const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
 const hm = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const watts = w => Math.abs(w) >= 1000 ? (Math.abs(w) / 1000).toFixed(1) + ' kW' : Math.round(Math.abs(w)) + ' W';
+const mbit = m => m < 10 ? m.toFixed(1) : String(Math.round(m));
 
 function sunAt(ms) { // elevation and azimuth in radians
   const r = Math.PI / 180, d = ms / DAY - 10957.5, g = (357.529 + .98560028 * d) * r;
@@ -276,7 +277,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       const ln = new T.Line(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(41 * 3), 3)), new T.LineBasicMaterial({ color, transparent: true, opacity: .25, blending: T.AdditiveBlending, depthWrite: false })); ln.frustumCulled = false; world.add(ln);
       this.three.flows.push({ key, pts, ln, w: 0, ph: 0, c: new T.QuadraticBezierCurve3(new T.Vector3(), new T.Vector3(), new T.Vector3()) });
     };
-    mk('solar', '#ffc23d'); mk('bat', '#4be08a'); mk('grid', '#7db7ff'); mk('car', '#6fd0ff'); mk('hp', '#ff7d5c');
+    mk('solar', '#ffc23d'); mk('bat', '#4be08a'); mk('grid', '#7db7ff'); mk('car', '#6fd0ff'); mk('hp', '#ff7d5c'); mk('down', '#b388ff'); mk('up', '#ff7ad1');
 
     // sparks: every real state change in Home Assistant
     const ng = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(180 * 3).fill(-999), 3));
@@ -295,7 +296,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   labels() {
     const L = this.$('.labs'), T = this.T3; L.innerHTML = ''; this.lab = {};
     const add = (k, pos, f, room) => { const d = document.createElement('div'); d.className = 'lab' + (room ? ' r' : ''); d.append(document.createElement('span'), document.createElement('b')); L.append(d); this.lab[k] = { d, pos: new T.Vector3(...pos), f, room, t: '' }; };
-    add('solar', [0, 4.3, 0], 'roof'); add('bat', [-6.6, 3.5, 1.4]); add('grid', [-9.4, 7.2, 7.4]); add('car', [8.9, 2.4, 6.6]); add('house', [0, -1.5, 5.6]);
+    add('solar', [0, 4.3, 0], 'roof'); add('bat', [-6.6, 3.5, 1.4]); add('grid', [-9.4, 7.2, 7.4]); add('car', [8.9, 2.4, 6.6]); add('wan', [-3.6, .6, 11.4]); add('house', [0, -1.5, 5.6]);
     for (const [k, r] of Object.entries(ROOMS)) { const [a, b, c, d] = r.b; add('r_' + k, [(a + c) / 2, .9, (b + d) / 2], r.f, 1); }
   }
   controls(el) {
@@ -384,7 +385,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
 
   // ---------- every frame ----------
   frame(now) {
-    const T = this.T3, X = this.three, dt = Math.min(.1, (now - this.last) / 1000), age = (now - this.born) / 1000; this.last = now;
+    const T = this.T3, X = this.three, dt = clamp((now - this.last) / 1000, 0, .1), age = (now - this.born) / 1000; this.last = now;
     if (!this._h || !this.W) return;
     this.G.time.value = age;
     if (age > 5) { this.slow = this.slow * .97 + dt * .03; if (this.slow > .031 && this.ratio > .7 && age - (this.rt || 5) > 3) { this.ratio *= .82; this.rt = age; this.size(); } }
@@ -424,11 +425,13 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const w = Object.fromEntries(Object.keys(P).map(k => [k, this.num(P[k])])); w.house = w.net == null ? null : Math.max(0, w.net + (w.solar || 0) - (w.bat || 0));
     this.panelU.k.value += (clamp((w.solar || 0) / 2500, 0, 1) ** .5 - this.panelU.k.value) * .05;
     const soc = clamp((w.soc ?? 0) / 100); X.bat.scale.y = Math.max(.03, 2.3 * soc); X.bat.position.y = .12 + X.bat.scale.y / 2; X.bat.material.color.set(soc < .2 ? '#ff8a5c' : '#5fe08f');
-    const pos = { solar: [0, X.roof.position.y + 2, 0], bat: [-6.6, 1.5, 1.4], grid: [-9.4, 5.9, 7.4], car: [8.9, 1, 5], hp: [3.6, X.floors[2].position.y + 1, -1.6] }, pw = { solar: w.solar, bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp };
+    const pos = { solar: [0, X.roof.position.y + 2, 0], bat: [-6.6, 1.5, 1.4], grid: [-9.4, 5.9, 7.4], car: [8.9, 1, 5], hp: [3.6, X.floors[2].position.y + 1, -1.6], down: [-1.9, .2, 10.8], up: [-.7, .2, 10.8] }, pw = { solar: w.solar, bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
     for (const f of X.flows) {
-      const p = pw[f.key] || 0, mag = Math.abs(p) < 20 ? 0 : Math.abs(p); f.w += (mag - f.w) * .06;
-      f.c.v0.set(...pos[f.key]); f.c.v2.copy(core); f.c.v1.addVectors(f.c.v0, f.c.v2).multiplyScalar(.5); f.c.v1.y += f.key === 'solar' ? 0 : 1.8;
-      const n = f.w < 15 ? 0 : Math.round(clamp(6 + f.w / 45, 6, 70)); f.ph += dt * (.16 + clamp(f.w / 6000) * .35) * Math.sign(p || 1);
+      // internet runs in at the front door, on a log scale: 1 Mbit/s is a trickle, 1000 a torrent. The router reports every second in bursts, so smooth it
+      const wan = f.key === 'down' || f.key === 'up', p = pw[f.key] || 0, mag = Math.abs(p) < (wan ? .01 : 20) ? 0 : Math.abs(p); f.w += (mag - f.w) * (wan ? 1 - Math.exp(-dt / (this.T == null ? 2.5 : .3)) : .06);
+      const k = wan ? clamp(Math.log10(1 + f.w) / 3) : 0;
+      f.c.v0.set(...pos[f.key]); f.c.v2.copy(core); f.c.v1.addVectors(f.c.v0, f.c.v2).multiplyScalar(.5); f.c.v1.y += f.key === 'solar' ? 0 : 1.8; if (wan) { f.c.v1.set(pos[f.key][0], .6, 4); f.pts.material.size = .8 + k; }
+      const n = wan ? (f.w < .005 ? 0 : Math.round(4 + k * 66)) : f.w < 15 ? 0 : Math.round(clamp(6 + f.w / 45, 6, 70)); f.ph += dt * (wan ? .12 + k * .9 : .16 + clamp(f.w / 6000) * .35) * Math.sign(p || 1);
       const a = f.pts.geometry.attributes.position; for (let i = 0; i < n; i++) { f.c.getPoint((((i / n + f.ph) % 1) + 1) % 1, this._v); a.setXYZ(i, this._v.x + Math.sin(i * 12.9) * .16, this._v.y + Math.sin(i * 7.7 + age) * .16, this._v.z + Math.cos(i * 4.1) * .16); }
       a.needsUpdate = true; f.pts.geometry.setDrawRange(0, n); f.pts.material.opacity = clamp(age - 2.5);
       const b = f.ln.geometry.attributes.position; for (let i = 0; i < 41; i++) { f.c.getPoint(i / 40, this._v); b.setXYZ(i, this._v.x, this._v.y, this._v.z); } b.needsUpdate = true; f.ln.material.opacity = clamp(age - 2.5) * (n ? .35 : .09);
@@ -455,16 +458,16 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   }
   text(now, age, at, w) {
     const X = this.three, set = (el, t) => { if (el.textContent !== t) el.textContent = t; }, vis = clamp(age - 3.2);
-    const full = { solar: ['Sun', w.solar], bat: ['Battery', w.soc], grid: [w.net > 0 ? 'From the grid' : 'To the grid', w.net], car: ['Car', w.carsoc], house: ['House uses', w.house] };
+    const full = { solar: ['Sun', w.solar], bat: ['Battery', w.soc], grid: [w.net > 0 ? 'From the grid' : 'To the grid', w.net], car: ['Car', w.carsoc], house: ['House uses', w.house], wan: ['Internet', w.down == null ? null : `↓ ${mbit(X.flows.find(f => f.key === 'down').w)}  ↑ ${mbit(X.flows.find(f => f.key === 'up').w)} Mbit/s`] };
     for (const [k, L] of Object.entries(this.lab)) {
       const v = this._v.copy(L.pos); let o = vis;
       if (L.f === 'roof') v.y += X.roof.position.y; else if (typeof L.f === 'number') v.y += X.floors[L.f].position.y;
       if (L.room) o *= clamp(this.e * 2 - 1) * (this.W < 600 && !ROOMS[k.slice(2)].t ? 0 : 1);
       v.project(X.cam); L.d.style.opacity = v.z > 1 ? 0 : o;
-      if (o > .01) L.d.style.transform = `translate(${((v.x + 1) / 2 * this.W).toFixed(1)}px,${((1 - v.y) / 2 * this.Hh).toFixed(1)}px) translate(-50%,-50%)`;
+      if (o > .01) L.d.style.transform = `translate(${(k === 'wan' ? clamp((v.x + 1) / 2 * this.W, 85, this.W - 85) : (v.x + 1) / 2 * this.W).toFixed(1)}px,${((1 - v.y) / 2 * this.Hh + (k === 'wan' && this.W < 600 ? 46 : 0)).toFixed(1)}px) translate(-50%,-50%)`;
       if (now - (L.at || 0) < 400) continue; L.at = now;
       if (L.room) { const r = ROOMS[k.slice(2)], s = this.T == null && r.t ? this._h.states[r.t] : null, t = s && !bad(s) ? parseFloat(r.t.startsWith('climate') ? s.attributes.current_temperature : s.state) : NaN; set(L.d.firstChild, r.n); set(L.d.lastChild, isNaN(t) ? '' : ` ${t.toFixed(1)}°`); }
-      else { const [n, x] = full[k]; set(L.d.firstChild, n); set(L.d.lastChild, x == null ? '–' : k === 'bat' || k === 'car' ? Math.round(x) + '%' : watts(x)); }
+      else { const [n, x] = full[k]; set(L.d.firstChild, n); set(L.d.lastChild, x == null ? '–' : k === 'wan' ? x : k === 'bat' || k === 'car' ? Math.round(x) + '%' : watts(x)); }
     }
     if (now - (this.tt || 0) < 120) return; this.tt = now;
     set(this.$('.clock'), hm(new Date(at))); set(this.$('.sig b'), this.sig.toLocaleString('en-GB'));

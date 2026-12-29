@@ -10,4 +10,4 @@ The house as a live 3D model: dashboard `/casa-x`, one panel view with `custom:c
 - Update: edit `casa-x.js`, put the same content in the resource, compare its hash with `sha256sum`.
 - Remove: delete the dashboard and the resource.
 - Add `?debug=1` to the address to see frame rate and drawn colours in words: the kitchen tablet's own screenshots leave the 3D part black. Measured there on 27 Dec 2026: 48 fps.
-- Internet: purple is download, pink is upload. Source: port 5 (the internet port) of the UniFi router, `sensor.ucg_ultra_port_5_rx` and `_tx`. These need the option "Bandwidth usage sensors for network clients" in the UniFi integration; the two sensors were switched on by hand, all others stay off.
+- Internet: purple is download, pink is upload. Source: port 5 (the internet port) of the UniFi router, `sensor.ucg_ultra_port_5_rx` and `_tx`. These need the bandwidth sensor option (`allow_bandwidth_sensors`) of the UniFi integration; the two sensors were switched on by hand, all others stay off.

@@ -93,40 +93,29 @@ blue_thunder_set_max_price_and_arm_smart_charging:
   fields:
     max_price:
       name: Maximum price
-      description: Enter the maximum price you want to pay (same units as sensor.nord_pool_nl_prices)
-      required: true
+      description: Highest full price per kWh, including tax. Leave empty to keep
+        the current limit.
+      required: false
       selector:
         number:
-          min: -10
-          max: 200
+          min: 0
+          max: 0.6
           step: 0.01
+          unit_of_measurement: EUR/kWh
           mode: box
   sequence:
-  - variables:
-      selected_max_price: '{{ max_price | float }}'
-      slots: '{{ state_attr(''sensor.nord_pool_nl_prices'', ''data'') or [] }}'
-      now_ts: '{{ as_timestamp(now()) }}'
-      end_ts: '{{ as_timestamp(now()) + 12 * 3600 }}'
-  - action: input_number.set_value
-    target:
-      entity_id: input_number.blue_thunder_max_charge_price
-    data:
-      value: '{{ selected_max_price }}'
+  - if:
+    - condition: template
+      value_template: '{{ max_price is defined and max_price is number }}'
+    then:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.blue_thunder_max_charge_price
+      data:
+        value: '{{ max_price }}'
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.blue_thunder_smart_charging_enabled
-  - action: persistent_notification.create
-    data:
-      notification_id: blue_thunder_charge_plan
-      title: Blue Thunder smart charging armed
-      message: "{% set ns = namespace(next_prices = [], cheap_count = 0) %}\n{% for
-        slot in slots %}\n  {% set start_ts = as_timestamp(slot.start) %}\n  {% if
-        now_ts <= start_ts < end_ts %}\n    {% set price = slot.price | float %}\n
-        \   {% set ns.next_prices = ns.next_prices + [price] %}\n    {% if price <=
-        selected_max_price %}\n      {% set ns.cheap_count = ns.cheap_count + 1 %}\n
-        \   {% endif %}\n  {% endif %}\n{% endfor %}\nSmart charging enabled Max price:
-        {{ '%.2f' | format(selected_max_price) }}\nCharging time next 12h: {{ '%.2f'
-        | format(ns.cheap_count / 4) }} hours\n"
   description: ''
 blue_thunder_stop_smart_charging:
   alias: Blue Thunder - stop smart charging

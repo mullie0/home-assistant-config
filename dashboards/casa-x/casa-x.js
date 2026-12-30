@@ -111,6 +111,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 `;
 
 class CasaX extends HTMLElement {
+  static house = { ROOMS, WINDOWS, SONOS, TILES, P, ROOF, SHED, SKY, skyOf, sunAt }; // casa-x-pro.js draws the same house
   setConfig(c) { this.cfg = c || {}; }
   getCardSize() { return 12; }
   set hass(h) {

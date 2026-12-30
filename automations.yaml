@@ -57,8 +57,22 @@
     value_template: '{{ value_json.action | default('''') }}'
     payload: left_press_release
     alias: Switch.Bathroom via Zigbee2MQTT
-  conditions: []
+  conditions:
+  - condition: template
+    note: Skip a press within 5 seconds after movement turned the light on. That is
+      someone reaching for the switch out of habit.
+    value_template: '{% set t = state_attr(''automation.new_automation'', ''last_triggered'')
+      %}{{ t is none or (now() - t).total_seconds() >= 5 }}'
   actions:
+  - if:
+    - condition: state
+      entity_id: light.lights_bathroom_ceiling_helper
+      state: 'on'
+    then:
+    - action: timer.cancel
+      note: Switched off by hand, so nobody is in the bath or shower any more.
+      target:
+        entity_id: timer.bathroom_someone_inside
   - action: script.light_toggle_warm
     data:
       light: light.lights_bathroom_ceiling_helper
@@ -255,25 +269,125 @@
   mode: single
 - id: '1718707922688'
   alias: Bathroom turn light off
-  description: ''
-  trigger:
-  - platform: state
-    entity_id:
-    - binary_sensor.motion_bathroom_occupancy
-    for:
-      hours: 0
-      minutes: 3
-      seconds: 0
-    from: 'on'
+  description: Dims the bathroom light after 5 minutes without movement, but not in
+    the first 15 minutes of a detected shower and not while the hot water tank cools
+    fast (someone is using hot water). After someone waved at the dimmed light it
+    waits 30 minutes, for an hour. Movement within a minute brings the light back
+    as it was; otherwise it goes off. See packages/bathroom_light.yaml.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.motion_bathroom_occupancy
     to: 'off'
-  condition: []
-  action:
-  - service: light.turn_off
+    for: 00:05:00
+  - trigger: state
+    entity_id: binary_sensor.motion_bathroom_occupancy
+    to: 'off'
+    for: 00:30:00
+  - trigger: state
+    entity_id: binary_sensor.bathroom_shower_detected
+    to: 'on'
+    for: 00:15:00
+  - trigger: numeric_state
+    entity_id: sensor.hot_water_tank_change_10_min
+    above: -0.9
+    for: 00:05:00
+    note: The water has been off for a while.
+  conditions:
+  - condition: state
+    entity_id: light.lights_bathroom_ceiling_helper
+    state: 'on'
+  - condition: state
+    entity_id: binary_sensor.motion_bathroom_occupancy
+    state: 'off'
+    for: 00:04:55
+    note: Just under the times above, so a trigger never comes a moment too early.
+  - condition: not
+    note: Hot water is running, the tank lost about 1 degree or more in 10 minutes.
+    conditions:
+    - condition: numeric_state
+      entity_id: sensor.hot_water_tank_change_10_min
+      below: -0.9
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.motion_bathroom_occupancy
+      state: 'off'
+      for: 00:29:55
+    - condition: and
+      conditions:
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: timer.bathroom_someone_inside
+          state: active
+      - condition: or
+        note: Humidity notices a shower first, but stays high long after it. The tank
+          takes over after 15 minutes.
+        conditions:
+        - condition: not
+          conditions:
+          - condition: state
+            entity_id: binary_sensor.bathroom_shower_detected
+            state: 'on'
+        - condition: state
+          entity_id: binary_sensor.bathroom_shower_detected
+          state: 'on'
+          for: 00:14:55
+  actions:
+  - variables:
+      before: '{{ state_attr(''light.lights_bathroom_ceiling_helper'', ''brightness'')
+        | int(255) }}'
+  - action: light.turn_on
+    note: Dim to 5 % first, so nobody in the bath or shower ends up in the dark.
     data:
-      transition: 10
+      brightness: '{{ [before, 13] | min }}'
+      transition: 3
     target:
       entity_id: light.lights_bathroom_ceiling_helper
+  - wait_for_trigger:
+    - trigger: state
+      entity_id: binary_sensor.motion_bathroom_occupancy
+      to: 'on'
+    timeout: 00:01:00
+  - condition: state
+    note: Stop here if the light was switched off by hand in the meantime.
+    entity_id: light.lights_bathroom_ceiling_helper
+    state: 'on'
+  - if:
+    - condition: template
+      value_template: '{{ wait.completed }}'
+    then:
+    - action: timer.start
+      target:
+        entity_id: timer.bathroom_someone_inside
+    - action: light.turn_on
+      data:
+        brightness: '{{ before }}'
+        transition: 0.5
+      target:
+        entity_id: light.lights_bathroom_ceiling_helper
+    else:
+    - action: light.turn_off
+      data:
+        transition: 3
+      target:
+        entity_id: light.lights_bathroom_ceiling_helper
+    - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.motion_bathroom_occupancy
+        to: 'on'
+      timeout: 00:01:00
+      note: '''bathroom light on'' switches the light back on; this only remembers
+        that someone is still there.'
+    - if:
+      - condition: template
+        value_template: '{{ wait.completed }}'
+      then:
+      - action: timer.start
+        target:
+          entity_id: timer.bathroom_someone_inside
   mode: single
+  max_exceeded: silent
 - id: '1718708117435'
   alias: bathroom light on
   description: Motion turns the bathroom lights on at the brightness for the time

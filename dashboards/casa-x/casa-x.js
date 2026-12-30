@@ -132,7 +132,7 @@ class CasaX extends HTMLElement {
     try { this.scene3(); } catch (e) { console.error(e); this.$('.msg').textContent = 'This screen cannot show 3D.'; return; }
     this.$('.msg').style.opacity = 0;
     this.born = performance.now(); this.last = this.born;
-    const loop = t => { if (!this.alive) return; this.raf = requestAnimationFrame(loop); this.frame(t); };
+    const loop = t => { if (!this.alive) return; this.raf = requestAnimationFrame(loop); try { this.frame(t); } catch (e) { cancelAnimationFrame(this.raf); const m = this.$('.msg'); m.textContent = 'Casa X ran into an error: ' + e.message; m.style.opacity = 1; throw e; } };
     this.raf = requestAnimationFrame(loop);
   }
 
@@ -433,7 +433,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   }
 
   // ---------- every frame ----------
-  layout() { // where each floor lands side by side: one row on a wide screen, two rows on a phone. Returns shifts in plan metres and the camera distance that fits them
+  spots() { // (not "layout": Home Assistant sets that name on every card) where each floor lands side by side: one row on a wide screen, two rows on a phone. Returns shifts in plan metres and the camera distance that fits them
     const wide = this.W > this.Hh, key = this.W + 'x' + this.Hh; if (this.lk === key) return this.lo; this.lk = key;
     const rows = wide ? [[0, 1, 2, 3]] : [[0, 1], [2, 3]], gap = 1.5, size = i => { const [, a, b, c, d, k] = TILES[i]; return [(c - a) * k, (d - b) * k]; }, at = []; let y = 0, W = 0;
     for (const row of rows) { const w = row.reduce((n, i) => n + size(i)[0], gap * (row.length - 1)); let x = -w / 2; W = Math.max(W, w); for (const i of row) { const [, a, b, , , k] = TILES[i]; at[i] = [x - a * k, y - b * k]; x += size(i)[0] + gap; } y += Math.max(...row.map(i => size(i)[1])) + 2.2; }
@@ -468,7 +468,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     this.e += (this.eTo - this.e) * (1 - Math.exp(-dt * 3.2));
     const drop = i => { const t = clamp((age - .3 - i * .45) / 1.3); return (1 - (1 - (1 - t) ** 4)) * 26; };
     // side by side: the floors slide apart and land next to each other, the roof flies off and the land sinks away
-    this.s = clamp(this.s + (this.sTo ? dt : -dt) / 1.5); const S = ease(this.s), out = ease(clamp(this.s * 1.6)), low = 1 - ease(clamp(this.s * 1.6 - .6)), lay = this.layout();
+    this.s = clamp(this.s + (this.sTo ? dt : -dt) / 1.5); const S = ease(this.s), out = ease(clamp(this.s * 1.6)), low = 1 - ease(clamp(this.s * 1.6 - .6)), lay = this.spots();
     X.floors.forEach((f, i) => { const n = i % 3, k = 1 + (TILES[i][5] - 1) * out; f.scale.setScalar(k); f.position.set(-lay.at[i][0] * out, (n * 2.93 + n * 3.1 * this.e) * low + drop(n), -lay.at[i][1] * out); });
     X.roof.position.y = 5.76 + 8.2 * this.e + drop(3) + 45 * S; X.roof.visible = S < .8; X.ground.position.y = -70 * S; X.ground.visible = S < .8;
     const core = this._v.set(0, 2.6 + 2.6 * this.e, 1.2).clone(); X.core.position.copy(core); X.core.scale.setScalar(2.6 + .3 * Math.sin(age * 2.4)); X.core.material.opacity = .75 * clamp(age - 2) * (1 - out);

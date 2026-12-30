@@ -82,6 +82,17 @@ template:
              or (connector != 'off' and is_state('binary_sensor.blue_thunder_charge_cable', 'on')
                  and is_state('device_tracker.blue_thunder_location', 'home')) }}
 
+      - name: Car heats without charging
+        unique_id: car_heats_without_charging
+        icon: mdi:car-seat-heater
+        # Warming up the car also uses the charger (1.5 kW on 30 Dec 2026), with the
+        # battery not charging. Charging itself uses more than 3 kW.
+        state: >-
+          {% set power = states('sensor.tesla_wall_connector_total_power') | float(0) %}
+          {{ states('sensor.blue_thunder_charging') in ['stopped', 'complete']
+             and (0.5 < power < 3
+                  or states('climate.blue_thunder_climate') not in ['off', 'unknown', 'unavailable']) }}
+
       - name: Car is charging
         unique_id: car_is_charging
         device_class: battery_charging
@@ -89,7 +100,9 @@ template:
           {% set house = states.binary_sensor.house_power_looks_like_car_charging %}
           {% set house_minutes = (now() - house.last_changed).total_seconds() / 60
              if house and house.state == 'on' else -1 %}
-          {% if has_value('sensor.tesla_wall_connector_total_power') %}
+          {% if is_state('binary_sensor.car_heats_without_charging', 'on') %}
+            false
+          {% elif has_value('sensor.tesla_wall_connector_total_power') %}
             {{ states('sensor.tesla_wall_connector_total_power') | float(0) > 0.5
                or (is_state('binary_sensor.car_is_plugged_in', 'on') and house_minutes >= 3) }}
           {% else %}
@@ -106,8 +119,6 @@ template:
           {{ is_state('binary_sensor.car_is_charging', 'on')
              and is_state('input_boolean.blue_thunder_smart_charging_enabled', 'on')
              and states('input_select.car_charging_status') not in ['Charging', 'Charge now', 'Full']
-             and not (states('sensor.blue_thunder_charging') in ['stopped', 'complete']
-                      and states('climate.blue_thunder_climate') not in ['off', 'unknown', 'unavailable'])
              and (not has_value('sensor.wall_connector_vehicle')
                   or states('sensor.wall_connector_vehicle') == '5YJ3E7EB8MF815443') }}
 
@@ -298,7 +309,13 @@ automation:
                   continue_on_error: true
                   target:
                     entity_id: switch.blue_thunder_charge
-                - delay: "00:00:45"
+                - delay: "00:00:40"
+                - action: homeassistant.update_entity
+                  continue_on_error: true
+                  data:
+                    entity_id:
+                      - sensor.blue_thunder_charging
+                - delay: "00:00:05"
               until:
                 - condition: template
                   value_template: >-
@@ -524,10 +541,9 @@ automation:
                   entity_id:
                     - sensor.blue_thunder_charging
               - delay: "00:00:05"
-              - condition: template
-                value_template: >-
-                  {{ not (states('sensor.blue_thunder_charging') in ['stopped', 'complete']
-                          and states('climate.blue_thunder_climate') not in ['off', 'unknown', 'unavailable']) }}
+              - condition: state
+                entity_id: binary_sensor.car_heats_without_charging
+                state: "off"
                 note: Warming up the car also uses the charger, without charging the battery.
               - repeat:
                   sequence:
@@ -545,12 +561,19 @@ automation:
                           target:
                             entity_id: switch.blue_thunder_charger
                           note: The same command through the other Tesla integration.
-                    - delay: "00:00:35"
+                    - delay: "00:00:30"
+                    - action: homeassistant.update_entity
+                      continue_on_error: true
+                      data:
+                        entity_id:
+                          - sensor.blue_thunder_charging
+                    - delay: "00:00:05"
                   until:
                     - condition: template
                       value_template: >-
                         {{ (is_state('binary_sensor.car_is_charging', 'off')
-                            and not is_state('binary_sensor.tesla_wall_connector_contactor_closed', 'on'))
+                            and (is_state('binary_sensor.car_heats_without_charging', 'on')
+                                 or not is_state('binary_sensor.tesla_wall_connector_contactor_closed', 'on')))
                            or repeat.index >= 5 }}
               - if:
                   - condition: state

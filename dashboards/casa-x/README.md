@@ -22,3 +22,13 @@ The house as a live 3D model: dashboard `/casa-x`, one panel view with `custom:c
 - Remove: delete the dashboard and the resource.
 - Add `?debug=1` to the address to see frame rate and drawn colours in words: the kitchen tablet's own screenshots leave the 3D part black. Measured there on 27 Dec 2026: 48 fps.
 - Internet: purple is download, pink is upload. Source: port 5 (the internet port) of the UniFi router, `sensor.ucg_ultra_port_5_rx` and `_tx`. These need the bandwidth sensor option (`allow_bandwidth_sensors`) of the UniFi integration; the two sensors were switched on by hand, all others stay off.
+
+## Casa X Pro (`/casa-x-pro`)
+
+The version for a computer with a strong graphics chip (Dec 2026). Same lights, sensors, cards, replay and light show, because `casa-x-pro` extends the `casa-x` card; the light version does not load any of it.
+
+- `casa-x-pro-rooms.js` (resource `9e9a9d32e0b54a81880c3fa8cdf07b92`): room outlines, door openings, lamps, furniture, garden, street. New scans: change `PLAN`, `OPEN`, `LAMPS`, `BLOCK` and the furniture here, and `WINDOWS` at the top of `casa-x-pro.js`.
+- `casa-x-pro.js` (resource `806c70e7d5b647b8afed96ee835ccf09`): materials, light, sky, walking, tour, weather preview. Both need the line `static house` in `casa-x.js`.
+- Picture setting: `best` for desktop graphics cards, `smooth` for laptops such as the M1, chosen by the name of the chip; the Picture button switches and remembers it. Too slow: it lowers the resolution by itself. `?debug=1` shows the frame rate.
+- Based on scans, construction drawings and photos: rooms, windows, roof with dormers, panels, kitchen wall. Made up: attic, garden layout, neighbours, most furniture.
+- Update: change the file, send the same change as an edit to the resource, and compare its hash with `sha256sum`.

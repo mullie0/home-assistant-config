@@ -5,6 +5,7 @@
 # While it runs (or while binary_sensor.bathroom_shower_detected is on) the light
 # waits for 30 minutes without movement instead of 5.
 # Used by the automations "Bathroom turn light off" and "Light.Bathroom".
+# The automation below keeps other ways of switching on from landing on the dimmed level.
 
 timer:
   bathroom_someone_inside:
@@ -12,3 +13,28 @@ timer:
     icon: mdi:bathtub-outline
     duration: "01:00:00"
     restore: true
+
+automation:
+  - id: bathroom_light_not_stuck_dim
+    alias: Bathroom light – not stuck at the dimmed level
+    description: >-
+      The bulbs remember the 5 % they had just before going off. If a dashboard tap or
+      voice command switches them on without a level, use the level for the time of day.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: light.lights_bathroom_ceiling_helper
+        from: "off"
+        to: "on"
+        for: "00:00:01"
+    conditions:
+      - condition: numeric_state
+        entity_id: light.lights_bathroom_ceiling_helper
+        attribute: brightness
+        below: 14
+    actions:
+      - action: script.light_toggle_warm
+        data:
+          light: light.lights_bathroom_ceiling_helper
+          transition: 0.5
+          force_on: true

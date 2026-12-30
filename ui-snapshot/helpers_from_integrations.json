@@ -586,7 +586,7 @@
       "entry_id": "01KKJ1CDCGJ7RBFK5MPB68X7JG",
       "options": {
         "name": "Blue Thunder cheap charge hours next 12h",
-        "state": "{% set slots = state_attr('sensor.nord_pool_nl_prices', 'data') or [] %}\n{% set max_price = states('input_number.blue_thunder_max_charge_price') | float(999999) %}\n{% set now_ts = as_timestamp(now()) %}\n{% set end_ts = now_ts + 12 * 3600 %}\n{% set ns = namespace(count = 0) %}\n\n{% for slot in slots %}\n  {% set start_ts = as_timestamp(slot.start) %}\n  {% if now_ts <= start_ts < end_ts and (slot.price | float(999999)) <= max_price %}\n    {% set ns.count = ns.count + 1 %}\n  {% endif %}\n{% endfor %}\n\n{{ (ns.count / 4) | round(2) }}",
+        "state": "{% set slots = state_attr('sensor.power_price_import', 'data') or [] %}\n{% set max_price = states('input_number.blue_thunder_max_charge_price') | float(0) %}\n{% set now_ts = as_timestamp(now()) %}\n{% set end_ts = now_ts + 12 * 3600 %}\n{% set ns = namespace(count = 0) %}\n{% for slot in slots %}\n  {% set start_ts = as_timestamp(slot.start_time) %}\n  {% if now_ts <= start_ts < end_ts and (slot.price_per_kwh | float(999)) <= max_price %}\n    {% set ns.count = ns.count + 1 %}\n  {% endif %}\n{% endfor %}\n{{ (ns.count / 4) | round(2) }}",
         "template_type": "sensor"
       },
       "data": {},

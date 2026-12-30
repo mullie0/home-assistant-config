@@ -37,6 +37,8 @@ const WALLS = {
 // windows in plan metres: floor, x0, y0, x1, y1, and for a door its height. The street window of the living room and those behind curtains upstairs are assumed
 const WINDOWS = [[0, -2.8, 5.85, -1.3, 5.85], [0, 0, 5.85, 1.8, 5.85], [0, 3.14, -5.3, 3.14, -4], [0, 3.14, .8, 3.14, 2.2], [0, -1.65, -6.3, -1.1, -6.3], [0, .2, -6.3, 2.4, -6.3], [0, -2.5, -6.3, -1.72, -6.3, 2.15],
   [1, -1.7, -6.3, -.95, -6.3], [1, -.6, -6.3, 1.9, -6.3], [1, 3.14, -5.3, 3.14, -4.1], [1, -2.95, 2.8, -.85, 2.8], [1, .05, 2.8, 1.9, 2.8]];
+// Sonos per room: entity, spot in plan metres (x, y, height it stands on), size (x, y, height). The names of these entities in Home Assistant don't match their rooms. The exact spots are a guess
+const SONOS = { living: ['media_player.sonos_living', -.5, -4.3, .42, .13, 1.15, .1], kitchen: ['media_player.kitchen', 1.6, -.8, .96, .2, .2, .32], play: ['media_player.sonos_move', -1.6, .6, .9, .22, .22, .4], bath: ['media_player.bedroom', -.65, -4.6, .9, .2, .2, .32], bed: ['media_player.dining_room', -.2, -3.35, .5, .2, .2, .32] };
 // side by side: name, bounds in plan metres (x0, y0, x1, y1) and scale of each floor. Laid out like the floor plans: street at the top
 const TILES = [['Ground floor', -3.14, -6.3, 4.4, 5.85, 1], ['First floor', -3.14, -6.3, 3.14, 2.8, 1], ['Attic', -3.05, -6.2, 3.05, 2.75, 1], ['Outside', -5.3, 6, 7.6, 16.4, .62]];
 const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total', dhw: 'sensor.hp_power_dhw_heating', cool: 'sensor.hp_power_cooling', down: 'sensor.ucg_ultra_port_5_rx', up: 'sensor.ucg_ultra_port_5_tx',
@@ -82,6 +84,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;text-align:center;font-size:14px;text-shadow:0 1px 6px #000c;will-change:transform;transition:opacity .4s}
 .lab b{display:block;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}.lab.r{font-size:13px;font-weight:600}.lab.r b{display:inline;font-size:13px;font-weight:500;opacity:.8}
 .lab.f{font-size:17px;font-weight:650;white-space:nowrap}.side .lab.r{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;min-width:44px;padding:7px 9px;line-height:1.15;background:#0a1024b0;border-radius:12px;text-shadow:none}.side .lab.r b{display:block}.side [data-a=hp]{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;font-size:13px;line-height:1.15;padding:7px 9px;background:#0a1024b0;border-radius:12px;text-shadow:none}.side [data-a=hp] b{font-size:14px;white-space:nowrap}@media(max-width:600px){.side .lab.r{font-size:11px;padding:5px 6px;min-width:36px}.side .lab.r b{font-size:11px}.lab.f{font-size:14px}.side [data-a=hp],.side [data-a=hp] b{font-size:11px}}
+.lab.snd{pointer-events:auto;cursor:pointer;display:none;width:60px}.lab.snd.on{display:block}.lab.snd i{display:grid;place-items:center;height:60px;border-radius:12px;background:#3b2a66 center/cover;font:600 28px/1 system-ui;box-shadow:0 4px 18px #000a,0 0 22px #b388ff90;animation:beat 1s ease-in-out infinite}.lab.snd span,.lab.snd b{display:none}@keyframes beat{50%{transform:scale(1.07)}}@media(max-width:600px){.lab.snd{width:44px}.lab.snd i{height:44px;border-radius:9px}}.side .lab.snd{width:38px}.side .lab.snd i{height:38px;border-radius:9px;font-size:20px}@media(prefers-reduced-motion:reduce){.lab.snd i{animation:none}}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 0;display:flex;align-items:flex-start;gap:16px;pointer-events:none;text-shadow:0 1px 10px #0009}
 .top button{pointer-events:auto;width:48px;height:48px;border-radius:24px;background:#0a1024a8;display:grid;place-items:center;flex:none}
 .clock{font-size:44px;font-weight:650;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}.say{font-size:17px;margin-top:6px;max-width:34ch;min-height:1.3em}
@@ -297,6 +300,15 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     this.three.hpGlow = spr(3, '#ff7d5c', 0); this.three.hpGlow.position.set(-4, .9, 1.6); floors[0].add(this.three.hpGlow);
     const hh = this.three.hpHit = new T.Mesh(new T.BoxGeometry(1.1, 1.8, 1.8), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hh.position.set(...hpAt); hh.userData.k = 'hp'; floors[0].add(hh);
 
+    // Sonos: a speaker in its room, with rings of sound while it plays
+    this.three.sound = {};
+    for (const [k, [, x, y, up, w, d, h]] of Object.entries(SONOS)) {
+      const g = new T.Group(), dark = k === 'living' || k === 'play'; g.position.set(-x, up, -y); floors[ROOMS[k].f].add(g);
+      g.add(new T.Mesh(solid([box(w, h, d, 0, h / 2, 0, dark ? '#23262d' : '#f2f2f0'), box(w * 1.03, h * .8, d * .96, 0, h * .46, 0, dark ? '#343943' : '#cfd2d4'), ...(up > .45 && k !== 'kitchen' && k !== 'play' ? [box(.34, .05, .34, 0, -.03, 0, '#b98d5f')] : [])]), mat()));
+      const rings = [0, 1, 2].map(() => { const q = new T.Mesh(new T.RingGeometry(.93, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#c79bff', transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })); q.position.y = h; g.add(q); return q; });
+      const halo = spr(1.6, '#b388ff', .7); halo.position.y = h / 2; g.add(halo); this.three.sound[k] = { rings, halo };
+    }
+
     // battery, car, power line
     const things = new T.Group(); ground.add(things);
     things.add(new T.Mesh(solid([box(.9, .2, .9, 4.6, 0, 1.4, '#3c4452'), box(.9, .12, .9, 4.6, 2.55, 1.4, '#3c4452'), box(.16, 6.4, .16, 8.4, 3.2, 7.4, '#6b5240'), box(1.9, .12, .12, 8.4, 5.9, 7.4, '#6b5240'),
@@ -335,6 +347,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const add = (k, pos, f, room) => { const d = document.createElement('div'); d.className = 'lab' + (room ? ' r' : ''); d.append(document.createElement('span'), document.createElement('b')); L.append(d); this.lab[k] = { d, pos: new T.Vector3(...pos), f, room, t: '' }; };
     add('solar', [0, 4.3, 1.75], 'roof'); add('bat', [4.6, 3.5, 1.4]); add('grid', [8.4, 7.2, 7.4]); add('car', [-5.5, 2.4, 6.6]); add('hp', [-3.8, 2.2, 1.6], 0); Object.assign(this.lab.hp.d.dataset, { a: 'hp' }); add('wan', [5.4, .6, 11.4]); add('house', [-1, -1.5, 7.6]);
     for (const [k, r] of Object.entries(ROOMS)) { const [a, b, c, d] = r.b; add('r_' + k, r.at ? [-r.at[0], .9, -r.at[1]] : [(a + c) / 2, .9, (b + d) / 2], r.f, 1); Object.assign(this.lab['r_' + k].d.dataset, { a: 'room', v: k }); }
+    for (const [k, [, x, y, up, , , h]] of Object.entries(SONOS)) { add('s_' + k, [-x, up + h + .15, -y], ROOMS[k].f); const l = this.lab['s_' + k]; l.snd = k; l.d.classList.add('snd'); Object.assign(l.d.dataset, { a: 'room', v: k }); l.d.append(document.createElement('i')); }
     TILES.forEach(([n, x0, y0, x1], i) => { add('f_' + i, [-(x0 + x1) / 2, i < 2 ? 2.8 : .4, -y0 + .7], i); const l = this.lab['f_' + i]; l.tile = 1; l.d.classList.add('f'); l.d.firstChild.textContent = n; });
   }
   controls(el) {
@@ -370,8 +383,15 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const s = r.l.map(i => this._h.states[i]), use = s.filter(x => !bad(x)), on = use.some(x => x.state === 'on'), color = use.some(x => (x.attributes.supported_color_modes || []).some(m => ['xy', 'hs', 'rgb'].includes(m)));
     const rows = use.length ? [[['toggle', k, on ? 'Turn off' : 'Turn on', 'go'], ['close', '', 'Close']]] : [[['close', '', 'Close']]];
     if (use.length && color) rows.push(Object.entries(SWATCH).map(([n, c]) => ['color', k + '|' + n, n, 'sw', `rgb(${c})`]));
-    this.card(r.n, use.length ? `This is the real light. It is ${on ? 'on' : 'off'} now.` : !r.l.length ? 'Casa X knows no light here yet.' : 'The light here is not reachable now.', rows);
+    let music = '';
+    if (SONOS[k]) {
+      const m = this._h.states[SONOS[k][0]], a = m?.attributes || {}, play = m?.state === 'playing', what = a.media_title ? `${a.media_title}${a.media_artist ? ' by ' + a.media_artist : ''}` : 'something';
+      music = bad(m) ? ' The Sonos is not reachable now.' : play ? ` The Sonos plays ${what}.` : m.state === 'paused' && a.media_title ? ` The Sonos is paused at ${what}.` : ' The Sonos is quiet.';
+      if (play || m?.state === 'paused') rows.push([['music', k, play ? 'Pause music' : 'Play music'], ...(play ? [['vol', k + '|-1', 'Quieter'], ['vol', k + '|1', 'Louder']] : [])]);
+    }
+    this.card(r.n, (use.length ? `This is the real light. It is ${on ? 'on' : 'off'} now.` : !r.l.length ? 'Casa X knows no light here yet.' : 'The light here is not reachable now.') + music, rows);
   }
+  tune(k) { const s = this.T == null && SONOS[k] && this._h.states[SONOS[k][0]]; return s && s.state === 'playing' ? s : null; }
   hpDoes(w) { return !(w.hp > 60) ? 'Standby' : w.dhw > 60 ? 'Hot water' : w.cool > 60 ? 'Cooling' : 'Heating'; }
   heat() {
     this.sel = null; if (this.T != null) this.leaveReplay();
@@ -384,6 +404,8 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     if (a === 'exit') { this.stopShow = true; if (history.length > 1) history.back(); else { history.pushState(null, '', '/'); window.dispatchEvent(new Event('location-changed')); } }
     if (a === 'close') this.close();
     if (a === 'room') this.room(v); if (a === 'hp') this.heat();
+    if (a === 'music') { const id = SONOS[v][0], p = this._h.states[id]?.state === 'playing'; this.close(); await this.call('media_player', p ? 'media_pause' : 'media_play', { entity_id: id }); }
+    if (a === 'vol') { const [k, d] = v.split('|'), id = SONOS[k][0], now = this._h.states[id]?.attributes.volume_level; if (now != null) await this.call('media_player', 'volume_set', { entity_id: id, volume_level: Math.round(clamp(now + d * .04) * 100) / 100 }); }
     if (a === 'open' || a === 'side') {
       const open = a === 'open' && !this.eTo, side = a === 'side' && !this.sTo; this.eTo = +open; this.sTo = +side; this.touch = 0; this.pan = [0, 0]; this.zoom = 1; this.close();
       const b = this.$('[data-a=open]'), c = this.$('[data-a=side]'); b.textContent = open ? 'Close the house' : 'Open the house'; c.textContent = side ? 'Back to the house' : 'Floors side by side'; b.classList.toggle('on', open); c.classList.toggle('on', side); this.$('.app').classList.toggle('side', side);
@@ -425,7 +447,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       if (a[id] === b[id] || a[id]?.state === b[id].state && !id.startsWith('light.')) continue;
       this.sig++;
       const e = this._h.entities?.[id], ar = e?.area_id || this._h.devices?.[e?.device_id]?.area_id;
-      const k = Object.keys(ROOMS).find(q => ROOMS[q].l.includes(id)) || Object.keys(ROOMS).find(q => ROOMS[q].a?.includes(ar)) || (/heat_pump|hp_|marstek|venus|wtw/.test(id) ? 'tech' : /opendtu|solar|roof_|inverter/.test(id) ? 'roof' : null);
+      const k = Object.keys(ROOMS).find(q => ROOMS[q].l.includes(id) || SONOS[q]?.[0] === id) || Object.keys(ROOMS).find(q => ROOMS[q].a?.includes(ar)) || (/heat_pump|hp_|marstek|venus|wtw/.test(id) ? 'tech' : /opendtu|solar|roof_|inverter/.test(id) ? 'roof' : null);
       if (!k || this.T != null) continue;
       if (this.three.sparks.length < 170) this.three.sparks.push({ k, t: 0, x: Math.random() - .5, z: Math.random() - .5 });
       if (id.startsWith('light.')) this.three.rooms[k].pulse = 1;
@@ -481,6 +503,10 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       q.hit.material.color.setRGB(...q.cur); q.hit.material.opacity = r.out ? 0 : m * .1; q.hit.visible = true;
     }
 
+    for (const k in X.sound) {
+      const q = X.sound[k], p = this.tune(k), v = p ? .5 + .5 * (p.attributes.volume_level ?? .3) : 0; q.halo.visible = !!p; q.halo.scale.setScalar(1.5 + .35 * Math.sin(age * 6.28));
+      q.rings.forEach((m, i) => { const t = (age * .5 + i / 3) % 1; m.visible = !!p; m.scale.setScalar(.25 + t * 1.5); m.material.opacity = (1 - t) * v; });
+    }
     // energy. Battery power: + charges, - gives back. Net power: + from the grid, - to the grid
     const w = Object.fromEntries(Object.keys(P).map(k => [k, this.num(P[k])])); w.house = w.net == null ? null : Math.max(0, w.net + (w.solar || 0) - (w.bat || 0));
     const each = (w.solar || 0) / 14, sum = (a, b, n) => a == null && b == null ? each * n : (a || 0) + (b || 0);
@@ -524,13 +550,17 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const full = { solar: ['Sun', w.solar], bat: ['Battery', w.soc], grid: [w.net > 0 ? 'From the grid' : 'To the grid', w.net], car: ['Car', w.carsoc], hp: ['Heat pump', w.hp], house: ['House uses', w.house], wan: ['Internet', w.down == null ? null : `↓ ${mbit(X.flows.find(f => f.key === 'down').w)}  ↑ ${mbit(X.flows.find(f => f.key === 'up').w)} Mbit/s`] };
     for (const [k, L] of Object.entries(this.lab)) {
       if (k === 'house') L.pos.set(Math.sin(this.ya) * 7, -1.5, Math.cos(this.ya) * 9); // always at the feet of the house
-      const v = this._v.copy(L.pos), side = this.s > .9 ? (this.s - .9) * 10 : 0; let o = L.tile ? side : L.room ? vis : k === 'hp' ? vis : vis * (1 - clamp(this.s * 5));
+      if (L.snd) { // the album cover floats above the speaker. In a group only the leading speaker shows it
+        const p = this.tune(L.snd), on = !!p && !(p.attributes.group_members?.length > 1 && p.attributes.group_members[0] !== SONOS[L.snd][0]); if (L.on !== on) { L.on = on; L.d.classList.toggle('on', on); } if (!on) continue;
+        const pic = p.attributes.entity_picture || '', el = L.d.lastChild; if (L.pic !== pic) { L.pic = pic; el.textContent = pic ? '' : '♪'; el.style.backgroundImage = pic ? `url("${(this._h.hassUrl ? this._h.hassUrl(pic) : pic).replace(/["\\\n]/g, encodeURIComponent)}")` : ''; }
+      }
+      const v = this._v.copy(L.pos), side = this.s > .9 ? (this.s - .9) * 10 : 0; let o = L.tile ? side : L.room || L.snd ? vis : k === 'hp' ? vis : vis * (1 - clamp(this.s * 5));
       if (['bat', 'grid', 'car', 'wan', 'hp'].includes(k) && !(k === 'hp' && side)) o *= clamp(2.4 + 3 * (v.x * Math.sin(this.ya) + v.z * Math.cos(this.ya)) / Math.hypot(v.x, v.z)); // hidden behind the house
       if (L.f === 'roof') v.y += X.roof.position.y; else if (typeof L.f === 'number') v.multiplyScalar(X.floors[L.f].scale.x).add(X.floors[L.f].position);
       if (L.room) o *= Math.max(side, clamp(this.e * 2 - 1) * (this.W < 600 && !ROOMS[k.slice(2)].t ? 0 : 1));
       v.project(X.cam); L.d.style.opacity = v.z > 1 ? 0 : o;
-      if (o > .01) L.d.style.transform = `translate(${(k === 'wan' ? clamp((v.x + 1) / 2 * this.W, 85, this.W - 85) : (v.x + 1) / 2 * this.W).toFixed(1)}px,${((1 - v.y) / 2 * this.Hh + (k === 'wan' && this.W < 600 ? 46 : 0)).toFixed(1)}px) translate(-50%,-50%)`;
-      if (L.tile || now - (L.at || 0) < 400) continue; L.at = now;
+      if (o > .01) L.d.style.transform = `translate(${(k === 'wan' ? clamp((v.x + 1) / 2 * this.W, 85, this.W - 85) : (v.x + 1) / 2 * this.W).toFixed(1)}px,${((1 - v.y) / 2 * this.Hh + (k === 'wan' && this.W < 600 ? 46 : 0)).toFixed(1)}px) translate(-50%,${L.snd ? -100 : -50}%)`;
+      if (L.tile || L.snd || now - (L.at || 0) < 400) continue; L.at = now;
       if (L.room) { const r = ROOMS[k.slice(2)], s = this.T == null && r.t ? this._h.states[r.t] : null, t = s && !bad(s) ? parseFloat(r.t.startsWith('climate') ? s.attributes.current_temperature : s.state) : NaN; set(L.d.firstChild, r.n); set(L.d.lastChild, isNaN(t) ? '' : ` ${t.toFixed(1)}°`); }
       else { const [n, x] = full[k]; set(L.d.firstChild, n); set(L.d.lastChild, x == null ? '–' : k === 'wan' ? x : k === 'bat' || k === 'car' ? Math.round(x) + '%' : watts(x)); }
     }

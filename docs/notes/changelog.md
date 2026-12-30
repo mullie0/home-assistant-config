@@ -2,6 +2,7 @@
 
 Short log of changes to Home Assistant and to these notes. Newest first.
 
+- 2026-12-30: Bathroom light: ignores the wall switch for 5 s after movement turned it on; dims to 5 % for a minute before going off; stays on up to 30 min without movement when a shower is detected or after someone waved at the dimmed light (new `timer.bathroom_someone_inside` in `packages/bathroom_light.yaml`); normal wait 3 -> 5 min. Replayed on 26-30 Dec: about 40 times dark with someone inside becomes about 7 short dims.
 - 2026-12-28: Dishwasher cheap start: the machine refused `home_connect.start_selected_program` while waiting on a delayed start; now changes `number.dishwasher_start_in_relative` instead.
 - 2026-12-27: New `packages/dishwasher_cheap_start.yaml`: a delayed start of the dishwasher moves to the cheapest stretch of the night (from 23:00, done by `input_datetime.dishwasher_ready_by`), over the whole programme.
 - 2026-12-27: Disco Mode no longer waits for the three IKEA table spots (Matter): they run in the new `script.disco_table_spots` and skip a beat when slow. In a live run they froze all disco lights, once for about 15 s; Zigbee2MQTT itself logged no errors with three firmware updates running alongside. New automation "Family board: disco screen" keeps the kitchen tablet's screen on during the disco.

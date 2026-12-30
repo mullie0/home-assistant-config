@@ -1,0 +1,14 @@
+# Bathroom light: remember that someone is still in the bath or shower.
+#
+# The motion sensor can't see into the shower or the bath. When the light dims
+# because nothing moves and someone waves within two minutes, this timer starts.
+# While it runs (or while binary_sensor.bathroom_shower_detected is on) the light
+# waits for 30 minutes without movement instead of 5.
+# Used by the automations "Bathroom turn light off" and "Light.Bathroom".
+
+timer:
+  bathroom_someone_inside:
+    name: Someone in the bath or shower
+    icon: mdi:bathtub-outline
+    duration: "01:00:00"
+    restore: true

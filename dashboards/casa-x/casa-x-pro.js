@@ -61,7 +61,7 @@ float sn=white*smoothstep(.25,.6,up+.5*(n2(vW.xz*3.)-.5));diffuseColor.rgb=mix(d
 #endif`],
   ['#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 #ifdef OUTSIDE
-roughnessFactor=mix(mix(roughnessFactor,roughnessFactor*.55,wet),.03,pud);
+roughnessFactor=mix(mix(roughnessFactor,roughnessFactor*mix(.88,.5,smoothstep(.3,.8,gN.y)),wet),.03,pud);
 #endif`],
   ['#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 #ifdef WETTABLE
@@ -74,7 +74,7 @@ if(q.y>.12){vec2 u=vec2(-q.x,q.z)/(q.y*2.7475);if(max(abs(u.x),abs(u.y))<.96){fl
 sh=(texture(atlas,vec3(b+vec2(-.7,-.4)*r,z))+texture(atlas,vec3(b+vec2(.4,-.7)*r,z))+texture(atlas,vec3(b+vec2(.7,.4)*r,z))+texture(atlas,vec3(b+vec2(-.4,.7)*r,z)))*.25;}}
 directLight.direction=normalize((viewMatrix*vec4(l,0.)).xyz);directLight.color=C*cone*sh/(d2+.12);directLight.visible=true;RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}
 for(int i=0;i<NW;i++){vec4 Q=winP[i];if(Q.w<.01)continue;vec3 q=Q.xyz-vL;float d2=dot(q,q);vec3 l=q*inversesqrt(d2);irradiance+=winC[i]*Q.w*max(dot(-l,winN[i]),0.)*max(dot(wN,l)*.85+.15,0.)/(d2+Q.w*.5);}
-irradiance+=amb*(.82+.18*wN.y);}`],
+irradiance+=amb*mix(vec3(1.1,.95,.8),vec3(.93,1.,1.05),wN.y*.5+.5)*(.86+.14*wN.y);}`],
   ['#include <lights_fragment_end>', `#include <lights_fragment_end>
 #ifdef MIRROR
 if(rOn>.01&&gN.y>.9&&abs(vW.y-rY)<.1){vec4 c=rM*vec4(vW,1.);vec3 w=inverseTransformDirection(normal,viewMatrix);float k=rOn*smoothstep(.75,.45,material.roughness);if(k>.01){vec3 R=textureLod(rT,c.xy/c.w+w.xz*.06,material.roughness*7.).rgb;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,R*EnvironmentBRDF(geometryNormal,geometryViewDir,material.specularColor,material.specularF90,material.roughness),k);}}
@@ -120,7 +120,7 @@ const QUAL = { // best: for a card like the GeForce 5070 Ti. smooth: for a lapto
 class CasaXPro extends Base {
   build() {
     super.build(); this.view = 'house'; this.look = {}; this.keys = new Set(); this.w = 0;
-    const st = document.createElement('style'); st.textContent = `.walk .labs .lab,.film .labs .lab{display:none}.walk .labs .snd.here{display:block}.film .top,.film .bar{opacity:0}.film:hover .bar{opacity:1}.top{background:none}.top,.bar{transition:opacity .5s}.still .bar,.still .sig{opacity:0}.still{cursor:none}.hint{font-size:15px;background:#0a1024b0;padding:10px 18px;border-radius:20px;display:none}.walk .hint{display:block}.btns button{min-height:44px;padding:0 17px;font-size:15px}.card .rw .pick{background:#ffc56b;color:#2b1700}`; this.shadowRoot.append(st);
+    const st = document.createElement('style'); st.textContent = `.walk .labs .lab,.film .labs .lab{display:none}.walk .labs .snd.here{display:block}.film .top,.film .bar{opacity:0}.film:hover .bar{opacity:1}.top{background:none}.top,.bar{transition:opacity .5s}.still .bar,.still .sig{opacity:0}.still{cursor:none}.hint{font-size:15px;background:#0a1024b0;padding:10px 18px;border-radius:20px;display:none}.walk .hint{display:block}.walk [data-a=open],.walk [data-a=side],.walk [data-a=play],.walk [data-a=show],.walk [data-a=q],.walk [data-a=replay]{display:none}.btns button{min-height:44px;padding:0 17px;font-size:15px}.card .rw .pick{background:#ffc56b;color:#2b1700}`; this.shadowRoot.append(st);
     const b = this.$('.btns'), mk = (a, t) => { const q = document.createElement('button'); q.dataset.a = a; q.textContent = t; return q; }; b.prepend(mk('walk', 'Walk inside'), mk('tour', 'Take the tour')); b.append(mk('look', 'Sun and weather'), mk('full', 'Full screen'), mk('q', ''));
     this.$('.app').addEventListener('pointermove', e => { if (Math.hypot(e.movementX, e.movementY) > 1) this.moved = performance.now(); });
     const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'Walk with W A S D or the arrow keys, drag to look around, hold Shift to go faster. Click for the lights of the room you are in.'; this.$('.bar').insertBefore(h, b);
@@ -386,19 +386,19 @@ class CasaXPro extends Base {
     const out = ease(clamp(this.s * 1.6)), dn = 1 - ease(clamp(this.s * 1.6 - .6)), lay = this.spots(), open = Math.max(this.e, out), cut = open < .02 ? 99 : mix(3, 1.12, ease(clamp(open * 1.4)));
     X.floors.forEach((f, i) => { const n = i % 3; f.scale.setScalar(1 + (TILES[i][5] - 1) * out); f.position.set(-lay.at[i][0] * out, (n * UP[0] + n * 3.1 * this.e) * dn, -lay.at[i][1] * out); if (i < 3) X.cuts[i].value = cut; });
     X.roof.position.y = 5.76 + 8.2 * this.e + 45 * S; X.ground.position.y = -70 * S; X.roof.visible = X.ground.visible = S < .8; const core = v3.set(0, 2.6 + 2.6 * this.e, 1.2).clone();
-    const sun = X.sunL; sun.color.copy(U.sunC.value); sun.intensity = 9 * clamp(el * 9 + .15); sun.target.position.set(0, 0, -2); sun.position.copy(el > -.02 ? dir : v3.set(.4, .8, .4)).multiplyScalar(60).add(sun.target.position);
+    const sun = X.sunL; sun.color.copy(U.sunC.value); sun.intensity = 9 * clamp(el * 9 + .15); if (el < -.05) { sun.color.set('#8ea9e0'); sun.intensity = 1.1 * (1 - c * .72) * low; } sun.target.position.set(0, 0, -2); sun.position.copy(el > -.02 ? dir : v3.set(.4, .8, .4)).multiplyScalar(60).add(sun.target.position);
     const sk = [az * 300 | 0, el * 300 | 0, this.e.toFixed(3), this.s.toFixed(3), month, this.doorK].join(); if (sk !== this.shK && now - (this.shAt || 0) > 60) { this.shK = sk; this.shAt = now; X.renderer.shadowMap.needsUpdate = true; }
 
     // lamps in their real colour and brightness
     const lc = this.lampCol ||= {}, zl = {}; for (const id in X.glows) { const o = lc[id] ||= [0, 0, 0], k = soon(6); (id === 'street' || id === 'homes' ? (id === 'homes' ? [.13, .13, .13] : [1.1, .72, .4]).map(v => v * clamp(1.4 - day * 2.4)) : this.lampOf(id)).forEach((v, i) => o[i] += (v - o[i]) * k); X.glows[id].color.setRGB(...o).multiplyScalar(7); if (Math.max(...o) < .02) X.glows[id].color.setScalar(.06 + day * .2); }
-    const sl = _d.copy(U.b.value).lerp(U.a.value, .35); for (const [z, Z] of Object.entries(X.zones)) {
+    const sl = _d.copy(U.b.value).lerp(U.a.value, .35); { const g = (sl.r + sl.g + sl.b) / 3; sl.setRGB(mix(sl.r, g * 1.12, .78), mix(sl.g, g * 1.02, .78), mix(sl.b, g * .92, .78)); } for (const [z, Z] of Object.entries(X.zones)) {
       const sum = [0, 0, 0], ot = z === 'out'; Z.L.forEach((l, i) => { const q = lc[l[1]], n = Z.L.filter(o => o[1] === l[1]).length, k = l[1] === 'street' ? 55 : (ot ? 9 : l[5] === 's' ? 9 : 7) / n ** .62; Z.u.lampC.value[i].set(...q).multiplyScalar(k); q.forEach((v, j) => sum[j] += v * k); }); const b = zl[z] = sum.map(v => v / Z.area * .6);
       if (ot) continue; let wa = 0; Z.W.forEach((w, i) => { Z.u.winC.value[i].set(sl.r, sl.g, sl.b).multiplyScalar(1.5 * (1 + sunny * day * .8)); wa += w.area; }); const f = clamp(wa / Z.area * 1.6, .03, .5) * (z === 'office' || z === 'tech' ? 2 : 1), lift = open * (.32 + .5 * day), am = Z.u.amb.value.set(sl.r * f + b[0] + lift * .8, sl.g * f + b[1] + lift * .86, sl.b * f + b[2] + lift), e = clamp((am.x + am.y + am.z) * .5, .015, 1.2); for (const m of Z.mats) m.envMapIntensity = e; Z.lum = (am.x + am.y + am.z) / 3;
     }
-    { const Z = X.zones.out; Z.W.forEach((w, i) => Z.u.winC.value[i].set(...(w.k ? zl[zoneOf(w.k)] : [0, 0, 0])).multiplyScalar(1.5 * low * (1 - open))); Z.u.amb.value.setScalar(flash * 1.2 + open * .12); for (const m of Z.mats) m.envMapIntensity = .85 + S * 1.2 + night * .5; }
+    { const Z = X.zones.out; Z.W.forEach((w, i) => Z.u.winC.value[i].set(...(w.k ? zl[zoneOf(w.k)] : [0, 0, 0])).multiplyScalar(1.5 * low * (1 - open))); const mo = night * low * (1 - open * .5); Z.u.amb.value.set(.05 * mo, .065 * mo, .1 * mo).addScalar(flash * 1.2 + open * .12); for (const m of Z.mats) m.envMapIntensity = .85 + S * 1.2 + night * 1.5; }
     for (const k in ROOMS) { const q = X.rooms[k], h = (q.pulse *= Math.exp(-dt * 1.6)) * .5 + (this.sel === k && !walk ? .14 : 0); if (q.mesh && !ZONE[k]) for (const m of q.mesh) m.material.hiU.value.set(h, h * .75, h * .4); }
     for (const d of X.swing) { d.v = (d.v || 0) + ((walk && X.cam.position.distanceTo(d.at) < 2.6 ? 1 : 0) - (d.v || 0)) * soon(3.5); if (d.slide) d.g.position.set(d.home.x + d.slide[0] * d.v * .95, d.home.y, d.home.z + d.slide[1] * d.v * .95); else { d.g.rotation.y = mix(d.from, d.to, d.v); this.doorK = d.v.toFixed(2); } }
-    for (const k in X.sound) { const q = X.sound[k], p = this.tune(k), v = p ? .5 + .5 * (p.attributes.volume_level ?? .3) : 0; q.halo.visible = !!p; q.rings.forEach((m, i) => { const t = (age * .5 + i / 3) % 1; m.visible = !!p; m.scale.setScalar(.2 + t * 1.2); m.material.opacity = (1 - t) * v; }); }
+    for (const k in X.sound) { const q = X.sound[k], p = this.tune(k), v = p ? .5 + .5 * (p.attributes.volume_level ?? .3) : 0; q.halo.visible = !!p; q.rings.forEach((m, i) => { const t = (age * .5 + i / 3) % 1; m.visible = !!p; m.scale.setScalar((.2 + t * 1.2) * (walk ? .45 : 1)); m.material.opacity = (1 - t) * v * (walk ? .3 : 1); }); }
 
     // energy. Battery power: + charges, - gives back. Net power: + from the grid, - to the grid
     const w = Object.fromEntries(Object.keys(P).map(k => [k, this.num(P[k])])), each = (w.solar || 0) / 14, sum = (a, b, n) => a == null && b == null ? each * n : (a || 0) + (b || 0), minus = v => v == null ? null : -v, hot = (w.hp || 0) > 60, run = clamp((w.hp || 0) / 3000); w.house = w.net == null ? null : Math.max(0, w.net + (w.solar || 0) - (w.bat || 0));

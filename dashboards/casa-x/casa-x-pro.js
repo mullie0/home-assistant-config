@@ -7,20 +7,20 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x < 
 const PI = Math.PI, UP = [2.93, 2.6, 2.45, 2.2], FRONT = 6, PATIO = 1, zoneOf = k => ZONE[k] || k; // UP: floor to floor, then each ceiling height. FRONT, PATIO: the WINDOWS that are doors
 
 // ---------- textures: drawn here, so there is nothing to download ----------
-const noise = (x, y, n) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), h = (p, q) => hash(((p % n) + n) % n, ((q % n) + n) % n); return mix(mix(h(i, j), h(i + 1, j), a), mix(h(i, j + 1), h(i + 1, j + 1), a), b); };
-const fbm = (x, y, n, o = 4) => { let s = 0, k = .5, w = 0; for (let i = 0; i < o; i++) { s += k * noise(x, y, n); w += k; x *= 2; y *= 2; n *= 2; k /= 2; } return s / w; };
+const noise = (x, y, n, m = n) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), h = (p, q) => hash(((p % n) + n) % n, ((q % m) + m) % m); return mix(mix(h(i, j), h(i + 1, j), a), mix(h(i, j + 1), h(i + 1, j + 1), a), b); };
+const fbm = (x, y, n, o = 4, m = n) => { let s = 0, k = .5, w = 0; for (let i = 0; i < o; i++) { s += k * noise(x, y, n, m); w += k; x *= 2; y *= 2; n *= 2; m *= 2; k /= 2; } return s / w; };
 const groove = (t, w) => step(0, w, Math.min(t, 1 - t)), course = (u, v, nx, ny, g, off = .5) => { const y = v * ny, j = Math.floor(y), x = u * nx + (j % 2) * off, i = Math.floor(x); return [Math.min(groove(x - i, g * nx), groove(y - j, g * ny)), hash((i + nx) % nx + 3, j + 7)]; };
 // S: metres per tile, r: roughness, n: how deep the relief is, m: metal, f(u, v) gives [height, shade]
 const KIND = {
-  plaster: { S: 1.5, r: .92, n: .5, f: (u, v) => { const h = fbm(u * 24, v * 24, 24, 3); return [h, .95 + h * .05]; } },
+  plaster: { S: 1.5, r: .92, n: .05, f: (u, v) => { const h = fbm(u * 110, v * 110, 110, 2); return [h, .96 + h * .04]; } },
   wood: { S: 1.6, r: .36, n: .9, refl: 1, f: (u, v) => { const j = Math.floor(v * 9), x = u + hash(j, 5), i = Math.floor(x), e = Math.min(groove(v * 9 - j, .025), groove(x - i, .0025)), t = hash(j, i % 1 + 2), g = fbm(u * 4 + t * 9, v * 90, 1e4), k = fbm(u * 3 + t * 5, v * 14, 1e4, 3); return [e * .7 + g * .3, (.66 + .3 * t) * (.74 + .3 * g + .2 * k) * (.35 + .65 * e)]; } },
-  timber: { S: 1.2, r: .5, n: .5, f: (u, v) => { const g = fbm(u * 3, v * 60, 1e4), k = fbm(u * 2 + 4, v * 8, 1e4, 3); return [g, .66 + .3 * g + .22 * k]; } },
-  brick: { S: 1.76, r: .9, n: 2.2, f: (u, v) => { const [e, t] = course(u, v, 8, 28, .006), g = fbm(u * 48, v * 48, 48, 3); return [e * .75 + g * .25, e < .5 ? .95 + g * .05 : .62 + .22 * t + .2 * g]; } },
+  timber: { S: 1.2, r: .5, n: .5, f: (u, v) => { const g = fbm(u * 3, v * 60, 3, 4, 60), k = fbm(u * 2, v * 8, 2, 3, 8); return [g, .74 + .2 * g + .16 * k]; } },
+  brick: { S: 1.76, r: .9, n: 2.2, f: (u, v) => { const [e, t] = course(u, v, 8, 28, .006), g = fbm(u * 48, v * 48, 48, 3); return [e * .75 + g * .25, e < .5 ? .88 + g * .08 : .66 + .13 * t + .2 * g]; } },
   roof: { S: 1.2, r: .62, n: 3.2, f: (u, v) => { const y = v * 4, j = Math.floor(y), x = u * 5, i = Math.floor(x), w = .5 + .5 * Math.sin((x - i) * 2 * PI), g = fbm(u * 30, v * 30, 30, 3); return [w * .6 + (1 - y + j) * .4, (.55 + .35 * w) * (.75 + .3 * hash(i % 5, j)) * (.85 + .25 * g) * (.6 + .4 * step(0, .12, 1 - y + j))]; } },
   tile: { S: 1.2, r: .16, n: .8, refl: 1, f: (u, v) => { const [e, t] = course(u, v, 4, 4, .004, 0), g = fbm(u * 10, v * 10, 10); return [e, (.62 + .38 * e) * (.9 + .05 * t + .1 * g)]; } },
-  stone: { S: 1, r: .22, n: .2, f: (u, v) => { const g = fbm(u * 90, v * 90, 90, 2), k = fbm(u * 6, v * 6, 6); return [g, .55 + .3 * g + .3 * k]; } },
-  fabric: { S: .22, r: .95, n: .6, f: (u, v) => { const a = Math.sin(u * 2 * PI * 40), b = Math.sin(v * 2 * PI * 40), g = fbm(u * 8, v * 8, 8, 3); return [.5 + .25 * a * b + .3 * g, .8 + .07 * a * b + .18 * g]; } },
-  grass: { S: 3, r: .97, n: 1.6, f: (u, v) => { const g = fbm(u * 60, v * 60, 60, 3), k = fbm(u * 6, v * 6, 6, 3); return [g, .5 + .4 * g + .3 * k]; } },
+  stone: { S: 1, r: .22, n: .03, f: (u, v) => { const g = fbm(u * 90, v * 90, 90, 2), k = fbm(u * 6, v * 6, 6); return [g, .55 + .3 * g + .3 * k]; } },
+  fabric: { S: .4, r: .95, n: .35, f: (u, v) => { const a = Math.sin(u * 2 * PI * 80), b = Math.sin(v * 2 * PI * 80), g = fbm(u * 90, v * 90, 90, 2); return [.5 + .25 * a * b + .3 * g, .86 + .08 * a * b + .08 * g]; } },
+  grass: { S: 3, r: 1.9, n: 1.6, f: (u, v) => { const g = fbm(u * 60, v * 60, 60, 3), k = fbm(u * 6, v * 6, 6, 3); return [g, .5 + .4 * g + .3 * k]; } },
   pave: { S: 1.6, r: .8, n: 1.8, wet: 1, f: (u, v) => { const [e, t] = course(u, v, 8, 16, .005), g = fbm(u * 40, v * 40, 40, 3); return [e * .8 + g * .2, (.45 + .55 * e) * (.66 + .26 * t + .2 * g)]; } },
   asphalt: { S: 2, r: .88, n: 1.2, wet: 1, f: (u, v) => { const g = fbm(u * 120, v * 120, 120, 2), k = fbm(u * 5, v * 5, 5, 3); return [g, .6 + .35 * g + .15 * k]; } },
   board: { S: 1.12, r: .7, n: 1.8, wet: 1, f: (u, v) => { const j = Math.floor(v * 8), e = groove(v * 8 - j, .045), g = fbm(u * 4 + j, v * 80, 1e4); return [e * .8 + g * .2, (.3 + .7 * e) * (.62 + .3 * g + .16 * hash(j, 1))]; } },
@@ -50,7 +50,11 @@ float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
 vec2 drops(vec2 p){vec2 r=vec2(0.);for(int k=0;k<3;k++){float fk=float(k);vec2 q=p*(2.2+fk*.7)+fk*7.3,i=floor(q);float t=fract(time*(.9+.2*fk)+h2(i+fk));vec2 c=q-i-.5-(vec2(h2(i+3.),h2(i+9.))-.5)*.5;float d=length(c);r+=c/max(d,.01)*sin((d-t*.5)*60.)*smoothstep(.08,0.,abs(d-t*.5))*(1.-t);}return r;}
 #include <common>`],
-  ['#include <clipping_planes_fragment>', 'if(vCut>cut)discard;vec3 gN=inverseTransformDirection(normalize(vNormal),viewMatrix);float pud=0.;'],
+  ['#include <clipping_planes_fragment>', `if(vCut>cut)discard;
+#ifdef ATTIC
+if(vL.y>3.05-abs(vL.z-1.75)*.71)discard;
+#endif
+vec3 gN=inverseTransformDirection(normalize(vNormal),viewMatrix);float pud=0.;`],
   ['#include <color_fragment>', `#include <color_fragment>
 #ifdef OUTSIDE
 {float up=smoothstep(.35,.8,gN.y);diffuseColor.rgb*=1.-.38*wet*(.35+.65*up);
@@ -70,11 +74,11 @@ if(pud>.01){vec2 rp=drops(vW.xz)*.25;normal=normalize(mix(normal,(viewMatrix*vec
   ['#include <lights_fragment_begin>', `#include <lights_fragment_begin>
 {vec3 wN=inverseTransformDirection(normal,viewMatrix);
 for(int i=0;i<NL;i++){vec3 C=lampC[i];if(C.r+C.g+C.b<.003)continue;vec4 Q=lampP[i];vec3 q=Q.xyz-vL;float d2=dot(q,q);vec3 l=q*inversesqrt(d2);float sh=1.,tile=abs(Q.w)-1.,cone=Q.w>0.?.05+1.2*smoothstep(.1,.95,l.y):1.;
-if(q.y>.12){vec2 u=vec2(-q.x,q.z)/(q.y*2.7475);if(max(abs(u.x),abs(u.y))<.96){float z=.5+.5*(1.01258-.201258/max(q.y-.025,.1));vec2 b=(u*.5+.5+vec2(mod(tile,8.),floor(tile/8.)))/vec2(8.,6.);float r=.0004;
+if(q.y>.12){q-=gN*.03;vec2 u=vec2(-q.x,q.z)/(q.y*2.7475);if(max(abs(u.x),abs(u.y))<.96){float z=.5+.5*(1.01258-.201258/max(q.y-.025,.1));vec2 b=(u*.5+.5+vec2(mod(tile,8.),floor(tile/8.)))/vec2(8.,6.);float r=.0004;
 sh=(texture(atlas,vec3(b+vec2(-.7,-.4)*r,z))+texture(atlas,vec3(b+vec2(.4,-.7)*r,z))+texture(atlas,vec3(b+vec2(.7,.4)*r,z))+texture(atlas,vec3(b+vec2(-.4,.7)*r,z)))*.25;}}
 directLight.direction=normalize((viewMatrix*vec4(l,0.)).xyz);directLight.color=C*cone*sh/(d2+.12);directLight.visible=true;RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);}
 for(int i=0;i<NW;i++){vec4 Q=winP[i];if(Q.w<.01)continue;vec3 q=Q.xyz-vL;float d2=dot(q,q);vec3 l=q*inversesqrt(d2);irradiance+=winC[i]*Q.w*max(dot(-l,winN[i]),0.)*max(dot(wN,l)*.85+.15,0.)/(d2+Q.w*.5);}
-irradiance+=amb*mix(vec3(1.1,.95,.8),vec3(.93,1.,1.05),wN.y*.5+.5)*(.86+.14*wN.y);}`],
+irradiance+=amb*mix(vec3(1.02,.98,.93),vec3(.96,1.,1.03),wN.y*.5+.5)*mix(1.35,1.,smoothstep(-1.,.2,wN.y));}`],
   ['#include <lights_fragment_end>', `#include <lights_fragment_end>
 #ifdef MIRROR
 if(rOn>.01&&gN.y>.9&&abs(vW.y-rY)<.1){vec4 c=rM*vec4(vW,1.);vec3 w=inverseTransformDirection(normal,viewMatrix);float k=rOn*smoothstep(.75,.45,material.roughness);if(k>.01){vec3 R=textureLod(rT,c.xy/c.w+w.xz*.06,material.roughness*7.).rgb;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,R*EnvironmentBRDF(geometryNormal,geometryViewDir,material.specularColor,material.specularF90,material.roughness),k);}}
@@ -89,10 +93,10 @@ if(!gl_FrontFacing&&cut<50.)gl_FragColor=vec4(cap,1.);
 const DOME = `varying vec3 p;uniform vec3 a,b,h,s,m,sunC,fogC,top,low;uniform vec2 move;uniform float cover,fog,night,disc,flash;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
 float fb(vec2 p){float v=0.,k=.5;for(int i=0;i<6;i++){v+=k*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p;k*=.5;}return v;}
-void main(){vec3 q=normalize(p);float y=max(q.y,0.);vec3 c=mix(b,a,pow(y,.5));c+=h*exp(-y*5.5)*(.25+.75*pow(dot(normalize(q.xz+1e-4),normalize(s.xz+1e-4))*.5+.5,3.));
+void main(){vec3 q=normalize(p);float y=max(q.y,0.);vec3 c=mix(b,a,pow(y,.4));c=max(mix(vec3(dot(c,vec3(.33))),c,1.+.24*(1.-cover)*(1.-night)),0.);c+=h*.72*exp(-y*5.5)*(.25+.75*pow(dot(normalize(q.xz+1e-4),normalize(s.xz+1e-4))*.5+.5,3.));
 float sd=max(dot(q,s),0.);c+=sunC*(disc*smoothstep(.99985,.99993,sd)*60.+pow(sd,350.)*.8+pow(sd,14.)*.07)*(1.-cover*.6);
-if(night>.01){vec3 g=q*170.,i=floor(g);float r=h2(i.xy+i.z*17.3);c+=night*step(.985,r)*smoothstep(.32,.0,length(fract(g)-.5))*(.25+1.6*h2(i.yz))*smoothstep(.0,.25,q.y);float md=dot(q,m);c+=night*disc*(smoothstep(.99955,.99968,md)*vec3(1.5,1.55,1.65)*(.75+.35*n2(q.xy*260.))+pow(max(md,0.),500.)*.12);}
-if(q.y>.004&&cover>.02){vec2 u=q.xz/(q.y+.16)*1.25+move;float w=fb(u*.7)*.5,n=fb(u+w),t=mix(.78,.3,cover),d=smoothstep(t,t+.24-.08*cover,n),l=clamp(.55+(n-fb(u+s.xz*.18+w))*3.2-.35*d*cover,0.,1.);c=mix(c,mix(low,top,l)+sunC*pow(sd,8.)*.12*(1.-d*.8),d*smoothstep(.0,.12,q.y)*.96);}
+if(night>.01){vec3 g=q*170.,i=floor(g);float r=h2(i.xy+i.z*17.3);c+=night*step(.962,r)*smoothstep(.32,.0,length(fract(g)-.5))*(.4+3.*h2(i.yz))*smoothstep(.0,.1,q.y);float md=dot(q,m);c+=night*disc*(smoothstep(.99955,.99968,md)*vec3(1.5,1.55,1.65)*(.75+.35*n2(q.xy*260.))+pow(max(md,0.),500.)*.12);}
+if(q.y>.004){vec2 u=q.xz/(q.y+.16)*1.25+move;float w=fb(u*.7)*.5,n=fb(u+w),t=mix(.66,.3,cover),d=smoothstep(t,t+.24-.08*cover,n),l=clamp(.55+(n-fb(u+s.xz*.18+w))*3.2-.35*d*cover,0.,1.);c=mix(c,mix(low,top,l)+sunC*pow(sd,8.)*.12*(1.-d*.8),d*smoothstep(.0,.12,q.y)*.96);}
 c=mix(c,fogC,max(fog*.97,smoothstep(.05,-.02,q.y)*.6));gl_FragColor=vec4(c+flash*vec3(.5,.55,.7),1.);}`;
 const QUAD = 'varying vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 const POST = {
@@ -120,10 +124,10 @@ const QUAL = { // best: for a card like the GeForce 5070 Ti. smooth: for a lapto
 class CasaXPro extends Base {
   build() {
     super.build(); this.view = 'house'; this.look = {}; this.keys = new Set(); this.w = 0;
-    const st = document.createElement('style'); st.textContent = `.walk .labs .lab,.film .labs .lab{display:none}.walk .labs .snd.here{display:block}.film .top,.film .bar{opacity:0}.film:hover .bar{opacity:1}.top{background:none}.top,.bar{transition:opacity .5s}.still .bar,.still .sig{opacity:0}.still{cursor:none}.hint{font-size:15px;background:#0a1024b0;padding:10px 18px;border-radius:20px;display:none}.walk .hint{display:block}.walk [data-a=open],.walk [data-a=side],.walk [data-a=play],.walk [data-a=show],.walk [data-a=q],.walk [data-a=replay]{display:none}.btns button{min-height:44px;padding:0 17px;font-size:15px}.card .rw .pick{background:#ffc56b;color:#2b1700}`; this.shadowRoot.append(st);
+    const st = document.createElement('style'); st.textContent = `.walk .labs .lab,.film .labs .lab{display:none}.walk .labs .snd.here{display:block}.film .top{opacity:0}.top{background:none}.top,.bar{transition:opacity .5s}.still .bar,.still .sig{opacity:0}.still{cursor:none}.hint{font-size:15px;background:#0a1024b0;padding:10px 18px;border-radius:20px;display:none}.walk .hint{display:block}.walk [data-a=open],.walk [data-a=side],.walk [data-a=play],.walk [data-a=show],.walk [data-a=q],.walk [data-a=replay]{display:none}.btns button{min-height:44px;padding:0 17px;font-size:15px}.card .rw .pick{background:#ffc56b;color:#2b1700}`; this.shadowRoot.append(st);
     const b = this.$('.btns'), mk = (a, t) => { const q = document.createElement('button'); q.dataset.a = a; q.textContent = t; return q; }; b.prepend(mk('walk', 'Walk inside'), mk('tour', 'Take the tour')); b.append(mk('look', 'Sun and weather'), mk('full', 'Full screen'), mk('q', ''));
     this.$('.app').addEventListener('pointermove', e => { if (Math.hypot(e.movementX, e.movementY) > 1) this.moved = performance.now(); });
-    const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'Walk with W A S D or the arrow keys, drag to look around, hold Shift to go faster. Click for the lights of the room you are in.'; this.$('.bar').insertBefore(h, b);
+    const h = document.createElement('div'); h.className = 'hint'; h.textContent = matchMedia('(pointer: coarse)').matches ? 'Drag with one finger to look around, hold two fingers to walk. Tap for the lights of the room you are in.' : 'Walk with W A S D or the arrow keys, drag to look around, hold Shift to go faster. Click for the lights of the room you are in.'; this.$('.bar').insertBefore(h, b);
   }
   connectedCallback() {
     super.connectedCallback();
@@ -134,7 +138,7 @@ class CasaXPro extends Base {
     };
     this.onBlur = () => this.keys.clear(); for (const t of ['keydown', 'keyup']) window.addEventListener(t, this.onKey, true); window.addEventListener('blur', this.onBlur);
   }
-  disconnectedCallback() { for (const t of ['keydown', 'keyup']) window.removeEventListener(t, this.onKey, true); window.removeEventListener('blur', this.onBlur); this.keys?.clear(); super.disconnectedCallback(); this.ready = false; }
+  disconnectedCallback() { for (const t of ['keydown', 'keyup']) window.removeEventListener(t, this.onKey, true); window.removeEventListener('blur', this.onBlur); this.keys?.clear(); super.disconnectedCallback(); this.ready = false; this.ex = this.lampCol = this.mon = null; }
   go(v) {
     if (v !== 'house') { if (this.eTo) super.act('open'); if (this.sTo) super.act('side'); this.e = this.s = 0; }
     this.view = v; this.keys.clear(); this.close(); this.fade = 0; this.w = 0; if (v === 'walk') this.me = { x: 2.1, z: 8.6, y: 0, a: .05, p: 0, vx: 0, vz: 0 };
@@ -193,7 +197,7 @@ class CasaXPro extends Base {
     // material: kind, zone, floor whose cut it follows (-1: never cut), extras. id: name of this variant; prog: variants with the same shader
     const cache = {}, mat = (kind, z, cut = -1, o = {}) => cache[[kind, z, cut, o.id]] ||= (() => {
       const q = KIND[kind], Z = zone(z), out = z === 'out', m = new (o.phys ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)({ ...tex[kind], vertexColors: !o.plain, roughness: q.r, metalness: q.m || 0, side: cut >= 0 || o.two ? T.DoubleSide : T.FrontSide, ...o.set });
-      m.shadowSide = cut >= 0 ? T.DoubleSide : T.FrontSide; m.hiU = u(V3()); Object.assign(m.defines, { NL: Z.nl, NW: Z.nw, ...(out ? { OUTSIDE: 1 } : {}), ...(out && q.wet ? { WETTABLE: 1 } : {}), ...(q.refl || q.wet && out ? { MIRROR: 1 } : {}), ...(o.glass ? { GLASS: 1 } : {}), ...(o.wind ? { WIND: o.wind } : {}) });
+      m.shadowSide = cut >= 0 ? T.DoubleSide : T.FrontSide; m.hiU = u(V3()); Object.assign(m.defines, { ...(cut === 2 && !out ? { ATTIC: 1 } : {}), NL: Z.nl, NW: Z.nw, ...(out ? { OUTSIDE: 1 } : {}), ...(out && q.wet ? { WETTABLE: 1 } : {}), ...(q.refl || q.wet && out ? { MIRROR: 1 } : {}), ...(o.glass ? { GLASS: 1 } : {}), ...(o.wind ? { WIND: o.wind } : {}) });
       m.onBeforeCompile = s => { Object.assign(s.uniforms, G, Z.u, { cut: cut >= 0 ? X.cuts[cut] : none, hi: m.hiU }); for (const [a, b] of VERT) s.vertexShader = s.vertexShader.replace(a, b); for (const [a, b] of FRAG) s.fragmentShader = s.fragmentShader.replace(a, b); o.more?.(s); };
       m.customProgramCacheKey = () => 'pro' + (o.prog ?? o.id ?? ''); Z.mats.push(m); return m;
     })();
@@ -222,22 +226,23 @@ class CasaXPro extends Base {
       for (const [q, a, b, c, d, h] of OPEN) if (q === f) add([a, b], [c, d], 0, h || 99, -.16, .16, -1); WINDOWS.forEach(([q, a, b, c, d, h], i) => { if (q === f) add([a, b], [c, d], i === PATIO || h ? 0 : .85, i === PATIO ? 2.25 : h || 2.15, lo, hi, i); }); return o.sort((a, b) => a[0] - b[0]); };
     const boxOn = (D, kind, L, a, b, y0, y1, off, th, c) => { if (b - a < .005 || y1 - y0 < .005) return; const m = (a + b) / 2, o = off + th / 2; put(D, kind, box(b - a, y1 - y0, th), -(L.A[0] + L.dx * m + L.nx * o), (y0 + y1) / 2, -(L.A[1] + L.dy * m + L.ny * o), c, L.ry); };
     const wallRun = (D, kind, f, p, H, thick, c, reach, piece, hole) => { const s = p.reduce((n, [x, y], i) => { const [a, b] = p[(i + 1) % p.length]; return n + x * b - a * y; }, 0) > 0 ? 1 : -1, turn = (P, Q, R) => ((Q[0] - P[0]) * (R[1] - Q[1]) - (Q[1] - P[1]) * (R[0] - Q[0])) * s > 0;
-      p.forEach((A, i) => { const B = p[(i + 1) % p.length], len = Math.hypot(B[0] - A[0], B[1] - A[1]), dx = (B[0] - A[0]) / len, dy = (B[1] - A[1]) / len, L = { A, dx, dy, nx: dy * s, ny: -dx * s, len, ry: Math.atan2(dy, -dx) }, t = thick(A, B, L), e = Math.min(t, .13);
-        const run = (a, b, y0, y1) => { boxOn(D, kind, L, a, b, y0, y1, 0, t, c); piece?.(L, Math.max(a, 0), Math.min(b, len), y0, y1); }; let at = turn(p[(i + p.length - 1) % p.length], A, B) ? -e : 0;
+      p.forEach((A, i) => { const B = p[(i + 1) % p.length], len = Math.hypot(B[0] - A[0], B[1] - A[1]), dx = (B[0] - A[0]) / len, dy = (B[1] - A[1]) / len, L = { A, dx, dy, nx: dy * s, ny: -dx * s, len, ry: Math.atan2(dy, -dx) }, t = thick(A, B, L), e = Math.min(t, kind === 'brick' ? .13 : .11), wide = ([x, y]) => OPEN.some(q => q[0] === f && !q[5] && kind !== 'brick' && Math.min(Math.hypot(x - q[1], y - q[2]), Math.hypot(x - q[3], y - q[4])) < .2);
+        const run = (a, b, y0, y1) => { boxOn(D, kind, L, a, b, y0, y1, 0, t, c); piece?.(L, Math.max(a, 0), Math.min(b, len), y0, y1); }; let at = turn(p[(i + p.length - 1) % p.length], A, B) && !wide(A) ? -e : 0;
         for (const [a, b, lo, hi, w] of holesOn(f, A, dx, dy, len, s > 0 ? -.16 : -reach, s > 0 ? reach : .16)) { if (a > at) run(at, a, 0, H); run(Math.max(a, at), b, 0, Math.min(lo, H)); run(Math.max(a, at), b, Math.min(hi, H), H); hole?.(L, a, b, lo, Math.min(hi, H), w, t); at = Math.max(at, b); }
-        run(at, len + (turn(A, B, p[(i + 2) % p.length]) ? e : 0), 0, H); }); };
+        run(at, len + (turn(A, B, p[(i + 2) % p.length]) && !wide(B) ? e : 0), 0, H); }); };
     const white = '#f1efe9', doored = new Set();
     for (const [k, r] of Object.entries(ROOMS)) {
       const f = r.f, [x0, z0, x1, z1] = r.b, pl = PLAN[k] || r, hit = new T.Mesh(box(x1 - x0, 2.5, z1 - z0), new T.MeshBasicMaterial({ visible: false })); hit.position.set((x0 + x1) / 2, 1.25, (z0 + z1) / 2); hit.userData.k = k; floors[f].add(hit); X.rooms[k] = { hit, pulse: 0, at: V3((x0 + x1) / 2, 1.4, (z0 + z1) / 2) }; if (r.out) continue;
       const H = UP[f + 1], D = [f, k, 1], F = [f, k], attic = f === 2, sh = shells[f], wet = ['bath', 'toilet'].includes(k);
-      wallRun(D, wet ? 'tile' : 'plaster', f, pl.p, attic ? .9 : H, (A, B, L) => { if (sh) for (let t = .02; t < .42; t += .02) if (!inside(sh, (A[0] + B[0]) / 2 + L.nx * t, (A[1] + B[1]) / 2 + L.ny * t)) return t; return .085; }, PAINT[k], .42,
-        (L, a, b, y0, y1) => { if (y0 > 0) return; if (y1 > 1 || attic) X.segs[f].push([L.A[0] + L.dx * a, L.A[1] + L.dy * a, L.A[0] + L.dx * b, L.A[1] + L.dy * b]); if (!wet) boxOn(F, 'smooth', L, a, b, 0, .1, -.014, .014, '#f7f5f0'); },
+      wallRun(D, wet ? 'tile' : 'plaster', f, pl.p, attic ? .5 : H, (A, B, L) => { if (sh) for (let t = .02; t < .42; t += .02) if (!inside(sh, (A[0] + B[0]) / 2 + L.nx * t, (A[1] + B[1]) / 2 + L.ny * t)) return t; return .085; }, PAINT[k], .42,
+        (L, a, b, y0, y1) => { if (y0 > 0 || y1 < .01) return; if (y1 > 1 || attic) X.segs[f].push([L.A[0] + L.dx * a, L.A[1] + L.dy * a, L.A[0] + L.dx * b, L.A[1] + L.dy * b]); if (!wet) boxOn(F, 'smooth', L, a, b, 0, .1, -.014, .014, '#f7f5f0'); },
         (L, a, b, lo, hi, wi, t) => { const { A, dx, dy, nx, ny, ry } = L, m = (a + b) / 2;
-          if (wi >= 0) { const sx = -(A[0] + dx * m), sz = -(A[1] + dy * m); if (lo > .3) { X.segs[f].push([A[0] + dx * a, A[1] + dy * a, A[0] + dx * b, A[1] + dy * b]); put(F, 'smooth', soft(b - a + .1, .03, .24, .01), sx + nx * .02, lo, sz + ny * .02, white, ry); }
-            if (CURTAIN[k]) { const w = clamp((b - a) * .2, .2, .42), h = H - .12; for (const q of [-1, 1]) put(F, 'fabric', drape(w, h), sx + nx * .1 + q * dx * ((b - a) / 2 + w * .18), h / 2 + .04, sz + ny * .1 + q * dy * ((b - a) / 2 + w * .18), CURTAIN[k], ry); put(F, 'metal', cyl(.012, b - a + .7, .012, 8), sx + nx * .1, H - .06, sz + ny * .1, '#2a2a2a', ry, PI / 2); } return; }
-          if (k === 'hall' || k === 'landing') return; const id = OPEN.findIndex(q => q[0] === f && q[5] > 1.5 && Math.hypot((q[1] + q[3]) / 2 - A[0] - dx * m, (q[2] + q[4]) / 2 - A[1] - dy * m) < .25); if (id < 0 || doored.has(id)) return; doored.add(id);
-          for (const [s, e, y0, y1] of [[a - .05, a, 0, hi + .05], [b, b + .05, 0, hi + .05], [a, b, hi, hi + .05]]) { boxOn(F, 'smooth', L, s, e, y0, y1, -.02, t + .02, white); boxOn([f, ['hall', 'landing', 'tech'][f]], 'smooth', L, s, e, y0, y1, t, .11, white); }
-          const w = b - a - .02, lx = -dx * .07 - nx, ly = -dy * .07 - ny, turn = Math.atan2(ly, -lx), hx = A[0] + dx * b, hy = A[1] + dy * b, on = q => [-(hx + lx * q), -(hy + ly * q)]; let q = on(w / 2 + .02); put(F, 'smooth', soft(w, hi - .02, .04, .006), q[0], hi / 2, q[1], white, turn); q = on(w * .92); put(F, 'metal', soft(.12, .022, .11, .01), q[0], 1.02, q[1], '#3a3a3a', turn); }); // the door stands open into the room
+          if (wi >= 0) { const sx = -(A[0] + dx * m), sz = -(A[1] + dy * m); if (lo > .3) { X.segs[f].push([A[0] + dx * a, A[1] + dy * a, A[0] + dx * b, A[1] + dy * b]); put(F, 'smooth', soft(b - a + .1, .03, .18, .01), sx, lo, sz, white, ry); }
+            if (CURTAIN[k]) { const w = clamp((b - a) * .2, .2, .42), h = H - .12; const at = q => [-(A[0] + dx * q) + nx * .14, -(A[1] + dy * q) + ny * .14], r0 = Math.max(.03, a - .35), r1 = Math.min(L.len - .03, b + .35); for (const q of [-1, 1]) { const [X0, Z0] = at(clamp(m + q * ((b - a) / 2 + w * .18), w / 2 + .03, L.len - w / 2 - .03)); put(F, 'fabric', drape(w, h), X0, h / 2 + .04, Z0, CURTAIN[k], ry); } const [X1, Z1] = at((r0 + r1) / 2); put(F, 'metal', cyl(.012, r1 - r0, .012, 8), X1, H - .06, Z1, '#2a2a2a', ry, PI / 2); } return; }
+          if (k === 'hall' || k === 'landing') return; const id = OPEN.findIndex(q => q[0] === f && q[5] > 1.5 && Math.hypot((q[1] + q[3]) / 2 - A[0] - dx * m, (q[2] + q[4]) / 2 - A[1] - dy * m) < .25); if (id < 0 || doored.has(id)) return; doored.add(id); const hk = ['hall', 'landing', 'tech'][f]; let gap = .06; while (gap < .24 && !inside(PLAN[hk].p, A[0] + dx * m + nx * gap, A[1] + dy * m + ny * gap)) gap += .01; // to the other side of the wall
+          boxOn([f, hk], 'timber', L, a, b, -.06, .006, -.01, gap + .02, '#b98a5c');
+          for (const [s, e, y0, y1] of [[a - .05, a, 0, hi + .05], [b, b + .05, 0, hi + .05], [a, b, hi, hi + .05]]) { boxOn(F, 'smooth', L, s, e, y0, y1, -.02, t + .02, white); boxOn([f, hk], 'smooth', L, s, e, y0, y1, t, Math.max(.02, gap - t + .015), white); }
+          const w = b - a - .02, lx = -dx * .07 - nx, ly = -dy * .07 - ny, turn = Math.atan2(ly, -lx), hx = A[0] + dx * b, hy = A[1] + dy * b, on = q => [-(hx + lx * q), -(hy + ly * q)]; let q = on(w / 2 + .02); put(F, 'smooth', soft(w, hi - .02, .04, .006), q[0], hi / 2, q[1], white, turn); for (const [y, h] of [[.55, .7], [1.5, .98]]) { put(F, 'smooth', soft(w - .2, h, .05, .004), q[0], y, q[1], '#dedbd3', turn); put(F, 'smooth', soft(w - .24, h - .04, .054, .004), q[0], y, q[1], white, turn); } q = on(w * .92); put(F, 'metal', soft(.12, .022, .11, .01), q[0], 1.02, q[1], '#3a3a3a', turn); }); // the door stands open into the room
       const [fk, fc] = FLOOR[k] || ['wood', '#d2a372']; put(F, fk, flat(pl.slab || pl.p, .13), 0, -.125, 0, fc); if (!attic) put(D, 'plaster', flat(k === 'hall' ? [[-2.68, -6.2], [-.9, -6.2], [-.9, -1.3], [-1.95, -1.3], [-1.95, -4.5], [-3, -4.5], [-3, -5.25], [-2.68, -5.25]] : pl.slab || pl.p, .05), 0, H, 0, '#f6f4ef');
     }
     put([0, 'hall', 1], 'plaster', box(.08, 2.6, 1.1), 2.07, 1.3, 1.85, PAINT.hall); X.segs[0].push([-2.07, -2.4, -2.07, -1.3], [-2, -1.3, -2, -.52]); X.segs[1].push([-2, -2.4, -2, -1.45]); X.segs[2].push([-2, -2.4, -2, -1.45], [-2, -3.27, -3, -3.27]);
@@ -335,14 +340,14 @@ class CasaXPro extends Base {
   // ---------- controls ----------
   controls(el) {
     const ps = new Map(); let moved = 0, pinch = 0;
-    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); ps.set(e.pointerId, [e.clientX, e.clientY]); if (ps.size === 1) moved = 0; pinch = 0; this.touch = performance.now(); });
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); ps.set(e.pointerId, [e.clientX, e.clientY]); if (ps.size === 1) moved = 0; else moved = 9; pinch = 0; this.two = ps.size > 1; this.touch = performance.now(); });
     el.addEventListener('pointermove', e => {
       const o = ps.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1], m = this.me; ps.set(e.pointerId, [e.clientX, e.clientY]); this.touch = performance.now(); moved += Math.abs(dx) + Math.abs(dy); if (moved < 6) return;
       if (this.view === 'walk') { m.a += dx * .0032; m.p = clamp(m.p + dy * .0032, -1.3, 1.3); }
       else if (ps.size > 1) { const [a, b] = [...ps.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.zoom = clamp(this.zoom * pinch / q, .25, 1.6); pinch = q; }
       else if (this.sTo) { const q = 2 * .176 * this.D / this.Hh; this.pan = [clamp(this.pan[0] + dx * q, -16, 16), clamp(this.pan[1] + dy * q, -14, 14)]; } else { this.yaw -= dx * .005; this.pitch = clamp(this.pitch + dy * .004, .02, 1.45); }
     });
-    const up = e => { if (ps.delete(e.pointerId) && !ps.size && moved < 6 && e.type === 'pointerup' && this.view !== 'tour') this.tap(e); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    const up = e => { const had = ps.delete(e.pointerId); this.two = ps.size > 1; if (had && !ps.size && moved < 6 && e.type === 'pointerup' && this.view !== 'tour') this.tap(e); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('wheel', e => { e.preventDefault(); this.touch = performance.now(); if (this.view === 'walk') { const f = clamp(e.deltaY, -60, 60) * .02, m = this.me; m.vx += Math.sin(m.a) * f; m.vz += Math.cos(m.a) * f; } else this.zoom = clamp(this.zoom * (1 + e.deltaY * .001), .25, 1.6); }, { passive: false });
   }
   tap(e) { if (this.view !== 'walk') return super.tap(e); const k = this.roomAt(); k ? this.room(k) : this.close(); }
@@ -352,7 +357,7 @@ class CasaXPro extends Base {
     if (x > -1.98 || x < -3.02 || y < -3.27 || y > -.55) return null; return clamp((y < -2.4 ? Math.atan2(-(x + 2), -(y + 2.4)) / PI * 8 : y < -1.45 ? 4 + (y + 2.4) / .95 * 5 : 9 + Math.atan2(y + 1.45, -(x + 2)) / PI * 8) / 13) * UP[0];
   }
   stroll(dt) {
-    const m = this.me, on = (...k) => +k.some(q => this.keys.has(q)), f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'), s = on('KeyD') - on('KeyA'), v = (on('ShiftLeft', 'ShiftRight') ? 4.2 : 2) / (Math.hypot(f, s) || 1), k = 1 - Math.exp(-dt * 9), R = .19; m.a += (on('ArrowLeft') - on('ArrowRight')) * dt * 1.7;
+    const m = this.me, on = (...k) => +k.some(q => this.keys.has(q)), f = clamp(on('KeyW', 'ArrowUp') + !!this.two) - on('KeyS', 'ArrowDown'), s = on('KeyD') - on('KeyA'), v = (on('ShiftLeft', 'ShiftRight') ? 4.2 : 2) / (Math.hypot(f, s) || 1), k = 1 - Math.exp(-dt * 9), R = .19; m.a += (on('ArrowLeft') - on('ArrowRight')) * dt * 1.7;
     m.vx += ((-Math.sin(m.a) * f + Math.cos(m.a) * s) * v - m.vx) * k; m.vz += ((-Math.cos(m.a) * f - Math.sin(m.a) * s) * v - m.vz) * k; const F = this.level(), n = Math.max(1, Math.ceil(Math.hypot(m.vx, m.vz) * dt / .05)); let x = -m.x, y = -m.z; const off = (qx, qy) => { const q = Math.hypot(qx, qy); if (q < R && q > 1e-5) { x += qx / q * (R - q); y += qy / q * (R - q); } return q; };
     for (let i = 0; i < n; i++) {
       x -= m.vx * dt / n; y -= m.vz * dt / n; for (const [a, b, c, d] of this.three.segs[F]) { const ex = c - a, ey = d - b, t = clamp(((x - a) * ex + (y - b) * ey) / (ex * ex + ey * ey || 1)); off(x - a - ex * t, y - b - ey * t); }
@@ -384,7 +389,7 @@ class CasaXPro extends Base {
 
     // the house opens, or its floors slide next to each other
     const out = ease(clamp(this.s * 1.6)), dn = 1 - ease(clamp(this.s * 1.6 - .6)), lay = this.spots(), open = Math.max(this.e, out), cut = open < .02 ? 99 : mix(3, 1.12, ease(clamp(open * 1.4)));
-    X.floors.forEach((f, i) => { const n = i % 3; f.scale.setScalar(1 + (TILES[i][5] - 1) * out); f.position.set(-lay.at[i][0] * out, (n * UP[0] + n * 3.1 * this.e) * dn, -lay.at[i][1] * out); if (i < 3) X.cuts[i].value = cut; });
+    X.floors.forEach((f, i) => { const n = i % 3; f.scale.setScalar(1 + (TILES[i][5] - 1) * out); f.position.set(-lay.at[i][0] * out, (n * UP[0] + n * 3.1 * this.e) * dn, -lay.at[i][1] * out); if (i < 3) X.cuts[i].value = i > 1 && cut < 50 ? cut - .6 : cut; });
     X.roof.position.y = 5.76 + 8.2 * this.e + 45 * S; X.ground.position.y = -70 * S; X.roof.visible = X.ground.visible = S < .8; const core = v3.set(0, 2.6 + 2.6 * this.e, 1.2).clone();
     const sun = X.sunL; sun.color.copy(U.sunC.value); sun.intensity = 9 * clamp(el * 9 + .15); if (el < -.05) { sun.color.set('#8ea9e0'); sun.intensity = 1.1 * (1 - c * .72) * low; } sun.target.position.set(0, 0, -2); sun.position.copy(el > -.02 ? dir : v3.set(.4, .8, .4)).multiplyScalar(60).add(sun.target.position);
     const sk = [az * 300 | 0, el * 300 | 0, this.e.toFixed(3), this.s.toFixed(3), month, this.doorK].join(); if (sk !== this.shK && now - (this.shAt || 0) > 60) { this.shK = sk; this.shAt = now; X.renderer.shadowMap.needsUpdate = true; }
@@ -392,8 +397,8 @@ class CasaXPro extends Base {
     // lamps in their real colour and brightness
     const lc = this.lampCol ||= {}, zl = {}; for (const id in X.glows) { const o = lc[id] ||= [0, 0, 0], k = soon(6); (id === 'street' || id === 'homes' ? (id === 'homes' ? [.13, .13, .13] : [1.1, .72, .4]).map(v => v * clamp(1.4 - day * 2.4)) : this.lampOf(id)).forEach((v, i) => o[i] += (v - o[i]) * k); X.glows[id].color.setRGB(...o).multiplyScalar(7); if (Math.max(...o) < .02) X.glows[id].color.setScalar(.06 + day * .2); }
     const sl = _d.copy(U.b.value).lerp(U.a.value, .35); { const g = (sl.r + sl.g + sl.b) / 3; sl.setRGB(mix(sl.r, g * 1.12, .78), mix(sl.g, g * 1.02, .78), mix(sl.b, g * .92, .78)); } for (const [z, Z] of Object.entries(X.zones)) {
-      const sum = [0, 0, 0], ot = z === 'out'; Z.L.forEach((l, i) => { const q = lc[l[1]], n = Z.L.filter(o => o[1] === l[1]).length, k = l[1] === 'street' ? 55 : (ot ? 9 : l[5] === 's' ? 9 : 7) / n ** .62; Z.u.lampC.value[i].set(...q).multiplyScalar(k); q.forEach((v, j) => sum[j] += v * k); }); const b = zl[z] = sum.map(v => v / Z.area * .6);
-      if (ot) continue; let wa = 0; Z.W.forEach((w, i) => { Z.u.winC.value[i].set(sl.r, sl.g, sl.b).multiplyScalar(1.5 * (1 + sunny * day * .8)); wa += w.area; }); const f = clamp(wa / Z.area * 1.6, .03, .5) * (z === 'office' || z === 'tech' ? 2 : 1), lift = open * (.32 + .5 * day), am = Z.u.amb.value.set(sl.r * f + b[0] + lift * .8, sl.g * f + b[1] + lift * .86, sl.b * f + b[2] + lift), e = clamp((am.x + am.y + am.z) * .5, .015, 1.2); for (const m of Z.mats) m.envMapIntensity = e; Z.lum = (am.x + am.y + am.z) / 3;
+      const sum = [0, 0, 0], ot = z === 'out'; Z.L.forEach((l, i) => { const q = lc[l[1]], n = Z.L.filter(o => o[1] === l[1]).length, k = l[1] === 'street' ? 55 : (ot ? 9 : l[5] === 's' ? 9 : 7) / n ** .62; Z.u.lampC.value[i].set(...q).multiplyScalar(k); q.forEach((v, j) => sum[j] += v * k); }); const b = zl[z] = sum.map(v => mix(v, (sum[0] + sum[1] + sum[2]) / 3, .4) / Z.area * .6);
+      if (ot) continue; let wa = 0; Z.W.forEach((w, i) => { Z.u.winC.value[i].set(sl.r, sl.g, sl.b).multiplyScalar(1.5 * (1 + sunny * day * .8)); wa += w.area; }); const f = clamp(wa / Z.area * 1.6, .03, .5) * (z === 'office' || z === 'tech' ? 7 : 1), lift = open * (.32 + .5 * day), am = Z.u.amb.value.set(sl.r * f + b[0] + .008 + lift * .8, sl.g * f + b[1] + .008 + lift * .86, sl.b * f + b[2] + .008 + lift), e = clamp((am.x + am.y + am.z) * .5, .015, 1.2); for (const m of Z.mats) m.envMapIntensity = e; Z.lum = (am.x + am.y + am.z) / 3;
     }
     { const Z = X.zones.out; Z.W.forEach((w, i) => Z.u.winC.value[i].set(...(w.k ? zl[zoneOf(w.k)] : [0, 0, 0])).multiplyScalar(1.5 * low * (1 - open))); const mo = night * low * (1 - open * .5); Z.u.amb.value.set(.05 * mo, .065 * mo, .1 * mo).addScalar(flash * 1.2 + open * .12); for (const m of Z.mats) m.envMapIntensity = .85 + S * 1.2 + night * 1.5; }
     for (const k in ROOMS) { const q = X.rooms[k], h = (q.pulse *= Math.exp(-dt * 1.6)) * .5 + (this.sel === k && !walk ? .14 : 0); if (q.mesh && !ZONE[k]) for (const m of q.mesh) m.material.hiU.value.set(h, h * .75, h * .4); }
@@ -413,11 +418,11 @@ class CasaXPro extends Base {
     }
     const sa = X.spk.geometry.attributes.position; X.sparks = X.sparks.filter(q => (q.t += dt * .75) < 1); X.spk.visible = !walk; for (let i = 0; i < 180; i++) { const q = X.sparks[i]; if (!q || S && (S < 1 || q.k === 'roof')) { sa.setXYZ(i, 0, -999, 0); continue; } if (q.k === 'roof') v3.set(q.x * 6, X.roof.position.y + 2, 1.75 + q.z * 3); else { const { f, b } = ROOMS[q.k], F = X.floors[f]; v3.copy(X.rooms[q.k].at); v3.x += q.x * (b[2] - b[0]) * .7; v3.z += q.z * (b[3] - b[1]) * .7; v3.multiplyScalar(F.scale.x).add(F.position); } const t = ease(q.t); S ? v3.y += t * 3 : v3.lerp(core, t); v3.y += Math.sin(t * PI) * 1.6; sa.setXYZ(i, v3.x, v3.y, v3.z); } sa.needsUpdate = true;
 
-    this.$('.app').classList.toggle('still', now - Math.max(this.touch || 0, this.moved || 0) > 7000 && !this.$('.card').classList.contains('on') && now - this.born > 14000);
+    this.$('.app').classList.toggle('still', now - Math.max(this.touch || 0, this.moved || 0) > (this.view === 'tour' ? 2500 : 7000) && !this.$('.card').classList.contains('on') && now - this.born > 14000);
     // camera
     const cam = X.cam, cq = cam.position; let fov, fogN = 14, inn = 0; cam.up.set(0, 1, 0); this.floorY = -.07;
     if (this.view === 'walk') { this.stroll(dt); const m = this.me, k = this.inRoom = this.roomAt(); cq.set(m.x, m.y + 1.62 + Math.sin(age * 9) * .012 * clamp(Math.hypot(m.vx, m.vz) / 2), m.z); cam.rotation.set(m.p, m.a, 0, 'YXZ'); fov = 68; if (k && !ROOMS[k].out) { inn = 1; this.floorY = this.level() * UP[0]; } for (const q in SONOS) this.lab['s_' + q].d.classList.toggle('here', q === k); this.ya = m.a; }
-    else if (this.view === 'tour') { this.w += dt / 62; const V = X.tour ||= [0, 3].map(o => new T.CatmullRomCurve3(TOUR.map(q => new T.Vector3(-q[o], q[o + 2], -q[o + 1])), false, 'centripetal')), t = clamp(this.w), g = t * .97 + .03 * ease(t); V[0].getPoint(g, cq); V[1].getPoint(g, v3); cam.lookAt(v3); fov = 60; if (cq.z < 6.2 && cq.z > -5.8 && Math.abs(cq.x) < 3.9 && cq.y < 2.5) { inn = 1; this.floorY = 0; } this.ya = Math.atan2(cq.x - v3.x, cq.z - v3.z); if (this.w >= 1) this.go('house'); }
+    else if (this.view === 'tour') { this.w += dt / 62; const V = X.tour ||= [0, 3].map(o => new T.CatmullRomCurve3(TOUR.map(q => new T.Vector3(-q[o], q[o + 2], -q[o + 1])), false, 'centripetal')), t = clamp(this.w), g = t * .97 + .03 * ease(t); V[0].getPoint(g, cq); V[1].getPoint(g, v3).sub(cq); { const a = Math.atan2(v3.x, v3.z), b = Math.atan2(v3.y, Math.hypot(v3.x, v3.z)), L = this.w - dt / 62 <= 0 || !X.look3 ? X.look3 = [a, b, 0] : X.look3, d = ((a - L[0]) % (2 * PI) + 3 * PI) % (2 * PI) - PI; L[2] += (clamp(d * 1.6, -1, 1) - L[2]) * soon(4); L[0] += L[2] * dt; L[1] += (b - L[1]) * soon(2.2); v3.set(Math.sin(L[0]) * Math.cos(L[1]), Math.sin(L[1]), Math.cos(L[0]) * Math.cos(L[1])).add(cq); } cam.lookAt(v3); fov = 60; if (cq.z < 6.2 && cq.z > -5.8 && Math.abs(cq.x) < 3.9 && cq.y < 2.5) { inn = 1; this.floorY = 0; } this.ya = Math.atan2(cq.x - v3.x, cq.z - v3.z); if (this.w >= 1) this.go('house'); }
     else { // drift until someone touches it
       if (!this.sTo && (!this.touch || now - this.touch > 6000)) this.yaw += dt * (this.T != null ? .09 : .05); const M = (a, b) => mix(a, b, S), intro = 1 - ease(clamp(age / 5)), D = this.D = M((27 + 15 * this.e) * Math.max(1, (1.45 / Math.max(.42, this.W / this.Hh)) ** .68), lay.D) * this.zoom + intro * 34, ph = M(clamp(this.pitch + intro * .5 + this.e * .2, .02, 1.45), 1.22), ya = this.ya = M(this.yaw, PI * (1 + 2 * Math.round((this.yaw / PI - 1) / 2))) - intro * 1.8, cy = M(2.2 + 3.4 * this.e, .5), tx = this.pan[0] * S, tz = M(-1.2, this.pan[1] + lay.dz * this.zoom);
       cq.set(Math.sin(ya) * Math.cos(ph) * D + tx, Math.max(.35, cy + Math.sin(ph) * D), Math.cos(ya) * Math.cos(ph) * D + tz); cam.lookAt(tx, cy, tz); fov = 38 - 18 * S; fogN = D * .75; }
@@ -440,7 +445,7 @@ class CasaXPro extends Base {
     const D = X.main.depthTexture, set = (m, o) => { for (const k in o) { const u = m.uniforms[k]; Array.isArray(o[k]) ? u.value.set(...o[k]) : u.value?.copy && !o[k].isTexture ? u.value.copy(o[k]) : u.value = o[k]; } return m; }, px = q => [1 / q.width, 1 / q.height], nf = [cam.near, cam.far];
     X.draw(set(p.ao, { tD: D, iP: cam.projectionMatrixInverse, px: [1 / w, 1 / h], sc: cam.projectionMatrix.elements[5] * .5 }), X.ao[0]); X.draw(set(p.blur, { tA: X.ao[0].texture, tD: D, px: [1 / w, 1 / h], nf }), X.ao[1]);
     let src = X.main; X.bl.forEach((q, i) => { X.draw(set(p.down, { tA: src.texture, px: px(src), first: i ? 0 : 1.1 }), q); src = q; }); R.autoClear = false; for (let i = X.bl.length - 1; i; i--) X.draw(set(p.up, { tA: X.bl[i].texture, px: px(X.bl[i]) }), X.bl[i - 1]); R.autoClear = true;
-    X.draw(set(p.out, { tC: X.main.texture, tA: X.ao[1].texture, tB: X.bl[0].texture, tD: D, nf, fogC: X.su.fogC.value, fogK: (.006 + W.fog ** 1.4 * .06) * (1 - S) * (inn ? .15 : 1), fogN, ex: this.ex, seed: now % 997, fade: this.fade }), null);
+    X.draw(set(p.out, { tC: X.main.texture, tA: X.ao[1].texture, tB: X.bl[0].texture, tD: D, nf, fogC: X.su.fogC.value, fogK: (.0018 + W.cloud * .0025 + W.snow * .004 + W.fog ** 1.4 * .06) * (1 - S) * (inn ? .15 : 1), fogN, ex: this.ex, seed: now % 997, fade: this.fade }), null);
   }
 }
 customElements.define('casa-x-pro', CasaXPro);

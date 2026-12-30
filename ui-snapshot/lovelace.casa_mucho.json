@@ -2250,7 +2250,7 @@
                     {
                       "type": "tile",
                       "entity": "input_number.blue_thunder_max_charge_price",
-                      "name": "Max Price",
+                      "name": "Max price (€/kWh)",
                       "icon": "mdi:currency-eur",
                       "color": "orange",
                       "features_position": "bottom",
@@ -2264,8 +2264,8 @@
                     },
                     {
                       "type": "tile",
-                      "entity": "sensor.blue_thunder_current_nord_pool_price",
-                      "name": "Current Price",
+                      "entity": "sensor.power_price_import",
+                      "name": "Current price (incl. tax)",
                       "icon": "mdi:cash-clock",
                       "color": "primary",
                       "features_position": "bottom",
@@ -2277,6 +2277,22 @@
                       "name": "Cheap Hours (next 12h)",
                       "icon": "mdi:clock-check",
                       "color": "teal",
+                      "features_position": "bottom",
+                      "vertical": false
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "sensor.car_cost_to_charge_to_the_limit",
+                      "name": "Cost to charge to limit",
+                      "color": "primary",
+                      "features_position": "bottom",
+                      "vertical": false
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "input_select.car_charging_status",
+                      "name": "Charging status",
+                      "color": "primary",
                       "features_position": "bottom",
                       "vertical": false
                     }
@@ -2367,13 +2383,13 @@
                   },
                   "series": [
                     {
-                      "entity": "sensor.nord_pool_nl_prices",
-                      "name": "Spot price",
+                      "entity": "sensor.power_price_import",
+                      "name": "Full price",
                       "type": "line",
                       "curve": "stepline",
                       "stroke_width": 2,
                       "float_precision": 2,
-                      "data_generator": "const slots = entity.attributes.data || [];\nconst nowTs = Date.now();\nconst endTs = nowTs + 24 * 60 * 60 * 1000;\nreturn slots\n  .map(slot => [new Date(slot.start).getTime(), Number(slot.price)])\n  .filter(point => point[0] >= nowTs && point[0] <= endTs);\n"
+                      "data_generator": "const slots = entity.attributes.data || [];\nconst nowTs = Date.now();\nconst endTs = nowTs + 24 * 60 * 60 * 1000;\nreturn slots\n  .map(slot => [new Date(slot.start_time).getTime(), Number(slot.price_per_kwh)])\n  .filter(point => point[0] >= nowTs && point[0] <= endTs);\n"
                     },
                     {
                       "entity": "input_number.blue_thunder_max_charge_price",
@@ -2385,13 +2401,13 @@
                       "data_generator": "const maxp = Number(entity.state);\nconst nowTs = Date.now();\nconst endTs = nowTs + 24 * 60 * 60 * 1000;\nreturn [[nowTs, maxp], [endTs, maxp]];\n"
                     },
                     {
-                      "entity": "sensor.nord_pool_nl_prices",
+                      "entity": "sensor.power_price_import",
                       "name": "Cheap slots",
                       "type": "area",
                       "curve": "stepline",
                       "opacity": 0.18,
                       "float_precision": 2,
-                      "data_generator": "const slots = entity.attributes.data || [];\nconst nowTs = Date.now();\nconst endTs = nowTs + 24 * 60 * 60 * 1000;\nconst maxp = Number(states['input_number.blue_thunder_max_charge_price'].state);\nreturn slots\n  .filter(slot => {\n    const start = new Date(slot.start).getTime();\n    return start >= nowTs && start <= endTs && Number(slot.price) <= maxp;\n  })\n  .map(slot => [new Date(slot.start).getTime(), Number(slot.price)]);\n"
+                      "data_generator": "const slots = entity.attributes.data || [];\nconst nowTs = Date.now();\nconst endTs = nowTs + 24 * 60 * 60 * 1000;\nconst maxp = Number(states['input_number.blue_thunder_max_charge_price'].state);\nreturn slots\n  .filter(slot => {\n    const start = new Date(slot.start_time).getTime();\n    return start >= nowTs && start <= endTs && Number(slot.price_per_kwh) <= maxp;\n  })\n  .map(slot => [new Date(slot.start_time).getTime(), Number(slot.price_per_kwh)]);\n"
                     }
                   ],
                   "grid_options": {

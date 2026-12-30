@@ -3823,8 +3823,17 @@
                         "columns": 12
                       },
                       "icon": "mdi:currency-eur",
-                      "name": "Max price",
+                      "name": "Max charge price (€/kWh)",
                       "type": "tile",
+                      "vertical": false
+                    },
+                    {
+                      "type": "tile",
+                      "entity": "sensor.car_cost_to_charge_to_the_limit",
+                      "name": "Cost to charge to limit",
+                      "grid_options": {
+                        "columns": 12
+                      },
                       "vertical": false
                     },
                     {
@@ -6000,8 +6009,17 @@
                     "columns": 12
                   },
                   "icon": "mdi:currency-eur",
-                  "name": "Max charge price (€/MWh)",
+                  "name": "Max charge price (€/kWh)",
                   "type": "tile",
+                  "vertical": false
+                },
+                {
+                  "type": "tile",
+                  "entity": "sensor.car_cost_to_charge_to_the_limit",
+                  "name": "Cost to charge to limit",
+                  "grid_options": {
+                    "columns": 12
+                  },
                   "vertical": false
                 },
                 {

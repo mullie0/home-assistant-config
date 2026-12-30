@@ -23,11 +23,12 @@
       },
       {
         "id": "blue_thunder_max_charge_price",
-        "min": -10.0,
-        "max": 200.0,
+        "min": 0.0,
+        "max": 0.6,
         "name": "Blue Thunder max charge price",
-        "step": 1.0,
-        "mode": "box"
+        "step": 0.01,
+        "mode": "box",
+        "unit_of_measurement": "EUR/kWh"
       },
       {
         "id": "dhw_temperature_max",
@@ -322,7 +323,6 @@
       {
         "id": "price_feed_in_fee_incl_vat",
         "name": "Price feed-in fee incl VAT",
-        "initial": 0.01678,
         "max": 0.2,
         "min": 0.0,
         "mode": "box",

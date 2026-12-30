@@ -462,6 +462,25 @@
       "disabled_by": null
     },
     {
+      "domain": "statistics",
+      "title": "Hot water tank change 10 min",
+      "entry_id": "01MB40GNZ2QQAG5GHP28XYNGJ0",
+      "options": {
+        "entity_id": "sensor.heat_pump_v2_dhw_temperature",
+        "keep_last_sample": true,
+        "max_age": {
+          "minutes": 10
+        },
+        "name": "Hot water tank change 10 min",
+        "percentile": 50.0,
+        "precision": 1.0,
+        "sampling_size": 200.0,
+        "state_characteristic": "change"
+      },
+      "data": {},
+      "disabled_by": null
+    },
+    {
       "domain": "switch_as_x",
       "title": "0xa4c13846e3460a39",
       "entry_id": "01MARWTC63ZZ57PPKRED11S05G",

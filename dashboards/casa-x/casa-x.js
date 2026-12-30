@@ -4,7 +4,7 @@ const THREE_URLS = ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.modu
 const THREE_SRI = 'sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28';
 const LAT = 52.28, LON = 5.17, DAY = 864e5, REPLAY_S = 45;
 
-// f: floor. p: outline in plan metres (x right, y towards the garden, as in floor-plan/*.json); m: the main rectangle of an odd shape.
+// f: floor (3 = outside). p: outline in plan metres (x right, y towards the garden, as in floor-plan/*.json); m: the main rectangle of an odd shape.
 // The scene is the plan turned half a turn, so the street is in front (+z). b: x0, z0, x1, z1 in the scene, for what isn't scanned.
 // l: lights, t: temperature source, a: areas whose signals light up here
 const ROOMS = {
@@ -12,7 +12,7 @@ const ROOMS = {
   dining: { n: 'Dining', f: 0, p: [[-3.08, 2.95], [3.76, 2.95], [3.76, 5.75], [-3.08, 5.75]], l: ['light.silicon_labs_ezsp_lights_dinning_ceiling', 'light.dining_table_light'] },
   kitchen: { n: 'Kitchen', f: 0, p: [[-.77, -1.3], [3.05, -1.3], [3.05, 2.95], [-.77, 2.95]], l: ['light.lights_kitchen_ceiling_helper'] },
   play: { n: 'Playroom', f: 0, p: [[-3.08, .4], [-.9, .4], [-.9, 2.95], [-3.08, 2.95]], l: ['light.light_playroom_ceiling_light'] },
-  hall: { n: 'Hall', f: 0, p: [[-3, -6.2], [-.9, -6.2], [-.9, -1.3], [-3, -1.3]], m: [-1.95, -6.2, -.9, -1.3], l: ['light.lights_hallway'], a: ['hallway'] },
+  hall: { n: 'Hall', f: 0, p: [[-3, -6.2], [-.9, -6.2], [-.9, -1.3], [-3, -1.3]], m: [-1.95, -6.2, -.9, -1.3], at: [-1.95, -5.45], l: ['light.lights_hallway'], a: ['hallway'] },
   toilet: { n: 'Toilet', f: 0, p: [[-3, -4.36], [-2.05, -4.36], [-2.05, -3.38], [-3, -3.38]], l: ['light.philips_929003045001_01_light'], a: ['toilet'] },
   closet: { n: 'Technical closet', f: 0, p: [[-3, -1.2], [-1, -1.2], [-1, .28], [-3, .28]], l: ['light.light_closet_light'], t: 'sensor.motion_technical_closet_temperature', a: ['technical_closet'] },
   bed: { n: 'Bedroom', f: 1, p: [[-.75, -5.95], [2.97, -5.95], [2.97, -1.7], [0, -1.7], [0, -2], [-.72, -2.4], [-.8, -2.4], [-.8, -3.28], [-.4, -3.28], [-.4, -5.25], [-.75, -5.25]], m: [-.4, -5.95, 2.97, -1.7], l: ['light.master_bedroom_spots'], t: 'climate.bedroom1', a: ['bedroom', 'bedroom_2'] },
@@ -22,9 +22,9 @@ const ROOMS = {
   isa: { n: 'Isa', f: 1, p: [[-2.97, -.48], [-.05, -.48], [-.05, 2.66], [-2.97, 2.66]], l: ['light.ikea_of_sweden_jetstrom_3030_ceiling_light'], t: 'climate.bedroom3', a: ['bedroom3'] },
   office: { n: 'Office', f: 2, b: [-3.05, -2.75, 1, 6.2], l: ['light.office_desk_lamp', 'light.office_standing_lamp'], t: 'sensor.temperature_office_temperature', a: ['office'] },
   tech: { n: 'Technical room', f: 2, b: [1, -2.75, 3.05, 6.2], l: [], t: 'sensor.heat_pump_v2_technical_room_temperature', a: ['heatpump', 'washing_room'] },
-  deck: { n: 'Deck', f: 0, out: 1, b: [-3.4, -9.2, 3.4, -6], l: ['light.outside_decklights_light'] },
-  garden: { n: 'Garden', f: 0, out: 1, b: [-3.7, -16, 4.4, -9.4], l: ['light.garden_lights'], a: ['outside'] },
-  garage: { n: 'Garage', f: 0, out: 1, b: [-7.4, -16.2, -3.9, -10.8], l: ['light.light_garage_outside_light'], a: ['car'] },
+  deck: { n: 'Deck', f: 3, out: 1, b: [-3.4, -9.2, 3.4, -6], l: ['light.outside_decklights_light'] },
+  garden: { n: 'Garden', f: 3, out: 1, b: [-3.7, -16, 4.4, -9.4], l: ['light.garden_lights'], a: ['outside'] },
+  garage: { n: 'Garage', f: 3, out: 1, b: [-7.4, -16.2, -3.9, -10.8], l: ['light.light_garage_outside_light'], a: ['car'] },
 };
 for (const r of Object.values(ROOMS)) if (r.p) { const x = r.p.map(q => q[0]), y = r.p.map(q => q[1]), m = r.m || [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; r.b = [-m[2], -m[3], -m[0], -m[1]]; }
 // inner walls in plan metres, per room that lights them: x0, y0, x1, y1. Gaps are doors
@@ -37,6 +37,8 @@ const WALLS = {
 // windows in plan metres: floor, x0, y0, x1, y1, and for a door its height. The street window of the living room and those behind curtains upstairs are assumed
 const WINDOWS = [[0, -2.8, 5.85, -1.3, 5.85], [0, 0, 5.85, 1.8, 5.85], [0, 3.14, -5.3, 3.14, -4], [0, 3.14, .8, 3.14, 2.2], [0, -1.65, -6.3, -1.1, -6.3], [0, .2, -6.3, 2.4, -6.3], [0, -2.5, -6.3, -1.72, -6.3, 2.15],
   [1, -1.7, -6.3, -.95, -6.3], [1, -.6, -6.3, 1.9, -6.3], [1, 3.14, -5.3, 3.14, -4.1], [1, -2.95, 2.8, -.85, 2.8], [1, .05, 2.8, 1.9, 2.8]];
+// side by side: name, bounds in plan metres (x0, y0, x1, y1) and scale of each floor. Laid out like the floor plans: street at the top
+const TILES = [['Ground floor', -3.14, -6.3, 3.85, 5.85, 1], ['First floor', -3.14, -6.3, 3.14, 2.8, 1], ['Attic', -3.05, -6.2, 3.05, 2.75, 1], ['Outside', -5.3, 6, 7.6, 16.4, .62]];
 const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total', down: 'sensor.ucg_ultra_port_5_rx', up: 'sensor.ucg_ultra_port_5_tx',
   top: 'sensor.roof_top_power', bottom: 'sensor.roof_bottom_power', inv1: 'sensor.inverter_1_power', inv2: 'sensor.inverter_2_power' }; // down and up: internet port of the router, Mbit/s
 // every solar panel by its inverter input. Rows on the house roof: bottom, top. On the garage: pairs of one facing east and one facing west,
@@ -79,6 +81,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 :focus-visible{outline:3px solid #ffc56b;outline-offset:2px}
 .lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;text-align:center;font-size:14px;text-shadow:0 1px 6px #000c;will-change:transform;transition:opacity .4s}
 .lab b{display:block;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}.lab.r{font-size:13px;font-weight:600}.lab.r b{display:inline;font-size:13px;font-weight:500;opacity:.8}
+.lab.f{font-size:17px;font-weight:650;white-space:nowrap}.side .lab.r{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;min-width:44px;padding:7px 9px;line-height:1.15;background:#0a1024b0;border-radius:12px;text-shadow:none}.side .lab.r b{display:block}@media(max-width:600px){.side .lab.r{font-size:11px;padding:5px 6px;min-width:36px}.side .lab.r b{font-size:11px}.lab.f{font-size:14px}}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 0;display:flex;align-items:flex-start;gap:16px;pointer-events:none;text-shadow:0 1px 10px #0009}
 .top button{pointer-events:auto;width:48px;height:48px;border-radius:24px;background:#0a1024a8;display:grid;place-items:center;flex:none}
 .clock{font-size:44px;font-weight:650;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}.say{font-size:17px;margin-top:6px;max-width:34ch;min-height:1.3em}
@@ -115,13 +118,13 @@ class CasaX extends HTMLElement {
     this.attachShadow({ mode: 'open' }).innerHTML = `<style>${CSS}</style><div class="app"><div class="labs"></div>
 <div class="top"><button data-a="exit" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="clock"></div><div class="say"></div></div><div class="sig"><b>0</b>signals from the house<br>since you opened this</div></div>
 <div class="bar"><div class="card"></div><div class="time"><input type="range" min="0" max="1000" value="0" aria-label="Time in the last 24 hours"></div>
-<div class="btns"><button data-a="open">Open the house</button><button data-a="replay">Relive the last 24 hours</button><button data-a="show">Light show</button></div></div><div class="msg">Building your house…</div></div>`;
+<div class="btns"><button data-a="open">Open the house</button><button data-a="side">Floors side by side</button><button data-a="replay">Relive the last 24 hours</button><button data-a="show">Light show</button></div></div><div class="msg">Building your house…</div></div>`;
     const app = this.$('.app');
     app.addEventListener('click', e => { const b = e.composedPath().find(x => x.dataset?.a); if (b) this.act(b.dataset.a, b.dataset.v); });
     const s = this.$('input');
     s.addEventListener('input', () => { this.playing = false; this.T = this.t0 + s.value / 1000 * DAY; });
     s.addEventListener('change', () => { this.playing = true; });
-    this.sig = 0; this.e = 0; this.eTo = 0; this.T = null;
+    this.sig = 0; this.e = 0; this.eTo = 0; this.s = 0; this.sTo = 0; this.pan = [0, 0]; this.T = null;
   }
   async start() {
     try { this.T3 ||= await loadThree(); } catch (e) { this.$('.msg').textContent = 'The 3D part could not be loaded. It needs the internet once.'; return; }
@@ -219,10 +222,10 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const land = [[new T.CylinderGeometry(21, 19.5, 1.2, 56), 0, -.72, -1, '#5d8a4c'], box(34, .06, 4.4, 0, -.1, 11.3, '#59606c'), box(3, .07, 5.6, -5.5, -.09, 6.4, '#8d8a86'), box(1.4, .07, 2.9, 2.1, -.09, 7.8, '#a39a8c')];
     for (const [x, z, s] of [[-13, -8.5, 1], [-15.5, -1.5, 1], [-12.5, 3.6, .8], [9.5, -10, 1.2], [13.5, -5, 1.4], [13.6, 5.4, .9], [-11.5, -14.5, .9], [6.9, -14.2, 1.1], [-16.5, 3.4, .8]]) land.push(cyl(.16 * s, 1.6 * s, x, .6 * s, z, '#6b4b36'), ball(1.25 * s, x, 2.3 * s, z, '#4f8a55'), ball(.85 * s, x + .6 * s, 3.1 * s, z + .2, '#62a05f'));
     for (let i = -14; i < 15; i += 4) land.push(box(1.5, .07, .16, i, -.06, 11.3, '#d9dce2'));
-    world.add(new T.Mesh(solid(land), mat()));
+    const ground = this.three.ground = new T.Group(); world.add(ground); ground.add(new T.Mesh(solid(land), mat()));
 
     // rooms. pb: a box and slab: a flat shape, both in plan metres
-    const H = 2.6, floors = [0, 1, 2].map(() => { const g = new T.Group(); world.add(g); return g; });
+    const H = 2.6, floors = [0, 1, 2, 3].map(() => { const g = new T.Group(); world.add(g); return g; });
     const shape = p => new T.Shape(p.map(([x, y]) => new T.Vector2(-x, y))), flat = (p, h) => new T.ExtrudeGeometry(shape(p), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2);
     const slab = (p, h, y, c) => [flat(p, h), 0, y, 0, c], pb = (x, y, w, d, h, c, up = 0) => box(w, h, d, -x - w / 2, up + h / 2, -y - d / 2, c);
     const stairs = c => { // winds up from the hall towards the garden: turn, straight, turn
@@ -286,10 +289,10 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     };
     this.three.panels = [];
     panels(ROOF, [1.45, .07, 2.05], n => { const q = sl * (.28 + (n >> 2) * .42); o.position.set(-2.3 + n % 4 * 1.53, q * Math.sin(an) + .1 * Math.cos(an), -(hd - q * Math.cos(an)) - .1 * Math.sin(an)); o.rotation.set(-an, 0, 0); }, roof);
-    panels(SHED, [1.6, .07, 1.5], n => { o.position.set(-6.5 + n % 2 * 1.7, 2.66, -12 - (n >> 1) * 1.62); o.rotation.set(0, 0, n % 2 ? -.22 : .22); }, world);
+    panels(SHED, [1.6, .07, 1.5], n => { o.position.set(-6.5 + n % 2 * 1.7, 2.66, -12 - (n >> 1) * 1.62); o.rotation.set(0, 0, n % 2 ? -.22 : .22); }, floors[3]);
 
     // battery, car, power line
-    const things = new T.Group(); world.add(things);
+    const things = new T.Group(); ground.add(things);
     things.add(new T.Mesh(solid([box(.9, .2, .9, 4.6, 0, 1.4, '#3c4452'), box(.9, .12, .9, 4.6, 2.55, 1.4, '#3c4452'), box(.16, 6.4, .16, 8.4, 3.2, 7.4, '#6b5240'), box(1.9, .12, .12, 8.4, 5.9, 7.4, '#6b5240'),
       box(4.6, 1.1, .6, -1.4, .45, 9.9, '#3f6b3a'), box(2.6, 1.1, .6, 4.6, .45, 9.9, '#3f6b3a'), box(1.1, .05, 3.6, 2.1, -.1, 8.1, '#8a8178'), // front hedges and path, as the doorbell sees them
       box(1.8, .5, 4.2, -5.5, .55, 6.6, '#2f6fb7'), box(1.5, .5, 2.2, -5.5, 1.02, 6.5, '#1c2a3d'), box(1.4, .06, 1.6, -5.5, 1.3, 6.5, '#2f6fb7'), ...[-1, 1].flatMap(s => [5.2, 8].map(z => box(.25, .6, .6, -5.5 + s * .85, .3, z, '#14161b')))]), mat()));
@@ -325,7 +328,8 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const L = this.$('.labs'), T = this.T3; L.innerHTML = ''; this.lab = {};
     const add = (k, pos, f, room) => { const d = document.createElement('div'); d.className = 'lab' + (room ? ' r' : ''); d.append(document.createElement('span'), document.createElement('b')); L.append(d); this.lab[k] = { d, pos: new T.Vector3(...pos), f, room, t: '' }; };
     add('solar', [0, 4.3, 1.75], 'roof'); add('bat', [4.6, 3.5, 1.4]); add('grid', [8.4, 7.2, 7.4]); add('car', [-5.5, 2.4, 6.6]); add('wan', [5.4, .6, 11.4]); add('house', [-1, -1.5, 7.6]);
-    for (const [k, r] of Object.entries(ROOMS)) { const [a, b, c, d] = r.b; add('r_' + k, [(a + c) / 2, .9, (b + d) / 2], r.f, 1); }
+    for (const [k, r] of Object.entries(ROOMS)) { const [a, b, c, d] = r.b; add('r_' + k, r.at ? [-r.at[0], .9, -r.at[1]] : [(a + c) / 2, .9, (b + d) / 2], r.f, 1); Object.assign(this.lab['r_' + k].d.dataset, { a: 'room', v: k }); }
+    TILES.forEach(([n, x0, y0, x1], i) => { add('f_' + i, [-(x0 + x1) / 2, i < 2 ? 2.8 : .4, -y0 + .7], i); const l = this.lab['f_' + i]; l.tile = 1; l.d.classList.add('f'); l.d.firstChild.textContent = n; });
   }
   controls(el) {
     const ps = new Map(); let moved = 0, pinch = 0;
@@ -333,6 +337,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     el.addEventListener('pointermove', e => {
       const o = ps.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1]; ps.set(e.pointerId, [e.clientX, e.clientY]); this.touch = performance.now(); moved += Math.abs(dx) + Math.abs(dy);
       if (ps.size > 1) { const [a, b] = [...ps.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.zoom = clamp(this.zoom * pinch / q, .45, 1.6); pinch = q; }
+      else if (moved > 8 && this.sTo) { const q = 2 * .176 * this.D / this.Hh; this.pan = [clamp(this.pan[0] + dx * q, -16, 16), clamp(this.pan[1] + dy * q, -14, 14)]; }
       else if (moved > 8) { this.yaw -= dx * .006; this.pitch = clamp(this.pitch + dy * .005, .06, 1.35); }
     });
     const up = e => { if (ps.delete(e.pointerId) && !ps.size && moved < 9 && e.type === 'pointerup') this.tap(e); };
@@ -366,7 +371,11 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   async act(a, v) {
     if (a === 'exit') { this.stopShow = true; if (history.length > 1) history.back(); else { history.pushState(null, '', '/'); window.dispatchEvent(new Event('location-changed')); } }
     if (a === 'close') this.close();
-    if (a === 'open') { this.eTo = this.eTo ? 0 : 1; this.touch = 0; const b = this.$('[data-a=open]'); b.textContent = this.eTo ? 'Close the house' : 'Open the house'; b.classList.toggle('on', !!this.eTo); }
+    if (a === 'room') this.room(v);
+    if (a === 'open' || a === 'side') {
+      const open = a === 'open' && !this.eTo, side = a === 'side' && !this.sTo; this.eTo = +open; this.sTo = +side; this.touch = 0; this.pan = [0, 0]; this.zoom = 1; this.close();
+      const b = this.$('[data-a=open]'), c = this.$('[data-a=side]'); b.textContent = open ? 'Close the house' : 'Open the house'; c.textContent = side ? 'Back to the house' : 'Floors side by side'; b.classList.toggle('on', open); c.classList.toggle('on', side); this.$('.app').classList.toggle('side', side);
+    }
     if (a === 'toggle') { const ids = this.ids(v), on = ids.some(i => this._h.states[i].state === 'on'); this.three.rooms[v].pulse = 1; this.close(); await this.call('light', on ? 'turn_off' : 'turn_on', on ? { entity_id: ids } : { entity_id: ids, brightness_pct: 100 }); }
     if (a === 'color') { const [k, n] = v.split('|'); this.three.rooms[k].pulse = 1; await this.call('light', 'turn_on', { entity_id: this.ids(k, true), brightness_pct: 100, ...(n === 'Warm' ? { color_temp_kelvin: 2400 } : { rgb_color: SWATCH[n] }) }); }
     if (a === 'replay') this.T == null ? this.replay() : this.leaveReplay();
@@ -412,6 +421,14 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   }
 
   // ---------- every frame ----------
+  layout() { // where each floor lands side by side: one row on a wide screen, two rows on a phone. Returns shifts in plan metres and the camera distance that fits them
+    const wide = this.W > this.Hh, key = this.W + 'x' + this.Hh; if (this.lk === key) return this.lo; this.lk = key;
+    const rows = wide ? [[0, 1, 2, 3]] : [[0, 1], [2, 3]], gap = 1.5, size = i => { const [, a, b, c, d, k] = TILES[i]; return [(c - a) * k, (d - b) * k]; }, at = []; let y = 0, W = 0;
+    for (const row of rows) { const w = row.reduce((n, i) => n + size(i)[0], gap * (row.length - 1)); let x = -w / 2; W = Math.max(W, w); for (const i of row) { const [, a, b, , , k] = TILES[i]; at[i] = [x - a * k, y - b * k]; x += size(i)[0] + gap; } y += Math.max(...row.map(i => size(i)[1])) + 2.2; }
+    const H = y - 2.2, top = wide ? 130 : 150, bot = wide ? 95 : 140, D = Math.max((W / 2 + .8) * 1.08 / (.176 * this.W / this.Hh), (H / 2 + .6) * 1.02 / (.176 * (1 - (top + bot) / this.Hh)));
+    for (const q of at) q[1] -= H / 2;
+    return this.lo = { at, D, dz: -(bot - top) / 2 * 2 * .176 * D / this.Hh };
+  }
   frame(now) {
     const T = this.T3, X = this.three, dt = clamp((now - this.last) / 1000, 0, .1), age = (now - this.born) / 1000; this.last = now;
     if (!this._h || !this.W) return;
@@ -432,14 +449,17 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     X.sky.material.uniforms.h.value.set('#ff7a3c').multiplyScalar(dusk * (.95 - grey * .5));
     X.stars.material.opacity = 1 - day;
     C(this.G.amb.value, '#1b2647', '#8a9bb0', day); this.G.sunC.value.set('#ffd9a8').multiplyScalar(day * (.75 - grey * .4)).lerp(this._c.set('#ff9a5c'), dusk * .25);
+    { const S = ease(this.s); this.G.amb.value.lerp(this._c.set('#8a9bb0'), .4 * S * (1 - day)); X.sky.material.uniforms.h.value.multiplyScalar(1 - S); }
     this.glass.opacity = .05 + day * .05; for (const m of this.edge) m.opacity = .3 + .3 * (1 - day);
 
     // floors fall into place, then the house opens and closes
     this.e += (this.eTo - this.e) * (1 - Math.exp(-dt * 3.2));
     const drop = i => { const t = clamp((age - .3 - i * .45) / 1.3); return (1 - (1 - (1 - t) ** 4)) * 26; };
-    X.floors.forEach((f, i) => { f.position.y = i * 2.93 + i * 3.1 * this.e + drop(i); });
-    X.roof.position.y = 5.76 + 8.2 * this.e + drop(3);
-    const core = this._v.set(0, 2.6 + 2.6 * this.e, 1.2).clone(); X.core.position.copy(core); X.core.scale.setScalar(2.6 + .3 * Math.sin(age * 2.4)); X.core.material.opacity = .75 * clamp(age - 2);
+    // side by side: the floors slide apart and land next to each other, the roof flies off and the land sinks away
+    this.s = clamp(this.s + (this.sTo ? dt : -dt) / 1.5); const S = ease(this.s), out = ease(clamp(this.s * 1.6)), low = 1 - ease(clamp(this.s * 1.6 - .6)), lay = this.layout();
+    X.floors.forEach((f, i) => { const n = i % 3, k = 1 + (TILES[i][5] - 1) * out; f.scale.setScalar(k); f.position.set(-lay.at[i][0] * out, (n * 2.93 + n * 3.1 * this.e) * low + drop(n), -lay.at[i][1] * out); });
+    X.roof.position.y = 5.76 + 8.2 * this.e + drop(3) + 45 * S; X.roof.visible = S < .8; X.ground.position.y = -70 * S; X.ground.visible = S < .8;
+    const core = this._v.set(0, 2.6 + 2.6 * this.e, 1.2).clone(); X.core.position.copy(core); X.core.scale.setScalar(2.6 + .3 * Math.sin(age * 2.4)); X.core.material.opacity = .75 * clamp(age - 2) * (1 - out);
 
     for (const [k, r] of Object.entries(ROOMS)) {
       const q = X.rooms[k], to = this.lightOf(r), v = 1 - Math.exp(-dt * 6); let m = 0;
@@ -462,22 +482,23 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       f.c.v0.set(...pos[f.key]); f.c.v2.copy(core); f.c.v1.addVectors(f.c.v0, f.c.v2).multiplyScalar(.5); f.c.v1.y += f.key === 'solar' ? 0 : 1.8; if (wan) { f.c.v1.set(pos[f.key][0], .6, 5.4); f.pts.material.size = .8 + k; }
       const n = wan ? (f.w < .005 ? 0 : Math.round(4 + k * 66)) : f.w < 15 ? 0 : Math.round(clamp(6 + f.w / 45, 6, 70)); f.ph += dt * (wan ? .12 + k * .9 : .16 + clamp(f.w / 6000) * .35) * Math.sign(p || 1);
       const a = f.pts.geometry.attributes.position; for (let i = 0; i < n; i++) { f.c.getPoint((((i / n + f.ph) % 1) + 1) % 1, this._v); a.setXYZ(i, this._v.x + Math.sin(i * 12.9) * .16, this._v.y + Math.sin(i * 7.7 + age) * .16, this._v.z + Math.cos(i * 4.1) * .16); }
-      a.needsUpdate = true; f.pts.geometry.setDrawRange(0, n); f.pts.material.opacity = clamp(age - 2.5);
-      const b = f.ln.geometry.attributes.position; for (let i = 0; i < 41; i++) { f.c.getPoint(i / 40, this._v); b.setXYZ(i, this._v.x, this._v.y, this._v.z); } b.needsUpdate = true; f.ln.material.opacity = clamp(age - 2.5) * (n ? .35 : .09);
+      a.needsUpdate = true; f.pts.geometry.setDrawRange(0, n); f.pts.material.opacity = clamp(age - 2.5) * (1 - out);
+      const b = f.ln.geometry.attributes.position; for (let i = 0; i < 41; i++) { f.c.getPoint(i / 40, this._v); b.setXYZ(i, this._v.x, this._v.y, this._v.z); } b.needsUpdate = true; f.ln.material.opacity = clamp(age - 2.5) * (n ? .35 : .09) * (1 - out);
     }
     // sparks
     const sa = X.spk.geometry.attributes.position; X.sparks = X.sparks.filter(q => (q.t += dt * .75) < 1);
     for (let i = 0; i < 180; i++) { const q = X.sparks[i]; if (!q) { sa.setXYZ(i, 0, -999, 0); continue; }
-      if (q.k === 'roof') this._v.set(q.x * 6, X.roof.position.y + 2, 1.75 + q.z * 3); else { const r = ROOMS[q.k]; this._v.copy(X.rooms[q.k].at); this._v.x += q.x * (r.b[2] - r.b[0]) * .7; this._v.z += q.z * (r.b[3] - r.b[1]) * .7; this._v.y += X.floors[r.f].position.y; }
-      const t = ease(q.t); this._v.lerp(core, t); this._v.y += Math.sin(t * Math.PI) * 1.6; sa.setXYZ(i, this._v.x, this._v.y, this._v.z); }
+      if (q.k === 'roof' || S && S < 1) { if (S) { sa.setXYZ(i, 0, -999, 0); continue; } } if (q.k === 'roof') this._v.set(q.x * 6, X.roof.position.y + 2, 1.75 + q.z * 3); else { const r = ROOMS[q.k]; this._v.copy(X.rooms[q.k].at); this._v.x += q.x * (r.b[2] - r.b[0]) * .7; this._v.z += q.z * (r.b[3] - r.b[1]) * .7; this._v.multiplyScalar(X.floors[r.f].scale.x).add(X.floors[r.f].position); }
+      const t = ease(q.t); if (S) this._v.y += t * 3; else this._v.lerp(core, t); this._v.y += Math.sin(t * Math.PI) * 1.6; sa.setXYZ(i, this._v.x, this._v.y, this._v.z); }
     sa.needsUpdate = true;
     const wet = this.T == null && /rain|pour|snow|hail/.test(wx), snow = /snow/.test(wx); X.rain.visible = wet;
     if (wet) { const a = X.rain.geometry.attributes.position; for (let i = 0; i < 900; i++) { let y = a.getY(i) - dt * (snow ? 2 : 17); if (y < 0) y += 24; a.setY(i, y); } a.needsUpdate = true; }
 
     // camera: swoop in, then drift until someone touches it
-    if (!this.touch || now - this.touch > 6000) this.yaw += dt * (this.T != null ? .1 : .07);
-    const intro = 1 - ease(clamp(age / 4.2)), fit = Math.max(1, (1.45 / Math.max(.42, this.W / this.Hh)) ** .68), D = (30.5 + 14 * this.e) * this.zoom * fit + intro * 70, ph = clamp(this.pitch + intro * .75, .06, 1.4), ya = this.yaw - intro * 2.6, cy = 2.9 + 3.6 * this.e;
-    X.cam.position.set(Math.sin(ya) * Math.cos(ph) * D, cy + Math.sin(ph) * D, Math.cos(ya) * Math.cos(ph) * D - 1.5); X.cam.lookAt(0, cy - 1.7, -1.5); this.ya = ya;
+    if (!this.sTo && (!this.touch || now - this.touch > 6000)) this.yaw += dt * (this.T != null ? .1 : .07);
+    const fov = 38 - 18 * ease(this.s); if (X.cam.fov !== fov) { X.cam.fov = fov; X.cam.updateProjectionMatrix(); }
+    const intro = 1 - ease(clamp(age / 4.2)), fit = Math.max(1, (1.45 / Math.max(.42, this.W / this.Hh)) ** .68), mix = (a, b) => a + (b - a) * S, D = this.D = mix((30.5 + 14 * this.e) * fit, lay.D) * this.zoom + intro * 70, ph = mix(clamp(this.pitch + intro * .75, .06, 1.4), 1.22), ya = mix(this.yaw, Math.PI * (1 + 2 * Math.round((this.yaw / Math.PI - 1) / 2))) - intro * 2.6, cy = mix(2.9 + 3.6 * this.e, 1.7), tx = this.pan[0] * S, tz = mix(-1.5, this.pan[1] + lay.dz * this.zoom);
+    X.cam.position.set(Math.sin(ya) * Math.cos(ph) * D + tx, cy + Math.sin(ph) * D, Math.cos(ya) * Math.cos(ph) * D + tz); X.cam.lookAt(tx, cy - 1.7, tz); this.ya = ya;
     X.renderer.render(X.scene, X.cam);
     if (location.search.includes('debug') && now - (this.dbg || 0) > 1000) { // the tablet's own screenshots leave the 3D part out, so say in words what was drawn
       const g = X.renderer.getContext(), p = new Uint8Array(4), d = [.5, .2, .8].map(y => { g.readPixels(g.drawingBufferWidth / 2, g.drawingBufferHeight * y, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p.slice(0, 3)].join('/'); }), r = this.$('[data-a=open]').getBoundingClientRect();
@@ -490,13 +511,13 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const full = { solar: ['Sun', w.solar], bat: ['Battery', w.soc], grid: [w.net > 0 ? 'From the grid' : 'To the grid', w.net], car: ['Car', w.carsoc], house: ['House uses', w.house], wan: ['Internet', w.down == null ? null : `↓ ${mbit(X.flows.find(f => f.key === 'down').w)}  ↑ ${mbit(X.flows.find(f => f.key === 'up').w)} Mbit/s`] };
     for (const [k, L] of Object.entries(this.lab)) {
       if (k === 'house') L.pos.set(Math.sin(this.ya) * 7, -1.5, Math.cos(this.ya) * 9); // always at the feet of the house
-      const v = this._v.copy(L.pos); let o = vis;
+      const v = this._v.copy(L.pos), side = this.s > .9 ? (this.s - .9) * 10 : 0; let o = L.tile ? side : L.room ? vis : vis * (1 - clamp(this.s * 5));
       if (['bat', 'grid', 'car', 'wan'].includes(k)) o *= clamp(2.4 + 3 * (v.x * Math.sin(this.ya) + v.z * Math.cos(this.ya)) / Math.hypot(v.x, v.z)); // hidden behind the house
-      if (L.f === 'roof') v.y += X.roof.position.y; else if (typeof L.f === 'number') v.y += X.floors[L.f].position.y;
-      if (L.room) o *= clamp(this.e * 2 - 1) * (this.W < 600 && !ROOMS[k.slice(2)].t ? 0 : 1);
+      if (L.f === 'roof') v.y += X.roof.position.y; else if (typeof L.f === 'number') v.multiplyScalar(X.floors[L.f].scale.x).add(X.floors[L.f].position);
+      if (L.room) o *= Math.max(side, clamp(this.e * 2 - 1) * (this.W < 600 && !ROOMS[k.slice(2)].t ? 0 : 1));
       v.project(X.cam); L.d.style.opacity = v.z > 1 ? 0 : o;
       if (o > .01) L.d.style.transform = `translate(${(k === 'wan' ? clamp((v.x + 1) / 2 * this.W, 85, this.W - 85) : (v.x + 1) / 2 * this.W).toFixed(1)}px,${((1 - v.y) / 2 * this.Hh + (k === 'wan' && this.W < 600 ? 46 : 0)).toFixed(1)}px) translate(-50%,-50%)`;
-      if (now - (L.at || 0) < 400) continue; L.at = now;
+      if (L.tile || now - (L.at || 0) < 400) continue; L.at = now;
       if (L.room) { const r = ROOMS[k.slice(2)], s = this.T == null && r.t ? this._h.states[r.t] : null, t = s && !bad(s) ? parseFloat(r.t.startsWith('climate') ? s.attributes.current_temperature : s.state) : NaN; set(L.d.firstChild, r.n); set(L.d.lastChild, isNaN(t) ? '' : ` ${t.toFixed(1)}°`); }
       else { const [n, x] = full[k]; set(L.d.firstChild, n); set(L.d.lastChild, x == null ? '–' : k === 'wan' ? x : k === 'bat' || k === 'car' ? Math.round(x) + '%' : watts(x)); }
     }

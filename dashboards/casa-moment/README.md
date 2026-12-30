@@ -16,3 +16,12 @@ If somebody else is home, the good night / close up slide is not offered. If nob
 
 Guest mode uses the helper `input_datetime.casa_guest_until` (made in the UI): guest mode is on while that time is in the future,
 so it always ends by itself. While on, "a guest" counts as somebody at home. Only this page reads it; no automation does yet.
+
+Added 30 Dec 2026 (not installed until Olivier says yes):
+
+- **Container**: from 16:00 the day before a pickup, a banner in the colour of the container until somebody taps "It's outside".
+  Uses `input_datetime.bins_outside_for`, the same helper, names, colours and start hour as the kitchen tablet, so one tick clears both.
+- **Tonight** (evening): car, dishwasher and doors in one card. Tap a line to read why. "Charge now instead" only shows if
+  `script.car_charge_now` exists; that script still has to be made (it should fire the `CAR_CHARGE_NOW` answer of the car automation).
+- **Doorbell**: for 90 seconds after a ring the front door picture is on top of every tab. Talk opens Casa Phone's doorbell page.
+- **Cameras**: the camera icon at the top. Pictures refresh every 2 seconds, only while they are on screen.

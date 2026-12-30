@@ -148,6 +148,18 @@ template:
           {{ (percent * 0.73 * price) | round(2) }}
 
 script:
+  car_charge_now:
+    alias: Car – charge now
+    description: >-
+      For the button in Casa new. Gives the same answer as "Charge now" in the phone message,
+      so the charging automation does the rest.
+    icon: mdi:ev-station
+    mode: single
+    sequence:
+      - event: mobile_app_notification_action
+        event_data:
+          action: CAR_CHARGE_NOW
+
   car_charging_warn_cannot_stop:
     alias: Car – warn that charging can't be stopped
     description: Used by both car charging automations, so there is one warning per 25 minutes.

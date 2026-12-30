@@ -21,7 +21,7 @@ const ROOMS = {
   landing: { n: 'Landing', f: 1, p: [[-2, -3.25], [-.8, -3.25], [-.8, -1.5], [-.7, -1.5], [-.7, -.58], [-2, -.58]], l: ['light.lights_overloop'] },
   isa: { n: 'Isa', f: 1, p: [[-2.97, -.48], [-.05, -.48], [-.05, 2.66], [-2.97, 2.66]], l: ['light.ikea_of_sweden_jetstrom_3030_ceiling_light'], t: 'climate.bedroom3', a: ['bedroom3'] },
   office: { n: 'Office', f: 2, b: [-3.05, -2.75, 1, 6.2], l: ['light.office_desk_lamp', 'light.office_standing_lamp'], t: 'sensor.temperature_office_temperature', a: ['office'] },
-  tech: { n: 'Technical room', f: 2, b: [1, -2.75, 3.05, 6.2], l: [], t: 'sensor.heat_pump_v2_technical_room_temperature', a: ['heatpump', 'washing_room'] },
+  tech: { n: 'Washing room', f: 2, b: [1, -2.75, 3.05, 6.2], l: [], t: 'sensor.heat_pump_v2_technical_room_temperature', a: ['heatpump', 'washing_room'] },
   deck: { n: 'Deck', f: 3, out: 1, b: [-3.4, -9.2, 3.4, -6], l: ['light.outside_decklights_light'] },
   garden: { n: 'Garden', f: 3, out: 1, b: [-3.7, -16, 4.4, -9.4], l: ['light.garden_lights'], a: ['outside'] },
   garage: { n: 'Garage', f: 3, out: 1, b: [-7.4, -16.2, -3.9, -10.8], l: ['light.light_garage_outside_light'], a: ['car'] },
@@ -57,6 +57,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const watts = w => Math.abs(w) >= 1000 ? (Math.abs(w) / 1000).toFixed(1) + ' kW' : Math.round(Math.abs(w)) + ' W';
 const mbit = m => m < 10 ? m.toFixed(1) : String(Math.round(m));
 
+// the weather as numbers from 0 to 1. Open the page with ?weather=snowy (or any other state) to try one
+const SKY = 'weather.forecast_home', WX = { 'clear-night': 'Clear', sunny: 'Sunny', partlycloudy: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rainy: 'Rain', pouring: 'Heavy rain', snowy: 'Snow', 'snowy-rainy': 'Sleet', hail: 'Hail', lightning: 'Thunder', 'lightning-rainy': 'Thunder and rain', windy: 'Windy', 'windy-variant': 'Windy and cloudy', exceptional: 'Extreme weather' };
+function skyOf(st) {
+  const force = new URLSearchParams(location.search).get('weather'), w = force || st?.state || '', a = st?.attributes || {};
+  const rain = { rainy: .5, pouring: 1, 'lightning-rainy': .9, 'snowy-rainy': .35, hail: .6 }[w] || 0, snow = { snowy: 1, 'snowy-rainy': .5 }[w] || 0;
+  let cloud = { sunny: 0, 'clear-night': 0, partlycloudy: .45, windy: .35 }[w] ?? (w && !['unavailable', 'unknown'].includes(w) ? 1 : 0); if (!force && a.cloud_coverage != null) cloud = a.cloud_coverage / 100;
+  if (rain || snow) cloud = Math.max(cloud, .85);
+  const ms = (a.wind_speed || 0) * ({ 'm/s': 3.6, mph: 1.609, kn: 1.852 }[a.wind_speed_unit] || 1), kmh = force?.startsWith('windy') ? Math.max(55, ms) : ms, from = (parseFloat(a.wind_bearing) || 0) * Math.PI / 180;
+  return { w, cloud, rain, snow, fog: w === 'fog' ? 1 : rain * .22 + snow * .3, storm: /lightning/.test(w) ? 1 : 0, wx: Math.sin(from) * Math.min(1, kmh / 60), wz: -Math.cos(from) * Math.min(1, kmh / 60), kmh, from: a.wind_bearing, temp: a.temperature };
+}
 function sunAt(ms) { // elevation and azimuth in radians
   const r = Math.PI / 180, d = ms / DAY - 10957.5, g = (357.529 + .98560028 * d) * r;
   const q = 280.459 + .98564736 * d, l = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, e = 23.439 * r;
@@ -81,14 +91,14 @@ const CSS = `
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 :focus-visible{outline:3px solid #ffc56b;outline-offset:2px}
-.lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;text-align:center;font-size:14px;text-shadow:0 1px 6px #000c;will-change:transform;transition:opacity .4s}
+.lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;text-align:center;font-size:14px;text-shadow:0 0 3px #000b,0 1px 8px #000d;will-change:transform;opacity:0;transition:opacity .4s}
 .lab b{display:block;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}.lab.r{font-size:13px;font-weight:600}.lab.r b{display:inline;font-size:13px;font-weight:500;opacity:.8}
-.lab.f{font-size:17px;font-weight:650;white-space:nowrap}.side .lab.r{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;min-width:44px;padding:7px 9px;line-height:1.15;background:#0a1024b0;border-radius:12px;text-shadow:none}.side .lab.r b{display:block}.side [data-a=hp]{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;font-size:13px;line-height:1.15;padding:7px 9px;background:#0a1024b0;border-radius:12px;text-shadow:none}.side [data-a=hp] b{font-size:14px;white-space:nowrap}@media(max-width:600px){.side .lab.r{font-size:11px;padding:5px 6px;min-width:36px}.side .lab.r b{font-size:11px}.lab.f{font-size:14px}.side [data-a=hp],.side [data-a=hp] b{font-size:11px}}
+.lab.f{font-size:17px;font-weight:650;white-space:nowrap}.side .lab.r{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;min-width:44px;padding:7px 9px;line-height:1.15;background:#0a1024b0;border-radius:12px;text-shadow:none}.side .lab.r b{display:block}.side .pw{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;font-size:13px;line-height:1.15;padding:7px 9px;background:#0a1024b0;border-radius:12px;text-shadow:none}.side .pw b{font-size:14px;white-space:nowrap}@media(max-width:600px){.side .lab.r{font-size:11px;padding:5px 6px;min-width:36px}.side .lab.r b{font-size:11px}.lab.f{font-size:14px}.side .pw,.side .pw b{font-size:11px}}.lab.power b{color:#ffd071}.lab.net b{color:#6fe0ff}
 .lab.snd{pointer-events:auto;cursor:pointer;display:none;width:60px}.lab.snd.on{display:block}.lab.snd i{display:grid;place-items:center;height:60px;border-radius:12px;background:#3b2a66 center/cover;font:600 28px/1 system-ui;box-shadow:0 4px 18px #000a,0 0 22px #b388ff90;animation:beat 1s ease-in-out infinite}.lab.snd span,.lab.snd b{display:none}@keyframes beat{50%{transform:scale(1.07)}}@media(max-width:600px){.lab.snd{width:44px}.lab.snd i{height:44px;border-radius:9px}}.side .lab.snd{width:38px}.side .lab.snd i{height:38px;border-radius:9px;font-size:20px}@media(prefers-reduced-motion:reduce){.lab.snd i{animation:none}}
-.top{position:absolute;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 0;display:flex;align-items:flex-start;gap:16px;pointer-events:none;text-shadow:0 1px 10px #0009}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 40px;background:linear-gradient(#0a10248c,#0a102400);display:flex;align-items:flex-start;gap:16px;pointer-events:none;text-shadow:0 1px 10px #0009}
 .top button{pointer-events:auto;width:48px;height:48px;border-radius:24px;background:#0a1024a8;display:grid;place-items:center;flex:none}
 .clock{font-size:44px;font-weight:650;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}.say{font-size:17px;margin-top:6px;max-width:34ch;min-height:1.3em}
-.sig{margin-left:auto;text-align:right;font-size:14px}.sig b{display:block;font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+.wx{font-size:14px;opacity:.85;margin-top:4px;max-width:36ch}.sig{margin-left:auto;text-align:right;font-size:14px}.sig b{display:block;font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
 .bar{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
 .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.btns button,.card button{pointer-events:auto;min-height:52px;padding:0 22px;border-radius:26px;background:#0a1024c7;font-size:17px;font-weight:600}
 .btns .on,.card .go{background:#ffc56b;color:#2b1700}
@@ -119,7 +129,7 @@ class CasaX extends HTMLElement {
   $(q) { return this.shadowRoot.querySelector(q); }
   build() {
     this.attachShadow({ mode: 'open' }).innerHTML = `<style>${CSS}</style><div class="app"><div class="labs"></div>
-<div class="top"><button data-a="exit" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="clock"></div><div class="say"></div></div><div class="sig"><b>0</b>signals from the house<br>since you opened this</div></div>
+<div class="top"><button data-a="exit" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="clock"></div><div class="say"></div><div class="wx"></div></div><div class="sig"><b>0</b>signals from the house<br>since you opened this</div></div>
 <div class="bar"><div class="card"></div><div class="time"><input type="range" min="0" max="1000" value="0" aria-label="Time in the last 24 hours"></div>
 <div class="btns"><button data-a="open">Open the house</button><button data-a="side">Floors side by side</button><button data-a="replay">Relive the last 24 hours</button><button data-a="show">Light show</button></div></div><div class="msg">Building your house…</div></div>`;
     const app = this.$('.app');
@@ -165,7 +175,7 @@ class CasaX extends HTMLElement {
   }
   async loadHistory() {
     const now = Date.now(), t0 = now - DAY, ws = m => this._h.callWS(m), o = {};
-    const ids = LIGHTS.filter(i => this._h.states[i]), pw = [...Object.values(P), ...ROOF, ...SHED];
+    const ids = [...LIGHTS, SKY].filter(i => this._h.states[i]), pw = [...Object.values(P), ...ROOF, ...SHED];
     const [h, s] = await Promise.all([
       ws({ type: 'history/history_during_period', start_time: new Date(t0).toISOString(), end_time: new Date(now).toISOString(), entity_ids: ids, minimal_response: false, no_attributes: false, significant_changes_only: false }),
       ws({ type: 'recorder/statistics_during_period', start_time: new Date(t0).toISOString(), statistic_ids: pw, period: '5minute', types: ['mean'] }).catch(() => ({}))]);
@@ -183,15 +193,21 @@ class CasaX extends HTMLElement {
     renderer.outputColorSpace = T.LinearSRGBColorSpace;
     this.$('.app').prepend(renderer.domElement);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, .5, 400);
-    const G = this.G = { amb: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3(0, 1, 0) }, time: { value: 0 } };
+    const G = this.G = { amb: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3(0, 1, 0) }, time: { value: 0 }, sMap: { value: null }, sM: { value: new T.Matrix4() }, sOn: { value: 0 }, fogC: { value: new T.Color() }, fogK: { value: 0 }, fogN: { value: 20 }, wet: { value: 0 }, white: { value: 0 }, blow: { value: new T.Vector3() }, gL: { value: new T.Color(0, 0, 0) }, gP: { value: new T.Vector3(-3.6, 2.05, -13.2) } };
     this.three = { renderer, scene, cam, rooms: {}, floors: [], flows: [], sparks: [] };
-    const V = `varying vec3 p,n,c;varying float d;attribute vec3 color;void main(){p=position;n=normal;c=color;vec4 m=modelViewMatrix*vec4(position,1.);d=-m.z;gl_Position=projectionMatrix*m;}`;
-    const F = `varying vec3 p,n,c;varying float d;uniform vec3 amb,sunC,sunD,L,A,B;uniform float pulse,hi;
+    const V = `varying vec3 p,n,c,sc;varying float d;attribute vec3 color;uniform mat4 sM;uniform float time,open;uniform vec3 blow;
+void main(){p=position;n=normal;c=color;vec4 w=modelMatrix*vec4(position,1.);if(open>1.5){float h=max(0.,p.y-.6);w.xz+=blow.xz*h*(.05+.05*sin(time*(1.6+blow.y*2.)+p.x*.6+p.z*.4));}
+sc=(sM*vec4(w.xyz+mat3(modelMatrix)*normal*.07,1.)).xyz;vec4 m=viewMatrix*w;d=-m.z;gl_Position=projectionMatrix*m;}`;
+    const F = `varying vec3 p,n,c,sc;varying float d;uniform vec3 amb,sunC,sunD,L,A,B,fogC,gL,gP;uniform float pulse,hi,sOn,fogK,fogN,wet,white,open;uniform highp sampler2D sMap;
+float tap(vec2 o){return step(sc.z-.0014,texture2D(sMap,sc.xy+o/2048.).r);}
+float lit(){if(sOn<.01||sc.x<0.||sc.y<0.||sc.x>1.||sc.y>1.||sc.z>1.)return 1.;return mix(1.,(tap(vec2(-.7,-.4))+tap(vec2(.4,-.7))+tap(vec2(.7,.4))+tap(vec2(-.4,.7)))*.25,sOn);}
 void main(){vec3 N=normalize(n),v=vec3(0);vec3 q=A-p;float s=dot(q,q);v+=L*(.35+.65*max(dot(N,normalize(q)),0.))*5.5/(2.2+s);
 q=B-p;s=dot(q,q);v+=L*(.35+.65*max(dot(N,normalize(q)),0.))*5.5/(2.2+s);
-v+=amb*(.72+.28*N.y)+sunC*max(dot(N,sunD),0.)+vec3(1.,.72,.35)*(pulse*.35+hi*.18);
-vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
-    const mat = u => new T.ShaderMaterial({ vertexShader: V, fragmentShader: F, uniforms: { ...G, L: { value: new T.Color(0, 0, 0) }, A: { value: new T.Vector3(0, -99, 0) }, B: { value: new T.Vector3(0, -99, 0) }, pulse: { value: 0 }, hi: { value: 0 }, ...u } });
+v+=amb*(.72+.28*N.y)+sunC*max(dot(N,sunD),0.)*lit()+vec3(1.,.72,.35)*(pulse*.35+hi*.18);
+if(open>.5&&p.x>-3.95){vec3 g=gP-p;float s2=dot(g,g);v+=gL*(.12+.88*max(dot(N,normalize(g)),0.))*10./(2.+s2);} // the lamp on the garage wall shines into the garden
+vec3 b=c;if(open>.5)b=mix(c*(1.-.3*wet),vec3(1.7,1.78,1.9),white*smoothstep(.25,.7,N.y));
+vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_FragColor=vec4(o,1.);}`;
+    const mat = u => new T.ShaderMaterial({ vertexShader: V, fragmentShader: F, uniforms: { ...G, L: { value: new T.Color(0, 0, 0) }, A: { value: new T.Vector3(0, -99, 0) }, B: { value: new T.Vector3(0, -99, 0) }, pulse: { value: 0 }, hi: { value: 0 }, open: { value: 0 }, ...u } });
     const solid = parts => { // many small shapes in one mesh, so the tablet draws each room in one go
       const pos = [], nor = [], col = [], c = new T.Color(), m = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3();
       for (const [g, x, y, z, hex, ry = 0, rz = 0] of parts) {
@@ -225,7 +241,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const land = [[new T.CylinderGeometry(21, 19.5, 1.2, 56), 0, -.72, -1, '#5d8a4c'], box(34, .06, 4.4, 0, -.1, 11.3, '#59606c'), box(3, .07, 5.6, -5.5, -.09, 6.4, '#8d8a86'), box(1.4, .07, 2.9, 2.1, -.09, 7.8, '#a39a8c')];
     for (const [x, z, s] of [[-13, -8.5, 1], [-15.5, -1.5, 1], [-12.5, 3.6, .8], [9.5, -10, 1.2], [13.5, -5, 1.4], [13.6, 5.4, .9], [-11.5, -14.5, .9], [6.9, -14.2, 1.1], [-16.5, 3.4, .8]]) land.push(cyl(.16 * s, 1.6 * s, x, .6 * s, z, '#6b4b36'), ball(1.25 * s, x, 2.3 * s, z, '#4f8a55'), ball(.85 * s, x + .6 * s, 3.1 * s, z + .2, '#62a05f'));
     for (let i = -14; i < 15; i += 4) land.push(box(1.5, .07, .16, i, -.06, 11.3, '#d9dce2'));
-    const ground = this.three.ground = new T.Group(); world.add(ground); ground.add(new T.Mesh(solid(land), mat()));
+    const ground = this.three.ground = new T.Group(); world.add(ground); ground.add(new T.Mesh(solid(land), mat({ open: { value: 2 } })));
 
     // rooms. pb: a box and slab: a flat shape, both in plan metres
     const H = 2.6, floors = [0, 1, 2, 3].map(() => { const g = new T.Group(); world.add(g); return g; });
@@ -253,7 +269,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       tech: [cyl(.42, 1.7, 2.1, .85, -.6, '#e7ebef'), box(.8, 1.3, .7, 2.4, .65, 1, '#d3dae1'), box(.9, .8, .5, 2.3, .4, 3, '#8e99a8')],
       deck: [box(2.4, .08, 1, .9, .74, -7.6, '#c9a77d'), box(.08, .7, .8, -.1, .37, -7.6, '#2b2f36'), box(.08, .7, .8, 1.9, .37, -7.6, '#2b2f36'), cyl(.04, 2.5, 2.7, 1.25, -8.5, '#8b98a8'), cyl(.2, 1.5, 2.7, 1.9, -8.5, '#ece6da', .07),
         ...[.1, .9, 1.7].flatMap(x => [-1, 1].flatMap(s => [box(.5, .08, .5, x, .45, -7.6 + s * .85, '#dfe3e6'), box(.5, .55, .07, x, .74, -7.6 + s * 1.12, '#dfe3e6')]))],
-      garden: [ball(.5, -3.7, .35, -10, '#5da061'), ball(.6, 3.6, .4, -10.2, '#6cae62'), ball(.45, -1.5, .3, -13.6, '#e08aa0'), ball(.4, 1.2, .3, -13.8, '#ecc25d')], garage: [],
+      garden: [ball(.5, -3.7, .35, -10, '#5da061'), ball(.6, 3.6, .4, -10.2, '#6cae62'), ball(.45, -1.5, .3, -13.6, '#e08aa0'), ball(.4, 1.2, .3, -13.8, '#ecc25d')], garage: [box(.12, .3, .2, -3.8, 2.05, -13.2, '#22262d'), box(.05, .2, .14, -3.72, 2.02, -13.2, '#fff3d6')],
     };
     for (const [k, r] of Object.entries(ROOMS)) {
       const [x0, z0, x1, z1] = r.b, w = x1 - x0, d = z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, t = .1, wall = r.f === 2 ? .8 : 1.15, wc = '#e9e2d6';
@@ -268,8 +284,9 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
         for (const [a, b, e, g, th = t] of WALLS[k] || []) parts.push(box(Math.abs(e - a) || th, wall, Math.abs(g - b) || th, -(a + e) / 2, wall / 2, -(b + g) / 2, wc));
       }
       const u = { A: { value: new T.Vector3(x0 + w * .3, 2.1, z0 + d * .35) }, B: { value: new T.Vector3(x0 + w * .7, 2.1, z0 + d * .65) } };
-      const me = new T.Mesh(solid(parts), mat(u)); floors[r.f].add(me);
+      if (r.out) u.open = { value: 1 }; const me = new T.Mesh(solid(parts), mat(u)); floors[r.f].add(me);
       const hit = new T.Mesh(new T.BoxGeometry(w, H, d), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); hit.position.set(mx, H / 2, mz); hit.userData.k = k; floors[r.f].add(hit);
+      if (k === 'garage') { u.A.value.copy(G.gP.value); u.B.value.copy(G.gP.value); }
       const halos = [u.A, u.B].map(q => { const s = spr(Math.min(w, d) * 1.15 + .8); s.position.copy(q.value); floors[r.f].add(s); return s; });
       this.three.rooms[k] = { me, u: me.material.uniforms, hit, halos, cur: [0, 0, 0], pulse: 0, at: new T.Vector3(mx, 1.4, mz) };
     }
@@ -279,7 +296,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const glass = this.glass = new T.MeshBasicMaterial({ color: '#9fc4e6', transparent: true, opacity: .07, depthWrite: false, side: T.DoubleSide });
     this.edge = [];
     const front = [[-3.14, -6.3], [3.14, -6.3]]; // the ground floor sticks out at the garden side
-    [[...front, [3.14, 2.86], [3.85, 2.86], [3.85, 5.85], [-3.14, 5.85]], [...front, [3.14, 2.8], [-3.14, 2.8]]].forEach((p, i) => { const g = flat(p, H + .2), l = line(g, '#fff0d8', .55); g.translate(0, -.1, 0); l.position.y = -.1; floors[i].add(new T.Mesh(g, glass), l); this.edge.push(l.material); });
+    const shells = [[...front, [3.14, 2.86], [3.85, 2.86], [3.85, 5.85], [-3.14, 5.85]], [...front, [3.14, 2.8], [-3.14, 2.8]]]; shells.forEach((p, i) => { const g = flat(p, H + .2), l = line(g, '#fff0d8', .55); g.translate(0, -.1, 0); l.position.y = -.1; floors[i].add(new T.Mesh(g, glass), l); this.edge.push(l.material); });
     for (const [i, a, b, e, g, h] of WINDOWS) { const q = line(new T.PlaneGeometry(Math.hypot(e - a, g - b), h || 1.3), h ? '#ffc56b' : '#ffffff', .4); q.position.set(-(a + e) / 2, h ? h / 2 : 1.5, -(b + g) / 2); if (a === e) q.rotation.y = Math.PI / 2; floors[i].add(q); this.edge.push(q.material); }
     const roof = this.three.roof = new T.Group(); roof.position.z = 1.75; world.add(roof);
     const rh = 3.3, hd = 4.65, sl = Math.hypot(hd, rh), an = Math.atan2(rh, hd), pr = new T.Shape([[-hd, 0], [hd, 0], [0, rh]].map(q => new T.Vector2(...q)));
@@ -309,14 +326,14 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       const halo = spr(1.6, '#b388ff', .7); halo.position.y = h / 2; g.add(halo); this.three.sound[k] = { rings, halo };
     }
 
-    // battery, car, power line
+    // battery, car. Power and internet come in from the street under the ground
     const things = new T.Group(); ground.add(things);
-    things.add(new T.Mesh(solid([box(.9, .2, .9, 4.6, 0, 1.4, '#3c4452'), box(.9, .12, .9, 4.6, 2.55, 1.4, '#3c4452'), box(.16, 6.4, .16, 8.4, 3.2, 7.4, '#6b5240'), box(1.9, .12, .12, 8.4, 5.9, 7.4, '#6b5240'),
-      box(4.6, 1.1, .6, -1.4, .45, 9.9, '#3f6b3a'), box(2.6, 1.1, .6, 4.6, .45, 9.9, '#3f6b3a'), box(1.1, .05, 3.6, 2.1, -.1, 8.1, '#8a8178'), // front hedges and path, as the doorbell sees them
-      box(1.8, .5, 4.2, -5.5, .55, 6.6, '#2f6fb7'), box(1.5, .5, 2.2, -5.5, 1.02, 6.5, '#1c2a3d'), box(1.4, .06, 1.6, -5.5, 1.3, 6.5, '#2f6fb7'), ...[-1, 1].flatMap(s => [5.2, 8].map(z => box(.25, .6, .6, -5.5 + s * .85, .3, z, '#14161b')))]), mat()));
-    const bt = this.three.bat = new T.Mesh(new T.BoxGeometry(.66, 1, .66), new T.MeshBasicMaterial({ color: '#5fe08f', transparent: true, opacity: .85 })); bt.position.set(4.6, .1, 1.4); things.add(bt);
-    const bl = line(new T.BoxGeometry(.8, 2.4, .8), '#c9ffe0', .5); bl.position.set(4.6, 1.3, 1.4); things.add(bl);
-    this.three.batGlow = spr(4, '#4be08a', .5); this.three.batGlow.position.set(4.6, 1.3, 1.4); things.add(this.three.batGlow);
+    things.add(new T.Mesh(solid([      box(4.6, 1.1, .6, -1.4, .45, 9.9, '#3f6b3a'), box(2.6, 1.1, .6, 4.6, .45, 9.9, '#3f6b3a'), box(1.1, .05, 3.6, 2.1, -.1, 8.1, '#8a8178'), // front hedges and path, as the doorbell sees them
+      box(1.8, .5, 4.2, -5.5, .55, 6.6, '#2f6fb7'), box(1.5, .5, 2.2, -5.5, 1.02, 6.5, '#1c2a3d'), box(1.4, .06, 1.6, -5.5, 1.3, 6.5, '#2f6fb7'), ...[-1, 1].flatMap(s => [5.2, 8].map(z => box(.25, .6, .6, -5.5 + s * .85, .3, z, '#14161b')))]), mat({ open: { value: 1 } })));
+    const bt = this.three.bat = new T.Mesh(new T.BoxGeometry(.66, 1, .66), new T.MeshBasicMaterial({ color: '#5fe08f', transparent: true, opacity: .85 })); bt.position.y = .1; const cell = this.three.cell = new T.Group(); world.add(cell); cell.add(bt, new T.Mesh(solid([box(.9, .2, .9, 0, 0, 0, '#3c4452'), box(.9, .12, .9, 0, 2.55, 0, '#3c4452')]), mat()));
+    const bl = line(new T.BoxGeometry(.8, 2.4, .8), '#c9ffe0', .5); bl.position.y = 1.3; cell.add(bl);
+    this.three.batGlow = spr(4, '#4be08a', .5); this.three.batGlow.position.y = 1.3; cell.add(this.three.batGlow);
+    for (const [x, w, c] of [[-.9, .5, '#ffa02e'], [2.15, 1.1, '#35d6ff']]) { const q = new T.Mesh(new T.PlaneGeometry(w, 4.6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .2, depthWrite: false })); q.position.set(x, -.04, 8.5); ground.add(q); }
     this.three.core = spr(3.4, '#ffd9a0', .9); world.add(this.three.core);
 
     // energy: glowing dots that travel along a curve; number and speed follow the real power
@@ -326,15 +343,49 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       const ln = new T.Line(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(41 * 3), 3)), new T.LineBasicMaterial({ color, transparent: true, opacity: .25, blending: T.AdditiveBlending, depthWrite: false })); ln.frustumCulled = false; world.add(ln);
       this.three.flows.push({ key, pts, ln, w: 0, ph: 0, c: new T.QuadraticBezierCurve3(new T.Vector3(), new T.Vector3(), new T.Vector3()) });
     };
-    mk('solar', '#ffc23d'); mk('shed', '#ffc23d'); mk('bat', '#4be08a'); mk('grid', '#7db7ff'); mk('car', '#6fd0ff'); mk('hp', '#ff7d5c'); mk('down', '#b388ff'); mk('up', '#ff7ad1');
+    mk('solar', '#ffc23d'); mk('shed', '#ffc23d'); mk('bat', '#ffd84d'); mk('grid', '#ff9a2e'); mk('car', '#ffc23d'); mk('hp', '#ff7a3c'); mk('down', '#35d6ff'); mk('up', '#4a7dff'); // yellow and orange is power, blue is internet
+    for (const q of this.three.flows) if (['grid', 'down', 'up'].includes(q.key)) q.pts.material.depthTest = q.ln.material.depthTest = false; // seen through the ground
 
     // sparks: every real state change in Home Assistant
     const ng = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(180 * 3).fill(-999), 3));
     this.three.spk = new T.Points(ng, new T.PointsMaterial({ map: glow, size: .7, color: '#fff3d6', transparent: true, depthWrite: false, blending: T.AdditiveBlending })); this.three.spk.frustumCulled = false; world.add(this.three.spk);
 
-    // rain or snow
-    const rp = new Float32Array(900 * 3); for (let i = 0; i < 900; i++) { rp[i * 3] = (Math.random() - .5) * 44; rp[i * 3 + 1] = Math.random() * 24; rp[i * 3 + 2] = (Math.random() - .5) * 44; }
-    this.three.rain = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(rp, 3)), new T.PointsMaterial({ size: .13, color: '#cfe2ff', transparent: true, opacity: .7, depthWrite: false })); this.three.rain.visible = false; world.add(this.three.rain);
+    // what blocks the sun: walls with holes where the windows are, ceilings and the roof. Only the sun's camera sees these
+    const cast = (g, to) => { const m = new T.Mesh(g, new T.MeshBasicMaterial()); m.layers.set(1); to.add(m); };
+    shells.forEach((p, f) => {
+      const parts = [slab(p, .1, 2.68, '#fff')], bit = (hor, at, a, b, y0, y1) => b - a > .01 && y1 - y0 > .01 && parts.push(hor ? box(b - a, y1 - y0, .12, -(a + b) / 2, (y0 + y1) / 2, -at, '#fff') : box(.12, y1 - y0, b - a, -at, (y0 + y1) / 2, -(a + b) / 2, '#fff'));
+      p.forEach(([x0, y0], i) => {
+        const [x1, y1] = p[(i + 1) % p.length], hor = Math.abs(y1 - y0) < .01, at = hor ? y0 : x0, a = hor ? Math.min(x0, x1) : Math.min(y0, y1), b = hor ? Math.max(x0, x1) : Math.max(y0, y1); let t = a;
+        const gaps = WINDOWS.filter(w => w[0] === f && Math.abs((hor ? w[2] : w[1]) - at) < .1 && Math.abs((hor ? w[4] : w[3]) - at) < .1).map(w => [...(hor ? [w[1], w[3]] : [w[2], w[4]]).sort((m, n) => m - n), w[5]]).filter(w => w[0] >= a && w[1] <= b).sort((m, n) => m[0] - n[0]);
+        for (const [m, n, door] of gaps) { bit(hor, at, t, m, 0, 2.7); bit(hor, at, m, n, 0, door ? 0 : .85); bit(hor, at, m, n, door || 2.15, 2.7); t = n; }
+        bit(hor, at, t, b, 0, 2.7);
+      });
+      cast(solid(parts), floors[f]);
+    });
+    cast(pg, roof);
+    world.traverse(q => { if (q.isMesh && !q.isInstancedMesh && q.material.uniforms?.open) q.layers.enable(1); });
+    const sc = this.three.sunCam = new T.OrthographicCamera(-25, 25, 25, -25, 1, 121); sc.layers.set(1);
+    const rt = this.three.shade = new T.WebGLRenderTarget(2048, 2048, { depthTexture: new T.DepthTexture(2048, 2048) }); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter;
+    this.three.flat = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
+
+    // clouds: puffs that drift with the wind behind the house. rank: how cloudy it must be before this one shows
+    const U = this.three.air = { time: G.time, move: { value: new T.Vector2() }, cover: { value: 0 }, far: { value: 30 }, top: { value: new T.Color() }, low: { value: new T.Color() }, show: { value: 1 }, blow: G.blow, roofY: { value: 5.8 }, col: { value: new T.Color() }, up: { value: new T.Vector3(0, 1, 0) } };
+    const cg = new T.IcosahedronGeometry(1, 2), ca = [], cm = new T.InstancedMesh(cg, new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: true,
+      vertexShader: 'attribute vec4 ca;uniform vec2 move;uniform float cover,far;varying float a,h;void main(){vec2 q=mod(ca.xz+move+85.,170.)-85.;float r=length(q);float k=smoothstep(ca.w,ca.w+.12,cover)*smoothstep(27.,36.,r)*smoothstep(84.,68.,r);vec4 m=viewMatrix*vec4(vec3(q.x,ca.y,q.y),1.);k*=smoothstep(far+2.,far+16.,-m.z);vec3 l=(instanceMatrix*vec4(position,1.)).xyz*k;h=normal.y*.5+.5;a=k;gl_Position=projectionMatrix*viewMatrix*vec4(vec3(q.x,ca.y,q.y)+l,1.);}',
+      fragmentShader: 'uniform vec3 top,low;uniform float show;varying float a,h;void main(){gl_FragColor=vec4(mix(low,top,smoothstep(.15,.85,h)),.94*show*smoothstep(0.,.4,a));}' }), 34 * 6);
+    for (let i = 0; i < 34; i++) { const an = i * 2.4, rr = 34 + (i * 37 % 46), x = Math.cos(an) * rr, z = Math.sin(an) * rr, y = 3 + (i * 53 % 13), big = 1 + (i * 29 % 10) / 9;
+      for (let j = 0; j < 6; j++) { const t = (j - 2.5) * 1.75 * big; o.position.set(t * Math.cos(an + 1.6), (j % 2) * .7 * big, t * Math.sin(an + 1.6) + Math.sin(j * 9) * .6); o.scale.set(1.9, 1.35, 1.9).multiplyScalar(big * (1.25 - Math.abs(j - 2.5) * .26)); o.rotation.set(0, 0, 0); o.updateMatrix(); cm.setMatrixAt(i * 6 + j, o.matrix); ca.push(x, y, z, i / 34 * .88); } }
+    o.scale.setScalar(1); cg.setAttribute('ca', new T.InstancedBufferAttribute(new Float32Array(ca), 4)); cm.frustumCulled = false; scene.add(cm); this.three.clouds = cm;
+
+    // rain, snow and splashes move in the graphics chip. They stay out of the house, the garage and the deck's neighbour
+    const DROP = 'uniform float time,roofY,show;uniform vec3 blow;bool inside(vec3 q){return (abs(q.x)<3.3&&q.z>-2.9&&q.z<6.4&&q.y<roofY+3.4-abs(q.z-1.75)*.71)||(q.x>-3.95&&q.x<3.3&&q.z>-6.&&q.z<=-2.9&&q.y<2.9)||(q.x<-3.8&&q.x>-7.5&&q.z<-10.7&&q.z>-16.3&&q.y<2.5);}';
+    const cloudOf = (n, two) => { const a = new Float32Array(n * 3 * two), e = new Float32Array(n * two * 2); for (let i = 0; i < n; i++) { const an = Math.random() * 6.283, q = Math.sqrt(Math.random()) * 21, y = Math.random() * 24, z = Math.random(); for (let j = 0; j < two; j++) { a.set([Math.cos(an) * q, y, Math.sin(an) * q - 1], (i * two + j) * 3); e.set([j, z], (i * two + j) * 2); } } return new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(a, 3)).setAttribute('e', new T.BufferAttribute(e, 2)); };
+    const wetMat = (v, f) => new T.ShaderMaterial({ uniforms: { ...U, show: { value: 0 } }, transparent: true, depthWrite: false, vertexShader: DROP + v, fragmentShader: f });
+    const rain = new T.LineSegments(cloudOf(1300, 2), wetMat('attribute vec2 e;varying float a;void main(){vec3 q=position;q.y=mod(q.y-time*(17.+e.y*5.),24.);q.xz-=blow.xz*(q.y-6.)*.55;a=inside(q)?0.:(1.-e.x)*.8+.1;vec3 t=normalize(vec3(-blow.x*.55,1.,-blow.z*.55));q+=t*e.x*.75;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}', 'uniform vec3 col;uniform float show;varying float a;void main(){gl_FragColor=vec4(col,a*show);}'));
+    const splash = new T.Points(cloudOf(420, 1), wetMat('attribute vec2 e;varying float a;void main(){float t=fract(time*1.9+e.y*7.);vec3 q=position;float k=floor(time*1.9+e.y*7.);q.xz+=2.*vec2(sin(k*12.9+e.y*40.),cos(k*7.7+e.y*60.));q.y=.02;if(length(q.xz+vec2(0.,1.))>20.5)q.y=-99.;a=inside(q)?0.:(1.-t)*.5;vec4 m=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=(60.+260.*t)/-m.z;}', 'uniform vec3 col;uniform float show;varying float a;void main(){float r=length(gl_PointCoord-.5);float k=smoothstep(.5,.42,r)*smoothstep(.26,.4,r);gl_FragColor=vec4(col,a*k*show);}'));
+    const snow = new T.Points(cloudOf(1500, 1), wetMat('attribute vec2 e;varying float a;void main(){vec3 q=position;q.y=mod(q.y-time*(1.5+e.y),24.);q.x+=sin(time*.9+e.y*30.)*.5;q.z+=cos(time*.7+e.y*50.)*.5;q.xz-=blow.xz*(q.y-6.)*1.3;a=inside(q)?0.:.95;vec4 m=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=(150.+130.*e.y)/-m.z;}', 'uniform vec3 col;uniform float show;varying float a;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(col,a*show*smoothstep(.5,.15,r));}'));
+    for (const q of [rain, splash, snow]) { q.frustumCulled = false; q.visible = false; world.add(q); } Object.assign(this.three, { rain, splash, snow });
+    const bolt = this.three.bolt = new T.Line(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(27), 3)), new T.LineBasicMaterial({ color: '#eaf0ff', transparent: true, depthWrite: false })); bolt.frustumCulled = false; bolt.visible = false; scene.add(bolt);
 
     Object.assign(this.three, { sky, stars, sun, moon, world, floors }); this.labels(); this.controls(renderer.domElement);
     this.ratio = Math.min(devicePixelRatio || 1, 1.5); this.slow = 0;
@@ -344,8 +395,8 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   }
   labels() {
     const L = this.$('.labs'), T = this.T3; L.innerHTML = ''; this.lab = {};
-    const add = (k, pos, f, room) => { const d = document.createElement('div'); d.className = 'lab' + (room ? ' r' : ''); d.append(document.createElement('span'), document.createElement('b')); L.append(d); this.lab[k] = { d, pos: new T.Vector3(...pos), f, room, t: '' }; };
-    add('solar', [0, 4.3, 1.75], 'roof'); add('bat', [4.6, 3.5, 1.4]); add('grid', [8.4, 7.2, 7.4]); add('car', [-5.5, 2.4, 6.6]); add('hp', [-3.8, 2.2, 1.6], 0); Object.assign(this.lab.hp.d.dataset, { a: 'hp' }); add('wan', [5.4, .6, 11.4]); add('house', [-1, -1.5, 7.6]);
+    const tint = { solar: 1, bat: 1, grid: 1, car: 1, hp: 1, house: 1 }, add = (k, pos, f, room) => { const d = document.createElement('div'); d.className = 'lab' + (room ? ' r' : ''); d.append(document.createElement('span'), document.createElement('b')); if (tint[k]) d.classList.add('power'); if (k === 'wan') d.classList.add('net'); L.append(d); this.lab[k] = { d, pos: new T.Vector3(...pos), f, room, t: '' }; };
+    add('solar', [0, 4.3, 1.75], 'roof'); add('bat', [4.6, 3.5, 1.4]); add('grid', [-1.3, 1.9, 10.6]); add('car', [-5.5, 2.4, 6.6]); add('hp', [-3.8, 2.2, 1.6], 0); for (const k of ['hp', 'bat']) { this.lab[k].d.dataset.a = k; this.lab[k].d.classList.add('pw'); } add('wan', [3.9, .5, 11.2]); add('house', [-1, -1.5, 7.6]);
     for (const [k, r] of Object.entries(ROOMS)) { const [a, b, c, d] = r.b; add('r_' + k, r.at ? [-r.at[0], .9, -r.at[1]] : [(a + c) / 2, .9, (b + d) / 2], r.f, 1); Object.assign(this.lab['r_' + k].d.dataset, { a: 'room', v: k }); }
     for (const [k, [, x, y, up, , , h]] of Object.entries(SONOS)) { add('s_' + k, [-x, up + h + .15, -y], ROOMS[k].f); const l = this.lab['s_' + k]; l.snd = k; l.d.classList.add('snd'); Object.assign(l.d.dataset, { a: 'room', v: k }); l.d.append(document.createElement('i')); }
     TILES.forEach(([n, x0, y0, x1], i) => { add('f_' + i, [-(x0 + x1) / 2, i < 2 ? 2.8 : .4, -y0 + .7], i); const l = this.lab['f_' + i]; l.tile = 1; l.d.classList.add('f'); l.d.firstChild.textContent = n; });
@@ -398,12 +449,16 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const w = { hp: this.num(P.hp), dhw: this.num(P.dhw), cool: this.num(P.cool) }, d = this.num('sensor.hp_electrical_energy_daily'), c = this.num('sensor.hp_scop_daily');
     this.card('Heat pump', w.hp == null ? 'The heat pump is not reachable now.' : `${this.hpDoes(w)}, using ${watts(w.hp)} now.${d == null ? '' : ` Today it used ${d.toFixed(1)} kWh${c ? ` and gave ${c.toFixed(1)} times as much heat` : ''}.`}`, [[['close', '', 'Close']]]);
   }
+  cellCard() {
+    this.sel = null; if (this.T != null) this.leaveReplay(); const c = this.num(P.soc), b = this.num(P.bat);
+    this.card('Battery', c == null ? 'The battery is not reachable now.' : `${Math.round(c)}% full. ${b == null || Math.abs(b) < 20 ? 'It is resting now.' : b > 0 ? `It is charging with ${watts(b)} now.` : `It is giving ${watts(b)} to the house now.`} It stands in the washing room.`, [[['close', '', 'Close']]]);
+  }
   async call(d, s, data) { try { await this._h.callService(d, s, data); return true; } catch (e) { console.error(e); this.note = ['Home Assistant did not accept that.', performance.now()]; return false; } }
   ids(k, colorOnly) { return ROOMS[k].l.filter(i => { const s = this._h.states[i]; return !bad(s) && (!colorOnly || (s.attributes.supported_color_modes || []).some(m => ['xy', 'hs', 'rgb'].includes(m))); }); }
   async act(a, v) {
     if (a === 'exit') { this.stopShow = true; if (history.length > 1) history.back(); else { history.pushState(null, '', '/'); window.dispatchEvent(new Event('location-changed')); } }
     if (a === 'close') this.close();
-    if (a === 'room') this.room(v); if (a === 'hp') this.heat();
+    if (a === 'room') this.room(v); if (a === 'hp') this.heat(); if (a === 'bat') this.cellCard();
     if (a === 'music') { const id = SONOS[v][0], p = this._h.states[id]?.state === 'playing'; this.close(); await this.call('media_player', p ? 'media_pause' : 'media_play', { entity_id: id }); }
     if (a === 'vol') { const [k, d] = v.split('|'), id = SONOS[k][0], now = this._h.states[id]?.attributes.volume_level; if (now != null) await this.call('media_player', 'volume_set', { entity_id: id, volume_level: Math.round(clamp(now + d * .04) * 100) / 100 }); }
     if (a === 'open' || a === 'side') {
@@ -467,22 +522,39 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const T = this.T3, X = this.three, dt = clamp((now - this.last) / 1000, 0, .1), age = (now - this.born) / 1000; this.last = now;
     if (!this._h || !this.W) return;
     this.G.time.value = age;
-    if (age > 5) { this.slow = this.slow * .97 + dt * .03; if (this.slow > .031 && this.ratio > .7 && age - (this.rt || 5) > 3) { this.ratio *= .82; this.rt = age; this.size(); } }
+    if (age > 5) { this.slow = this.slow * .97 + dt * .03; if (this.slow > .031 && this.ratio > .7 && age - (this.rt || 5) > 3) { this.ratio *= .82; this.rt = age; this.size(); } else if (this.slow > .031 && this.ratio <= .7) this.noShade = true; }
     if (this.T != null) {
       if (this.playing) { this.T += dt * DAY / REPLAY_S; this.$('input').value = (this.T - this.t0) / DAY * 1000; }
       if (this.T >= this.t1) { this.T = this.t1; this.hold += dt; if (this.playing && this.hold > 2) this.leaveReplay(); } else this.hold = 0;
     }
     const at = this.T ?? Date.now(), s = sunAt(at), day = clamp((s.el + .06) / .28), dusk = Math.exp(-(((s.el - .02) / .13) ** 2)), C = (o, a, b, t) => o.set(a).lerp(this._c.set(b), t);
     this._c ||= new T.Color(); this._v ||= new T.Vector3();
-    const el = Math.max(s.el, -.4), up = Math.max(.12, s.el * 1.6); // south is the garden side, -z
+    const el = Math.max(s.el, -.4), up = Math.max(.07, Math.sin(s.el)); // south is the garden side, -z
     this.G.sunD.value.set(Math.sin(s.az) * Math.cos(el), up, -Math.cos(s.az) * Math.cos(el)).normalize();
     X.sun.position.set(Math.sin(s.az) * Math.cos(el) * 150, Math.sin(el) * 170, -Math.cos(s.az) * Math.cos(el) * 150); X.sun.material.opacity = clamp((s.el + .08) * 9);
     X.moon.position.set(-60, 85, 110); X.moon.material.opacity = 1 - day;
-    const wx = this._h.states['weather.forecast_home']?.state || '', grey = this.T == null && /cloud|rain|pour|snow|fog/.test(wx) ? .45 : 0;
-    C(X.sky.material.uniforms.a.value, '#050919', '#4d92cf', day).lerp(this._c.set('#73879c'), grey * day); C(X.sky.material.uniforms.b.value, '#101b38', '#c4dff0', day).lerp(this._c.set('#b4c0cb'), grey * day);
-    X.sky.material.uniforms.h.value.set('#ff7a3c').multiplyScalar(dusk * (.95 - grey * .5));
-    X.stars.material.opacity = 1 - day;
-    C(this.G.amb.value, '#1b2647', '#8a9bb0', day); this.G.sunC.value.set('#ffd9a8').multiplyScalar(day * (.75 - grey * .4)).lerp(this._c.set('#ff9a5c'), dusk * .25);
+    // weather, easing from one state to the next. It follows the clock in the replay too
+    const wt = skyOf(this.st(SKY)), W = this.air ||= { ...wt, mx: 0, mz: 0 }, away = 1 - ease(this.s), U = X.air; W.now = wt;
+    for (const k of ['cloud', 'rain', 'snow', 'fog', 'storm', 'wx', 'wz']) W[k] += (wt[k] - W[k]) * (1 - Math.exp(-dt * 1.3));
+    const c = W.cloud, sunny = 1 - .9 * c ** 1.5;
+    W.mx += W.wx * dt * 3.2; W.mz += W.wz * dt * 3.2; W.mx += dt * .12; U.move.value.set(W.mx, W.mz); this.G.blow.value.set(W.wx, Math.hypot(W.wx, W.wz), W.wz);
+    let flash = 0; if (W.storm > .5 && this.T == null) { // lightning, at most once every six seconds and soft, so it never flickers
+      if (now > (this.nextBolt || 0)) { this.nextBolt = now + 6000 + Math.random() * 9000; this.boltAt = now; const g = X.bolt.geometry.attributes.position, an = this.yaw + Math.PI + (Math.random() - .5) * .8; let x = Math.sin(an) * 48, z = Math.cos(an) * 48; for (let i = 0; i < 9; i++) { g.setXYZ(i, x, 24 - i * 3, z); x += (Math.random() - .5) * 4; z += (Math.random() - .5) * 4; } g.needsUpdate = true; }
+      flash = Math.exp(-(now - this.boltAt) / 260);
+    }
+    X.bolt.visible = flash > .05 && away > .5; X.bolt.material.opacity = flash;
+    X.sun.material.opacity *= 1 - c * .93; X.moon.material.opacity *= 1 - c * .95;
+    const u = X.sky.material.uniforms, foggy = this.G.fogC.value; C(foggy, '#1a2233', '#c3ccd4', day);
+    C(u.a.value, '#050919', '#3f86cc', day).lerp(this._c.set('#0c1120').lerp(new T.Color('#7d8b9a'), day), c * .92); C(u.b.value, '#101b38', '#c4dff0', day).lerp(this._c.set('#161d2c').lerp(new T.Color('#aeb9c4'), day), c * .92);
+    for (const q of [u.a.value, u.b.value]) { q.lerp(foggy, clamp(W.fog * .95)); q.addScalar(flash * .22); }
+    u.h.value.set('#ff7a3c').multiplyScalar(dusk * (.95 - c * .8) * (1 - W.fog));
+    X.stars.material.opacity = (1 - day) * (1 - c * .97) * (1 - clamp(W.fog * 1.5));
+    C(this.G.amb.value, '#1b2647', '#8a9bb0', day).multiplyScalar(1 - .22 * day * (1 - c)).addScalar(flash * .35); this.G.sunC.value.set('#ffdfb4').multiplyScalar(day * 1.15).lerp(this._c.set('#ff8a48'), dusk * .5).multiplyScalar(sunny * clamp((s.el + .02) * 12));
+    this.G.fogK.value = W.fog ** 1.5 * .075 * away; this.G.wet.value = clamp(W.rain * 2) * away; this.G.white.value = W.snow * away;
+    C(U.top.value, '#2a3350', '#ffffff', day).lerp(this._c.set('#1c2233').lerp(new T.Color('#b3bdc8'), day), c * .85).lerp(this._c.set('#ffb48a'), dusk * .45 * (1 - c * .7)).addScalar(flash * .4); U.low.value.copy(U.top.value).multiplyScalar(.72);
+    U.cover.value = c; U.show.value = away * (1 - W.fog * .8); X.clouds.visible = away > .02 && c > .02; C(U.col.value, '#8fa6cf', '#dfeaf5', day);
+    for (const [q, v] of [[X.rain, W.rain], [X.splash, W.rain], [X.snow, W.snow]]) { q.visible = v * away > .02; q.material.uniforms.show.value = clamp(v * 3) * away * (q === X.rain ? .5 : .95); }
+    X.rain.geometry.setDrawRange(0, 2 * Math.round(1300 * clamp(W.rain))); X.splash.geometry.setDrawRange(0, Math.round(420 * clamp(W.rain * 1.3))); X.snow.geometry.setDrawRange(0, Math.round(1500 * clamp(W.snow)));
     { const S = ease(this.s); this.G.amb.value.lerp(this._c.set('#8a9bb0'), .4 * S * (1 - day)); X.sky.material.uniforms.h.value.multiplyScalar(1 - S); }
     this.glass.opacity = .05 + day * .05; for (const m of this.edge) m.opacity = .3 + .3 * (1 - day);
 
@@ -498,7 +570,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     for (const [k, r] of Object.entries(ROOMS)) {
       const q = X.rooms[k], to = this.lightOf(r), v = 1 - Math.exp(-dt * 6); let m = 0;
       to.forEach((x, i) => { q.cur[i] += (x - q.cur[i]) * v; m = Math.max(m, q.cur[i]); });
-      q.pulse *= Math.exp(-dt * 1.6); q.u.L.value.setRGB(...q.cur); q.u.pulse.value = q.pulse; q.u.hi.value = this.sel === k ? 1 : 0;
+      q.pulse *= Math.exp(-dt * 1.6); (k === 'garage' ? this.G.gL.value : q.u.L.value).setRGB(...q.cur); q.u.pulse.value = q.pulse; q.u.hi.value = this.sel === k ? 1 : 0;
       q.halos.forEach(h => { h.material.color.setRGB(...q.cur); h.material.opacity = (r.out ? .5 : .62) * (1 - day * .68); h.visible = m > .02; });
       q.hit.material.color.setRGB(...q.cur); q.hit.material.opacity = r.out ? 0 : m * .1; q.hit.visible = true;
     }
@@ -511,14 +583,17 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const w = Object.fromEntries(Object.keys(P).map(k => [k, this.num(P[k])])); w.house = w.net == null ? null : Math.max(0, w.net + (w.solar || 0) - (w.bat || 0));
     const each = (w.solar || 0) / 14, sum = (a, b, n) => a == null && b == null ? each * n : (a || 0) + (b || 0);
     for (const q of X.panels) { q.ids.forEach((id, i) => { q.w.array[i] += (clamp((this.num(id) ?? each) / 380) ** .5 - q.w.array[i]) * .05; }); q.w.needsUpdate = true; }
+    // the battery stands next to the house while that is closed, so it is always in sight, and at its real spot in the washing room when you look inside
+    const home = ease(clamp(Math.max(this.e, this.s) * 1.5)), F2 = X.floors[2], k2 = 1 - .4 * home; X.cell.scale.setScalar(k2);
+    X.cell.position.set(4.6 + (F2.position.x + 2.2 - 4.6) * home, (F2.position.y + .1) * home, 1.4 + (F2.position.z + 4.8 - 1.4) * home); this.lab.bat.pos.copy(X.cell.position); this.lab.bat.pos.y += 3.3 * k2;
     const soc = clamp((w.soc ?? 0) / 100); X.bat.scale.y = Math.max(.03, 2.3 * soc); X.bat.position.y = .12 + X.bat.scale.y / 2; X.bat.material.color.set(soc < .2 ? '#ff8a5c' : '#5fe08f');
-    const pos = { solar: [0, X.roof.position.y + 1.8, -.6], shed: [-5.65, 2.8, -13.5], bat: [4.6, 1.5, 1.4], grid: [8.4, 5.9, 7.4], car: [-5.5, 1, 5], hp: [-3.7, 1.3, 1.6], down: [1.6, .2, 10.8], up: [2.7, .2, 10.8] }, pw = { solar: sum(w.top, w.bottom, 8), shed: sum(w.inv1, w.inv2, 6), bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
+    const pos = { solar: [0, X.roof.position.y + 1.8, -.6], shed: [-5.65, 2.8, -13.5], bat: X.cell.position.toArray().map((v, i) => i === 1 ? v + 1.5 * X.cell.scale.x : v), grid: [-.9, -.45, 10.9], car: [-5.5, 1, 5], hp: [-3.7, 1.3, 1.6], down: [1.75, -.45, 10.8], up: [2.55, -.45, 10.8] }, pw = { solar: sum(w.top, w.bottom, 8), shed: sum(w.inv1, w.inv2, 6), bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
     const run = clamp((w.hp || 0) / 3000); this.fan = (this.fan || 0) + ((w.hp || 0) > 60 ? .8 + run * 1.2 : 0) * dt * 6; X.fan.rotation.x = this.fan; X.hpGlow.material.opacity = (w.hp || 0) > 60 ? .3 + run * .5 : 0; X.hpMat.uniforms.pulse.value = run * .5;
     for (const f of X.flows) {
       // internet runs in at the front door, on a log scale: 1 Mbit/s is a trickle, 1000 a torrent. The router reports every second in bursts, so smooth it
       const wan = f.key === 'down' || f.key === 'up', p = pw[f.key] || 0, mag = Math.abs(p) < (wan ? .01 : 20) ? 0 : Math.abs(p); f.w += (mag - f.w) * (wan ? 1 - Math.exp(-dt / (this.T == null ? 2.5 : .3)) : .06);
       const k = wan ? clamp(Math.log10(1 + f.w) / 3) : 0;
-      f.c.v0.set(...pos[f.key]); f.c.v2.copy(core); f.c.v1.addVectors(f.c.v0, f.c.v2).multiplyScalar(.5); f.c.v1.y += f.key === 'solar' ? 0 : 1.8; if (wan) { f.c.v1.set(pos[f.key][0], .6, 5.4); f.pts.material.size = .8 + k; }
+      f.c.v0.set(...pos[f.key]); f.c.v2.copy(core); f.c.v1.addVectors(f.c.v0, f.c.v2).multiplyScalar(.5); f.c.v1.y += f.key === 'solar' ? 0 : 1.8; if (wan || f.key === 'grid') f.c.v1.set(pos[f.key][0], -.45, 5); if (wan) { f.pts.material.size = .8 + k; }
       const n = wan ? (f.w < .005 ? 0 : Math.round(4 + k * 66)) : f.w < 15 ? 0 : Math.round(clamp(6 + f.w / 45, 6, 70)); f.ph += dt * (wan ? .12 + k * .9 : .16 + clamp(f.w / 6000) * .35) * Math.sign(p || 1);
       const a = f.pts.geometry.attributes.position; for (let i = 0; i < n; i++) { f.c.getPoint((((i / n + f.ph) % 1) + 1) % 1, this._v); a.setXYZ(i, this._v.x + Math.sin(i * 12.9) * .16, this._v.y + Math.sin(i * 7.7 + age) * .16, this._v.z + Math.cos(i * 4.1) * .16); }
       a.needsUpdate = true; f.pts.geometry.setDrawRange(0, n); f.pts.material.opacity = clamp(age - 2.5) * (1 - out);
@@ -530,20 +605,28 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       if (q.k === 'roof' || S && S < 1) { if (S) { sa.setXYZ(i, 0, -999, 0); continue; } } if (q.k === 'roof') this._v.set(q.x * 6, X.roof.position.y + 2, 1.75 + q.z * 3); else { const r = ROOMS[q.k]; this._v.copy(X.rooms[q.k].at); this._v.x += q.x * (r.b[2] - r.b[0]) * .7; this._v.z += q.z * (r.b[3] - r.b[1]) * .7; this._v.multiplyScalar(X.floors[r.f].scale.x).add(X.floors[r.f].position); }
       const t = ease(q.t); if (S) this._v.y += t * 3; else this._v.lerp(core, t); this._v.y += Math.sin(t * Math.PI) * 1.6; sa.setXYZ(i, this._v.x, this._v.y, this._v.z); }
     sa.needsUpdate = true;
-    const wet = this.T == null && /rain|pour|snow|hail/.test(wx), snow = /snow/.test(wx); X.rain.visible = wet;
-    if (wet) { const a = X.rain.geometry.attributes.position; for (let i = 0; i < 900; i++) { let y = a.getY(i) - dt * (snow ? 2 : 17); if (y < 0) y += 24; a.setY(i, y); } a.needsUpdate = true; }
-
     // camera: swoop in, then drift until someone touches it
     if (!this.sTo && (!this.touch || now - this.touch > 6000)) this.yaw += dt * (this.T != null ? .1 : .07);
     const fov = 38 - 18 * ease(this.s); if (X.cam.fov !== fov) { X.cam.fov = fov; X.cam.updateProjectionMatrix(); }
     const intro = 1 - ease(clamp(age / 4.2)), fit = Math.max(1, (1.45 / Math.max(.42, this.W / this.Hh)) ** .68), mix = (a, b) => a + (b - a) * S, D = this.D = mix((30.5 + 14 * this.e) * fit, lay.D) * this.zoom + intro * 70, ph = mix(clamp(this.pitch + intro * .75, .06, 1.4), 1.22), ya = mix(this.yaw, Math.PI * (1 + 2 * Math.round((this.yaw / Math.PI - 1) / 2))) - intro * 2.6, cy = mix(2.9 + 3.6 * this.e, 1.7), tx = this.pan[0] * S, tz = mix(-1.5, this.pan[1] + lay.dz * this.zoom);
     X.cam.position.set(Math.sin(ya) * Math.cos(ph) * D + tx, cy + Math.sin(ph) * D, Math.cos(ya) * Math.cos(ph) * D + tz); X.cam.lookAt(tx, cy - 1.7, tz); this.ya = ya;
+    X.air.far.value = D; this.G.fogN.value = D * .55; X.air.roofY.value = X.roof.position.y; this.shadows(now, age, S);
     X.renderer.render(X.scene, X.cam);
     if (location.search.includes('debug') && now - (this.dbg || 0) > 1000) { // the tablet's own screenshots leave the 3D part out, so say in words what was drawn
       const g = X.renderer.getContext(), p = new Uint8Array(4), d = [.5, .2, .8].map(y => { g.readPixels(g.drawingBufferWidth / 2, g.drawingBufferHeight * y, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p.slice(0, 3)].join('/'); }), r = this.$('[data-a=open]').getBoundingClientRect();
       this.note = [`${((X.renderer.info.render.frame - (this.fr || 0)) * 1000 / (now - this.dbg)).toFixed(0)} fps, ratio ${this.ratio.toFixed(2)}, pixels ${d.join(' ')}, error ${g.getError()}, screen ${innerWidth}x${innerHeight}, button ${r.top.toFixed(0)}-${r.bottom.toFixed(0)}`, now]; this.dbg = now; this.fr = X.renderer.info.render.frame;
     }
     this.text(now, age, at, w);
+  }
+  shadows(now, age, S) { // draw the house as the sun sees it, only when the sun or the floors moved
+    const X = this.three, on = (1 - S) * (this.noShade ? 0 : 1); this.G.sOn.value = on; if (on < .01 || this.G.sunC.value.r < .01) return;
+    const d = this.G.sunD.value, key = [this.e, this.s, age < 6 ? age : 0].map(v => v.toFixed(3)).join(), turned = !this.shD || this.shD.distanceTo(d) > .002;
+    if (key === this.shK && !(turned && now - this.shAt > 90)) return; this.shK = key; this.shAt = now; (this.shD ||= d.clone()).copy(d);
+    const q = X.sunCam; q.position.copy(d).multiplyScalar(60); q.lookAt(0, 0, 0); q.updateMatrixWorld(); q.updateProjectionMatrix();
+    this.G.sM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(q.projectionMatrix).multiply(q.matrixWorldInverse);
+    this.G.sMap.value = null; X.scene.overrideMaterial = X.flat; X.renderer.setRenderTarget(X.shade); X.renderer.clear(); X.renderer.render(X.scene, q);
+    if (this.noShade == null) { const g = X.renderer.getContext(); this.noShade = g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE; }
+    X.renderer.setRenderTarget(null); X.scene.overrideMaterial = null; this.G.sMap.value = X.shade.depthTexture;
   }
   text(now, age, at, w) {
     const X = this.three, set = (el, t) => { if (el.textContent !== t) el.textContent = t; }, vis = clamp(age - 3.2);
@@ -554,8 +637,8 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
         const p = this.tune(L.snd), on = !!p && !(p.attributes.group_members?.length > 1 && p.attributes.group_members[0] !== SONOS[L.snd][0]); if (L.on !== on) { L.on = on; L.d.classList.toggle('on', on); } if (!on) continue;
         const pic = p.attributes.entity_picture || '', el = L.d.lastChild; if (L.pic !== pic) { L.pic = pic; el.textContent = pic ? '' : '♪'; el.style.backgroundImage = pic ? `url("${(this._h.hassUrl ? this._h.hassUrl(pic) : pic).replace(/["\\\n]/g, encodeURIComponent)}")` : ''; }
       }
-      const v = this._v.copy(L.pos), side = this.s > .9 ? (this.s - .9) * 10 : 0; let o = L.tile ? side : L.room || L.snd ? vis : k === 'hp' ? vis : vis * (1 - clamp(this.s * 5));
-      if (['bat', 'grid', 'car', 'wan', 'hp'].includes(k) && !(k === 'hp' && side)) o *= clamp(2.4 + 3 * (v.x * Math.sin(this.ya) + v.z * Math.cos(this.ya)) / Math.hypot(v.x, v.z)); // hidden behind the house
+      const v = this._v.copy(L.pos), side = this.s > .9 ? (this.s - .9) * 10 : 0; let o = L.tile ? side : L.room || L.snd ? vis : k === 'hp' || k === 'bat' ? vis : vis * (1 - clamp(this.s * 5));
+      if (['bat', 'grid', 'car', 'wan', 'hp'].includes(k) && !((k === 'hp' || k === 'bat') && side) && !(k === 'bat' && this.e > .3)) o *= clamp(2.4 + 3 * (v.x * Math.sin(this.ya) + v.z * Math.cos(this.ya)) / Math.hypot(v.x, v.z)); // hidden behind the house
       if (L.f === 'roof') v.y += X.roof.position.y; else if (typeof L.f === 'number') v.multiplyScalar(X.floors[L.f].scale.x).add(X.floors[L.f].position);
       if (L.room) o *= Math.max(side, clamp(this.e * 2 - 1) * (this.W < 600 && !ROOMS[k.slice(2)].t ? 0 : 1));
       v.project(X.cam); L.d.style.opacity = v.z > 1 ? 0 : o;
@@ -571,6 +654,8 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     else if (this.note && now - this.note[1] < 6000) say = this.note[0];
     else { const n = Object.values(ROOMS).filter(r => r.l.some(i => this._h.states[i]?.state === 'on')).length; say = `${n ? n + (n === 1 ? ' room is' : ' rooms are') + ' lit' : 'All lights are off'}. Tap a room to change its light.`; }
     set(this.$('.say'), say);
+    const a = this.air.now, far = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+    set(this.$('.wx'), WX[a.w] ? [WX[a.w], a.temp == null ? '' : Math.round(a.temp) + '°', a.kmh >= 5 ? `${Math.round(a.kmh)} km/h wind${a.from == null ? '' : ' from the ' + far[Math.round(a.from / 45) % 8]}` : ''].filter(Boolean).join(', ') : '');
   }
 }
 if (!customElements.get('casa-x')) customElements.define('casa-x', CasaX);

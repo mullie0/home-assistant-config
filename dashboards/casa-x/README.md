@@ -10,6 +10,7 @@ The house as a live 3D model: dashboard `/casa-x`, one panel view with `custom:c
 - Weather: `weather.forecast_home` (state, cloud cover, wind) drives clouds, rain, snow, fog, thunder and swaying trees. The sun stands where it really is and casts shadows; indoors it only shines through the windows. Add `?weather=snowy` (or any other Home Assistant weather state) to the address to try one. A slow screen first gets fewer pixels, then no shadows.
 - Yellow and orange is power, blue is internet. Both come in from the street under the ground.
 - The battery stands next to the house while the house is closed, and at its real spot in the washing room (attic) when it is open or side by side. The garage light is on the outside wall and shines into the garden.
+- Kitchen board: its Casa X button opens `/casa-x/home?from=board`. Then the back arrow, or three minutes without a touch, loads the board again (`toBoard()`).
 - Sonos: each speaker stands in its room (living room Arc, kitchen, bathroom, bedroom, and the Move in the playroom, per Olivier 30 Dec); the exact spot is a guess. While one plays it sends out rings and shows the album cover. The room card pauses, plays and changes the volume.
 - The heat pump stands outside on the driveway (east) wall between the windows (Olivier, 30 Dec). Power = `sensor.hp_power_total`, the three phases of the Shelly 3EM added up; its fan turns with that power. Tap it for what it is doing and today's use.
 - Made up: the attic, small furniture, where power and internet enter, and the order of the panels within a row.

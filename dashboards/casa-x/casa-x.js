@@ -120,8 +120,17 @@ class CasaX extends HTMLElement {
   connectedCallback() {
     if (!this.shadowRoot) this.build();
     this.alive = true; this.start();
+    // opened from the kitchen board: go back to it after three minutes without a touch, also when the 3D part didn't load
+    this.board = new URLSearchParams(location.search).get('from') === 'board'; this.used = Date.now();
+    if (this.board) { this.idle = setInterval(() => this.rest(), 5000); this.onSee = () => document.hidden || this.rest(); document.addEventListener('visibilitychange', this.onSee); }
+  }
+  rest() { if (this.alive && Date.now() - this.used > 180000) this.toBoard(); }
+  async toBoard() { // this loads a new page, so first let a running light show put the lights back
+    this.stopShow = true; while (this.showing) await wait(200);
+    location.replace('/local/familyboard/index.html');
   }
   disconnectedCallback() {
+    clearInterval(this.idle); document.removeEventListener('visibilitychange', this.onSee);
     this.alive = false; cancelAnimationFrame(this.raf); this.stopShow = true;
     this.ro?.disconnect(); this.three?.renderer.dispose(); this.three?.renderer.forceContextLoss(); this.three = null;
     this.$('canvas')?.remove();
@@ -134,6 +143,7 @@ class CasaX extends HTMLElement {
 <div class="btns"><button data-a="open">Open the house</button><button data-a="side">Floors side by side</button><button data-a="replay">Relive the last 24 hours</button><button data-a="show">Light show</button></div></div><div class="msg">Building your house…</div></div>`;
     const app = this.$('.app');
     app.addEventListener('click', e => { const b = e.composedPath().find(x => x.dataset?.a); if (b) this.act(b.dataset.a, b.dataset.v); });
+    app.addEventListener('pointerdown', () => { this.used = Date.now(); }, true);
     const s = this.$('input');
     s.addEventListener('input', () => { this.playing = false; this.T = this.t0 + s.value / 1000 * DAY; });
     s.addEventListener('change', () => { this.playing = true; });
@@ -456,7 +466,7 @@ vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_Frag
   async call(d, s, data) { try { await this._h.callService(d, s, data); return true; } catch (e) { console.error(e); this.note = ['Home Assistant did not accept that.', performance.now()]; return false; } }
   ids(k, colorOnly) { return ROOMS[k].l.filter(i => { const s = this._h.states[i]; return !bad(s) && (!colorOnly || (s.attributes.supported_color_modes || []).some(m => ['xy', 'hs', 'rgb'].includes(m))); }); }
   async act(a, v) {
-    if (a === 'exit') { this.stopShow = true; if (history.length > 1) history.back(); else { history.pushState(null, '', '/'); window.dispatchEvent(new Event('location-changed')); } }
+    if (a === 'exit') { this.stopShow = true; if (this.board) this.toBoard(); else if (history.length > 1) history.back(); else { history.pushState(null, '', '/'); window.dispatchEvent(new Event('location-changed')); } }
     if (a === 'close') this.close();
     if (a === 'room') this.room(v); if (a === 'hp') this.heat(); if (a === 'bat') this.cellCard();
     if (a === 'music') { const id = SONOS[v][0], p = this._h.states[id]?.state === 'playing'; this.close(); await this.call('media_player', p ? 'media_pause' : 'media_play', { entity_id: id }); }

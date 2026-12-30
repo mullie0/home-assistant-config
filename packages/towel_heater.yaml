@@ -1,0 +1,239 @@
+# Towel heater (bathroom, on the Shelly called "Heater bathroom", switch.shelly_pc)
+#
+# 1. "Warm towels in the morning" heats once, just before
+#    input_datetime.towels_warm_by_workday, or ..._day_off at weekends and when
+#    calendar.school shows a holiday or other day off. The rack loses about half its heat in
+#    35-40 minutes (estimated from its power use in Nov 2026, not measured), so cheap
+#    night hours don't help: the start only moves when the lower price makes up for the
+#    heat that is lost by then.
+# 2. "Switch off by itself" stops the heater however it was switched on. Dearer power
+#    means a shorter run. timer.towel_heater_timer (made in the HA screens) counts down.
+# 3. "No power" warns when the heater is switched on but doesn't use any.
+#
+# Both budgets are in euros per run, at the full price (sensor.power_price_import).
+# Morning: 45 minutes, 30 when 45 is over budget, nothing when 30 is over budget too.
+# By hand: 60 minutes, less when that is over budget, but never less than 30.
+# Morning budget 0 = no morning heating.
+
+input_datetime:
+  # No "initial" here or below: that would undo a changed value at every restart.
+  towels_warm_by_workday:
+    name: Towels warm by (work and school days)
+    icon: mdi:clock-check-outline
+    has_date: false
+    has_time: true
+  towels_warm_by_day_off:
+    name: Towels warm by (days off)
+    icon: mdi:clock-check-outline
+    has_date: false
+    has_time: true
+
+input_number:
+  towel_heater_morning_budget:
+    name: Towel heater morning budget
+    icon: mdi:cash-clock
+    min: 0
+    max: 1
+    step: 0.01
+    unit_of_measurement: EUR
+    mode: box
+  towel_heater_manual_budget:
+    name: Towel heater budget when switched on by hand
+    icon: mdi:cash-clock
+    min: 0
+    max: 1
+    step: 0.01
+    unit_of_measurement: EUR
+    mode: box
+
+automation:
+  - id: towel_heater_warm_towels_morning
+    alias: Towel heater – warm towels in the morning
+    description: >-
+      Heats the towel rack once, just before the "Towels warm by" time, for 45 or 30
+      minutes within the morning budget. Only when someone is home.
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/15"
+        seconds: "5"
+    conditions:
+      - condition: numeric_state
+        entity_id: zone.home
+        above: 0
+      - condition: state
+        entity_id: switch.shelly_pc
+        state: "off"
+      - condition: template
+        value_template: "{{ plan.start == quarter }}"
+        note: The plan only depends on today's prices and settings, so it is the same every quarter.
+    variables:
+      kilowatt: 1.26
+      half_life_minutes: 37
+      quarter: "{{ as_timestamp(now()) | int // 900 * 900 }}"
+      ready_by: >-
+        {% set school = state_attr('calendar.school', 'message') | string | lower
+           if is_state('calendar.school', 'on') else '' %}
+        {% set day_off = now().isoweekday() > 5
+           or school is search('vakantie|studiedag|vrij|paasdag|pinksterdag|hemelvaart|bevrijdingsdag|koningsdag') %}
+        {{ as_timestamp(today_at(states('input_datetime.towels_warm_by_' ~ ('day_off' if day_off else 'workday')))) | int }}
+      plan: |-
+        {%- set ns = namespace(by={}, best=none) -%}
+        {%- for r in state_attr('sensor.power_price_import', 'data') or [] -%}
+          {%- set ns.by = dict(ns.by, **{as_timestamp(r.start_time) | int | string: r.price_per_kwh}) -%}
+        {%- endfor -%}
+        {%- set budget = states('input_number.towel_heater_morning_budget') | float(0) -%}
+        {%- set ready = ready_by // 900 * 900 -%}
+        {%- for quarters in [3, 2] if ns.best is none -%}
+          {%- for early in range(0, 4) -%}
+            {%- set start = ready - (quarters + early) * 900 -%}
+            {%- set p = namespace(sum=0, n=0) -%}
+            {%- for q in range(quarters) -%}
+              {%- set price = ns.by.get((start + q * 900) | string) -%}
+              {%- if price is number -%}
+                {%- set p.sum = p.sum + price -%}
+                {%- set p.n = p.n + 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- set cost = p.sum * kilowatt / 4 -%}
+            {%- set score = cost * 2 ** (early * 15 / half_life_minutes) -%}
+            {%- if p.n == quarters and budget > 0 and cost <= budget
+                   and (ns.best is none or score < ns.best.score) -%}
+              {%- set ns.best = {'start': start, 'minutes': quarters * 15, 'cost': cost | round(3), 'score': score} -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        {{ ns.best if ns.best else {'start': 0, 'minutes': 0, 'cost': 0, 'score': 0} }}
+    actions:
+      - action: timer.start
+        target:
+          entity_id: timer.towel_heater_timer
+        data:
+          duration: "{{ plan.minutes * 60 }}"
+        note: Before the switch, so the other automation sees that the time is already set.
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.towel_heater_auto_on_price_schedule
+      - action: switch.turn_on
+        target:
+          entity_id: switch.shelly_pc
+
+  - id: towel_heater_switch_off_by_itself
+    alias: Towel heater – switch off by itself
+    description: >-
+      Sets the timer when the heater is switched on by hand (60 minutes, less when power is
+      expensive, at least 30), and switches the heater off when the timer ends.
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: switch.shelly_pc
+        to: "on"
+        id: switched_on
+      - trigger: state
+        entity_id: switch.shelly_pc
+        to: "off"
+        id: switched_off
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.towel_heater_timer
+        id: time_is_up
+      - trigger: time_pattern
+        minutes: "/5"
+        seconds: "30"
+        id: check
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: switched_on
+              - condition: state
+                entity_id: timer.towel_heater_timer
+                state: idle
+            sequence:
+              - variables:
+                  minutes: |-
+                    {%- set now_ts = as_timestamp(now()) -%}
+                    {%- set ns = namespace(p=[]) -%}
+                    {%- for r in state_attr('sensor.power_price_import', 'data') or [] -%}
+                      {%- set s = as_timestamp(r.start_time) -%}
+                      {%- if now_ts - 900 < s < now_ts + 2700 and r.price_per_kwh is number -%}
+                        {%- set ns.p = ns.p + [r.price_per_kwh] -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                    {%- if not ns.p -%}
+                      45
+                    {%- else -%}
+                      {%- set price = [(ns.p | sum) / (ns.p | length), 0.01] | max -%}
+                      {%- set budget = states('input_number.towel_heater_manual_budget') | float(0) -%}
+                      {{ [30, [60, (budget / price / 1.26 * 60) | int] | min] | max }}
+                    {%- endif -%}
+              - action: timer.start
+                target:
+                  entity_id: timer.towel_heater_timer
+                data:
+                  duration: "{{ minutes * 60 }}"
+          - conditions:
+              - condition: trigger
+                id: switched_off
+            sequence:
+              - action: timer.cancel
+                target:
+                  entity_id: timer.towel_heater_timer
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.towel_heater_auto_on_price_schedule
+          - conditions:
+              - condition: trigger
+                id: time_is_up
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.shelly_pc
+          - conditions:
+              - condition: trigger
+                id: check
+              - condition: state
+                entity_id: switch.shelly_pc
+                state: "on"
+                for: "00:02:00"
+              - condition: state
+                entity_id: timer.towel_heater_timer
+                state: idle
+                for: "00:02:00"
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.shelly_pc
+                note: Safety net for a lost timer (restart) or an off command that didn't arrive.
+
+  - id: towel_heater_no_power
+    alias: Towel heater – warn when it doesn't heat
+    description: >-
+      Phone message when the heater is switched on for 10 minutes without using power, at
+      most once every three days. From 6 to 30 December 2026 nobody noticed.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: switch.shelly_pc
+        to: "on"
+        for: "00:10:00"
+    conditions:
+      - condition: numeric_state
+        entity_id: sensor.shelly_pc_power
+        below: 50
+      - condition: template
+        value_template: >-
+          {{ states.sensor.shelly_pc_power.last_changed <= states.switch.shelly_pc.last_changed + timedelta(seconds=2) }}
+        note: Power that rose and fell again is the heater's own thermostat, which is fine.
+      - condition: template
+        value_template: >-
+          {{ this.attributes.last_triggered is none
+             or now() - this.attributes.last_triggered > timedelta(days=3) }}
+    actions:
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          title: Towel heater doesn't heat
+          message: >-
+            It has been switched on for 10 minutes but uses no power. Check the button or
+            thermostat on the heater and its plug.

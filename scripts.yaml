@@ -34,16 +34,9 @@ bathroom_heater:
   - action: switch.turn_on
     target:
       entity_id: switch.shelly_pc
-  - delay:
-      hours: 0
-      minutes: 15
-      seconds: 0
-      milliseconds: 0
-  - action: switch.turn_off
-    target:
-      entity_id: switch.shelly_pc
   alias: Bathroom Heater
-  description: ''
+  description: Switches the towel heater on; packages/towel_heater.yaml switches it
+    off again.
 test_talk:
   sequence:
   - action: tts.speak
@@ -254,7 +247,7 @@ holiday_mode_start:
     data:
       stop_actions: false
     target:
-      entity_id: automation.towel_heater_cheapest_3_blocks
+      entity_id: automation.towel_heater_warm_towels_in_the_morning
   - action: input_boolean.turn_off
     target:
       entity_id: input_boolean.towel_heater_auto_on_price_schedule
@@ -306,7 +299,7 @@ holiday_mode_end:
       entity_id: switch.plug_quooker_switch
   - action: automation.turn_on
     target:
-      entity_id: automation.towel_heater_cheapest_3_blocks
+      entity_id: automation.towel_heater_warm_towels_in_the_morning
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.blue_thunder_smart_charging_enabled

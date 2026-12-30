@@ -11,8 +11,11 @@
 #   keeps looking, plans as soon as a cheap period shows up, and asks again at 14:05.
 # - input_boolean.blue_thunder_smart_charging_enabled off = the automation leaves the car
 #   alone. It goes back on when the car is unplugged or plugged in.
-# - Whether the car is really charging is read from the Wall Connector (local, every 30 s).
-#   The car's own state in Home Assistant can be ten minutes old.
+# - Is it really charging? binary_sensor.car_is_charging uses three sources: the Wall
+#   Connector (local, every 30 s), the house meter (all three phases rise together; the
+#   heat pump is subtracted) and the car itself (can be ten minutes old).
+# - A second automation, "Car – charging watchdog", works on its own. It warns when the car
+#   charges while it shouldn't, doesn't charge while it should, or can't be controlled.
 #
 # The two "EV Load Balancing" automations (main fuse protection) are separate and stay on.
 
@@ -39,6 +42,112 @@ input_datetime:
     icon: mdi:clock-end
     has_date: true
     has_time: true
+  car_charging_last_warning:
+    name: Car charging last warning
+    icon: mdi:clock-end
+    has_date: true
+    has_time: true
+
+template:
+  - binary_sensor:
+      - name: House power looks like car charging
+        unique_id: house_power_looks_like_car_charging
+        icon: mdi:home-lightning-bolt
+        delay_on: "00:01:00"
+        # Checked on 23-30 Dec 2026: 98% of the charging periods found, 2 of 1,119 other
+        # five-minute periods wrong. Solar or the home battery on one phase can hide it.
+        availability: >-
+          {{ has_value('sensor.electricity_meter_power_consumption_phase_l1')
+             and has_value('sensor.electricity_meter_power_consumption_phase_l2')
+             and has_value('sensor.electricity_meter_power_consumption_phase_l3')
+             and has_value('sensor.shelly3em_channel_a_power')
+             and has_value('sensor.shelly3em_channel_b_power')
+             and has_value('sensor.shelly3em_channel_c_power') }}
+        state: >-
+          {{ [states('sensor.electricity_meter_power_consumption_phase_l1') | float(0),
+              states('sensor.electricity_meter_power_consumption_phase_l2') | float(0),
+              states('sensor.electricity_meter_power_consumption_phase_l3') | float(0)] | min
+             - (states('sensor.shelly3em_channel_a_power') | float(0)
+                + states('sensor.shelly3em_channel_b_power') | float(0)
+                + states('sensor.shelly3em_channel_c_power') | float(0)) / 3000 > 1.1 }}
+
+      - name: Car is plugged in
+        unique_id: car_is_plugged_in
+        device_class: plug
+        # The car's own report only counts while the Wall Connector can't be reached.
+        state: >-
+          {% set connector = states('binary_sensor.tesla_wall_connector_vehicle_connected') %}
+          {{ connector == 'on'
+             or (connector != 'off' and is_state('binary_sensor.blue_thunder_charge_cable', 'on')
+                 and is_state('device_tracker.blue_thunder_location', 'home')) }}
+
+      - name: Car is charging
+        unique_id: car_is_charging
+        device_class: battery_charging
+        state: >-
+          {% set house = states.binary_sensor.house_power_looks_like_car_charging %}
+          {% set house_minutes = (now() - house.last_changed).total_seconds() / 60
+             if house and house.state == 'on' else -1 %}
+          {% if has_value('sensor.tesla_wall_connector_total_power') %}
+            {{ states('sensor.tesla_wall_connector_total_power') | float(0) > 0.5
+               or (is_state('binary_sensor.car_is_plugged_in', 'on') and house_minutes >= 3) }}
+          {% else %}
+            {{ is_state('binary_sensor.car_is_plugged_in', 'on')
+               and (house_minutes >= 0 or is_state('sensor.blue_thunder_charging', 'charging')) }}
+          {% endif %}
+
+      - name: Car charges while it should wait
+        unique_id: car_charges_while_it_should_wait
+        device_class: problem
+        # Six minutes: the charging automation needs up to about three to stop the car.
+        delay_on: "00:06:00"
+        state: >-
+          {{ is_state('binary_sensor.car_is_charging', 'on')
+             and is_state('input_boolean.blue_thunder_smart_charging_enabled', 'on')
+             and states('input_select.car_charging_status') not in ['Charging', 'Charge now', 'Full']
+             and not (states('sensor.blue_thunder_charging') in ['stopped', 'complete']
+                      and states('climate.blue_thunder_climate') not in ['off', 'unknown', 'unavailable'])
+             and (not has_value('sensor.wall_connector_vehicle')
+                  or states('sensor.wall_connector_vehicle') == '5YJ3E7EB8MF815443') }}
+
+      - name: Car should be charging but is not
+        unique_id: car_should_be_charging_but_is_not
+        device_class: problem
+        delay_on: "00:15:00"
+        state: >-
+          {{ states('input_select.car_charging_status') in ['Charging', 'Charge now']
+             and is_state('binary_sensor.car_is_plugged_in', 'on')
+             and is_state('binary_sensor.car_is_charging', 'off')
+             and not is_state('sensor.blue_thunder_charging', 'complete') }}
+
+script:
+  car_charging_warn_cannot_stop:
+    alias: Car – warn that charging can't be stopped
+    description: Used by both car charging automations, so there is one warning per 25 minutes.
+    icon: mdi:car-emergency
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - condition: template
+        value_template: >-
+          {{ as_timestamp(now())
+             - state_attr('input_datetime.car_charging_last_warning', 'timestamp') | float(0) > 1500 }}
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          title: Home Assistant can't stop the car charging
+          message: >-
+            The car is charging at the current price, about
+            €{{ '%.2f' | format(states('sensor.power_price_import') | float(0)) }} per kWh,
+            and does not react. Please stop it in the Tesla app or unplug it.
+          data:
+            tag: car-charging-problem
+            push:
+              interruption-level: time-sensitive
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.car_charging_last_warning
+        data:
+          timestamp: "{{ as_timestamp(now()) }}"
 
 automation:
   - id: car_charge_cheapest_period
@@ -57,8 +166,13 @@ automation:
         entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
         to: ["on", "off"]
       - trigger: state
-        entity_id: binary_sensor.tesla_wall_connector_contactor_closed
+        entity_id:
+          - binary_sensor.tesla_wall_connector_contactor_closed
+          - binary_sensor.car_is_plugged_in
+          - binary_sensor.car_is_charging
         to: "on"
+      - trigger: homeassistant
+        event: start
       - trigger: time_pattern
         minutes: "/5"
         seconds: 5
@@ -117,8 +231,9 @@ automation:
           - stop: Car is not plugged in
 
       - condition: state
-        entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+        entity_id: binary_sensor.car_is_plugged_in
         state: "on"
+        note: Also true through the car's own report while the Wall Connector is offline.
       - condition: template
         value_template: >-
           {{ not has_value('sensor.wall_connector_vehicle')
@@ -148,12 +263,12 @@ automation:
               until:
                 - condition: template
                   value_template: >-
-                    {{ states('sensor.tesla_wall_connector_total_power') | float(0) > 0.5
+                    {{ is_state('binary_sensor.car_is_charging', 'on')
                        or repeat.index >= 4 }}
           - if: &not_charging
-              - condition: numeric_state
-                entity_id: sensor.tesla_wall_connector_total_power
-                below: 0.5
+              - condition: state
+                entity_id: binary_sensor.car_is_charging
+                state: "off"
             then: &could_not_start
               - action: notify.mobile_app_ollie_iphone
                 data:
@@ -348,13 +463,18 @@ automation:
                   - if:
                       - condition: template
                         value_template: >-
-                          {{ starting and states('sensor.tesla_wall_connector_total_power') | float(9) < 0.5
+                          {{ starting and is_state('binary_sensor.car_is_charging', 'off')
                              and not is_state('sensor.blue_thunder_charging', 'complete') }}
                     then: *could_not_start
           - conditions:
-              - condition: state
-                entity_id: binary_sensor.tesla_wall_connector_contactor_closed
-                state: "on"
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity_id: binary_sensor.car_is_charging
+                    state: "on"
+                  - condition: state
+                    entity_id: binary_sensor.tesla_wall_connector_contactor_closed
+                    state: "on"
               - condition: template
                 value_template: "{{ not is_state('input_select.car_charging_status', 'Full') }}"
             sequence:
@@ -365,7 +485,9 @@ automation:
                     - sensor.blue_thunder_charging
               - delay: "00:00:05"
               - condition: template
-                value_template: "{{ states('sensor.blue_thunder_charging') not in ['stopped', 'complete', 'no_power'] }}"
+                value_template: >-
+                  {{ not (states('sensor.blue_thunder_charging') in ['stopped', 'complete']
+                          and states('climate.blue_thunder_climate') not in ['off', 'unknown', 'unavailable']) }}
                 note: Warming up the car also uses the charger, without charging the battery.
               - repeat:
                   sequence:
@@ -374,23 +496,136 @@ automation:
                       target:
                         entity_id: switch.blue_thunder_charge
                       note: Sent even if Home Assistant thinks it is off; that state can be old.
+                    - if:
+                        - condition: template
+                          value_template: "{{ repeat.index >= 3 }}"
+                      then:
+                        - action: switch.turn_off
+                          continue_on_error: true
+                          target:
+                            entity_id: switch.blue_thunder_charger
+                          note: The same command through the other Tesla integration.
                     - delay: "00:00:35"
                   until:
                     - condition: template
                       value_template: >-
-                        {{ not is_state('binary_sensor.tesla_wall_connector_contactor_closed', 'on')
+                        {{ (is_state('binary_sensor.car_is_charging', 'off')
+                            and not is_state('binary_sensor.tesla_wall_connector_contactor_closed', 'on'))
                            or repeat.index >= 5 }}
               - if:
-                  - condition: numeric_state
-                    entity_id: sensor.tesla_wall_connector_total_power
-                    above: 3
+                  - condition: state
+                    entity_id: binary_sensor.car_is_charging
+                    state: "on"
                   - condition: template
                     value_template: "{{ make_plan or trigger.platform == 'state' }}"
-                    note: Not again at every five-minute check.
+                    note: Not again at every five-minute check; the watchdog repeats it.
                 then:
-                  - action: notify.mobile_app_ollie_iphone
-                    data:
-                      title: The car is still charging
-                      message: Home Assistant tried to stop it, but it keeps charging at the current price. Please stop it in the Tesla app.
-                      data:
-                        tag: car-charging-problem
+                  - action: script.car_charging_warn_cannot_stop
+
+  - id: car_charging_watchdog
+    alias: Car – charging watchdog
+    description: >-
+      Second line of defence, separate from the charging automation, so it also works when
+      that one is off or stuck. See packages/ev_charge_smart.yaml.
+    mode: parallel
+    max: 5
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.car_charges_while_it_should_wait
+        to: "on"
+        id: charging
+      - trigger: state
+        entity_id: binary_sensor.car_should_be_charging_but_is_not
+        to: "on"
+        id: not_charging
+      - trigger: state
+        entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+        to: unavailable
+        for: "00:30:00"
+        id: charger_offline
+      - trigger: state
+        entity_id: switch.blue_thunder_charge
+        to: [unavailable, unknown]
+        for: "00:30:00"
+        id: car_offline
+      - trigger: state
+        entity_id: automation.car_charge_in_the_cheapest_period
+        to: ["off", unavailable]
+        for: "00:05:00"
+        id: automation_off
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: charging
+            sequence:
+              - repeat:
+                  sequence:
+                    - action: switch.turn_off
+                      continue_on_error: true
+                      target:
+                        entity_id: switch.blue_thunder_charge
+                    - delay: "00:01:00"
+                    - if:
+                        - condition: state
+                          entity_id: binary_sensor.car_is_charging
+                          state: "on"
+                      then:
+                        - action: script.car_charging_warn_cannot_stop
+                    - delay: "00:29:00"
+                  until:
+                    - condition: template
+                      value_template: >-
+                        {{ not is_state('binary_sensor.car_charges_while_it_should_wait', 'on')
+                           or repeat.index >= 24 }}
+          - conditions:
+              - condition: trigger
+                id: not_charging
+            sequence:
+              - action: notify.mobile_app_ollie_iphone
+                data:
+                  title: The car should be charging, but isn't
+                  message: >-
+                    No charging for 15 minutes in the planned period. The battery is at
+                    {{ states('sensor.blue_thunder_battery_level') }}%. Please check the car and the plug.
+                  data:
+                    tag: car-charging-problem
+                    push:
+                      interruption-level: time-sensitive
+          - conditions:
+              - condition: trigger
+                id: charger_offline
+            sequence:
+              - action: notify.mobile_app_ollie_iphone
+                data:
+                  title: The car charger is offline
+                  message: >-
+                    Home Assistant hasn't reached the Wall Connector for 30 minutes. Until it is back,
+                    the car itself and the house meter show whether it charges.
+                  data:
+                    tag: car-charger-offline
+          - conditions:
+              - condition: trigger
+                id: car_offline
+              - condition: state
+                entity_id: binary_sensor.car_is_plugged_in
+                state: "on"
+            sequence:
+              - action: notify.mobile_app_ollie_iphone
+                data:
+                  title: No connection with the car
+                  message: >-
+                    Home Assistant hasn't reached the car for 30 minutes, so it can't start or stop
+                    charging. Please check the charging in the Tesla app.
+                  data:
+                    tag: car-offline
+          - conditions:
+              - condition: trigger
+                id: automation_off
+            sequence:
+              - action: notify.mobile_app_ollie_iphone
+                data:
+                  title: Car charging automation is off
+                  message: The car will charge as soon as it is plugged in, at any price.
+                  data:
+                    tag: car-automation-off

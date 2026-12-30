@@ -38,8 +38,8 @@ const WALLS = {
 const WINDOWS = [[0, -2.8, 5.85, -1.3, 5.85], [0, 0, 5.85, 1.8, 5.85], [0, 3.14, -5.3, 3.14, -4], [0, 3.14, .8, 3.14, 2.2], [0, -1.65, -6.3, -1.1, -6.3], [0, .2, -6.3, 2.4, -6.3], [0, -2.5, -6.3, -1.72, -6.3, 2.15],
   [1, -1.7, -6.3, -.95, -6.3], [1, -.6, -6.3, 1.9, -6.3], [1, 3.14, -5.3, 3.14, -4.1], [1, -2.95, 2.8, -.85, 2.8], [1, .05, 2.8, 1.9, 2.8]];
 // side by side: name, bounds in plan metres (x0, y0, x1, y1) and scale of each floor. Laid out like the floor plans: street at the top
-const TILES = [['Ground floor', -3.14, -6.3, 3.85, 5.85, 1], ['First floor', -3.14, -6.3, 3.14, 2.8, 1], ['Attic', -3.05, -6.2, 3.05, 2.75, 1], ['Outside', -5.3, 6, 7.6, 16.4, .62]];
-const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total', down: 'sensor.ucg_ultra_port_5_rx', up: 'sensor.ucg_ultra_port_5_tx',
+const TILES = [['Ground floor', -3.14, -6.3, 4.4, 5.85, 1], ['First floor', -3.14, -6.3, 3.14, 2.8, 1], ['Attic', -3.05, -6.2, 3.05, 2.75, 1], ['Outside', -5.3, 6, 7.6, 16.4, .62]];
+const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total', dhw: 'sensor.hp_power_dhw_heating', cool: 'sensor.hp_power_cooling', down: 'sensor.ucg_ultra_port_5_rx', up: 'sensor.ucg_ultra_port_5_tx',
   top: 'sensor.roof_top_power', bottom: 'sensor.roof_bottom_power', inv1: 'sensor.inverter_1_power', inv2: 'sensor.inverter_2_power' }; // down and up: internet port of the router, Mbit/s
 // every solar panel by its inverter input. Rows on the house roof: bottom, top. On the garage: pairs of one facing east and one facing west,
 // told apart by their power in June 2026 (morning or afternoon). The order of the rows and within a row is a guess
@@ -81,7 +81,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 :focus-visible{outline:3px solid #ffc56b;outline-offset:2px}
 .lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;text-align:center;font-size:14px;text-shadow:0 1px 6px #000c;will-change:transform;transition:opacity .4s}
 .lab b{display:block;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}.lab.r{font-size:13px;font-weight:600}.lab.r b{display:inline;font-size:13px;font-weight:500;opacity:.8}
-.lab.f{font-size:17px;font-weight:650;white-space:nowrap}.side .lab.r{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;min-width:44px;padding:7px 9px;line-height:1.15;background:#0a1024b0;border-radius:12px;text-shadow:none}.side .lab.r b{display:block}@media(max-width:600px){.side .lab.r{font-size:11px;padding:5px 6px;min-width:36px}.side .lab.r b{font-size:11px}.lab.f{font-size:14px}}
+.lab.f{font-size:17px;font-weight:650;white-space:nowrap}.side .lab.r{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;min-width:44px;padding:7px 9px;line-height:1.15;background:#0a1024b0;border-radius:12px;text-shadow:none}.side .lab.r b{display:block}.side [data-a=hp]{pointer-events:auto;cursor:pointer;white-space:normal;width:min-content;font-size:13px;line-height:1.15;padding:7px 9px;background:#0a1024b0;border-radius:12px;text-shadow:none}.side [data-a=hp] b{font-size:14px;white-space:nowrap}@media(max-width:600px){.side .lab.r{font-size:11px;padding:5px 6px;min-width:36px}.side .lab.r b{font-size:11px}.lab.f{font-size:14px}.side [data-a=hp],.side [data-a=hp] b{font-size:11px}}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 0;display:flex;align-items:flex-start;gap:16px;pointer-events:none;text-shadow:0 1px 10px #0009}
 .top button{pointer-events:auto;width:48px;height:48px;border-radius:24px;background:#0a1024a8;display:grid;place-items:center;flex:none}
 .clock{font-size:44px;font-weight:650;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}.say{font-size:17px;margin-top:6px;max-width:34ch;min-height:1.3em}
@@ -291,6 +291,12 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     panels(ROOF, [1.45, .07, 2.05], n => { const q = sl * (.28 + (n >> 2) * .42); o.position.set(-2.3 + n % 4 * 1.53, q * Math.sin(an) + .1 * Math.cos(an), -(hd - q * Math.cos(an)) - .1 * Math.sin(an)); o.rotation.set(-an, 0, 0); }, roof);
     panels(SHED, [1.6, .07, 1.5], n => { o.position.set(-6.5 + n % 2 * 1.7, 2.66, -12 - (n >> 1) * 1.62); o.rotation.set(0, 0, n % 2 ? -.22 : .22); }, floors[3]);
 
+    // heat pump: outside, on the driveway wall between the windows. The fan turns with its power
+    const hpAt = [-3.65, .8, 1.6], hpMat = mat(); this.three.hpMat = hpMat; floors[0].add(new T.Mesh(solid([box(.5, 1.4, 1.15, ...hpAt, '#e4e6e8'), box(.55, .1, 1.05, -3.65, .05, 1.6, '#5b6069'), [new T.CylinderGeometry(.47, .47, .04, 28), -3.91, .88, 1.6, '#2a2f38', 0, Math.PI / 2]]), hpMat));
+    const fan = this.three.fan = new T.Mesh(solid([box(.04, .84, .15, 0, 0, 0, '#aab2bd'), box(.04, .15, .84, 0, 0, 0, '#aab2bd'), box(.06, .2, .2, 0, 0, 0, '#d5dae0')]), hpMat); fan.position.set(-3.95, .88, 1.6); floors[0].add(fan);
+    this.three.hpGlow = spr(3, '#ff7d5c', 0); this.three.hpGlow.position.set(-4, .9, 1.6); floors[0].add(this.three.hpGlow);
+    const hh = this.three.hpHit = new T.Mesh(new T.BoxGeometry(1.1, 1.8, 1.8), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hh.position.set(...hpAt); hh.userData.k = 'hp'; floors[0].add(hh);
+
     // battery, car, power line
     const things = new T.Group(); ground.add(things);
     things.add(new T.Mesh(solid([box(.9, .2, .9, 4.6, 0, 1.4, '#3c4452'), box(.9, .12, .9, 4.6, 2.55, 1.4, '#3c4452'), box(.16, 6.4, .16, 8.4, 3.2, 7.4, '#6b5240'), box(1.9, .12, .12, 8.4, 5.9, 7.4, '#6b5240'),
@@ -327,7 +333,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   labels() {
     const L = this.$('.labs'), T = this.T3; L.innerHTML = ''; this.lab = {};
     const add = (k, pos, f, room) => { const d = document.createElement('div'); d.className = 'lab' + (room ? ' r' : ''); d.append(document.createElement('span'), document.createElement('b')); L.append(d); this.lab[k] = { d, pos: new T.Vector3(...pos), f, room, t: '' }; };
-    add('solar', [0, 4.3, 1.75], 'roof'); add('bat', [4.6, 3.5, 1.4]); add('grid', [8.4, 7.2, 7.4]); add('car', [-5.5, 2.4, 6.6]); add('wan', [5.4, .6, 11.4]); add('house', [-1, -1.5, 7.6]);
+    add('solar', [0, 4.3, 1.75], 'roof'); add('bat', [4.6, 3.5, 1.4]); add('grid', [8.4, 7.2, 7.4]); add('car', [-5.5, 2.4, 6.6]); add('hp', [-3.8, 2.2, 1.6], 0); Object.assign(this.lab.hp.d.dataset, { a: 'hp' }); add('wan', [5.4, .6, 11.4]); add('house', [-1, -1.5, 7.6]);
     for (const [k, r] of Object.entries(ROOMS)) { const [a, b, c, d] = r.b; add('r_' + k, r.at ? [-r.at[0], .9, -r.at[1]] : [(a + c) / 2, .9, (b + d) / 2], r.f, 1); Object.assign(this.lab['r_' + k].d.dataset, { a: 'room', v: k }); }
     TILES.forEach(([n, x0, y0, x1], i) => { add('f_' + i, [-(x0 + x1) / 2, i < 2 ? 2.8 : .4, -y0 + .7], i); const l = this.lab['f_' + i]; l.tile = 1; l.d.classList.add('f'); l.d.firstChild.textContent = n; });
   }
@@ -347,8 +353,8 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   tap(e) {
     const T = this.T3, r = this.$('.app').getBoundingClientRect(), c = new T.Raycaster();
     c.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), this.three.cam);
-    const h = c.intersectObjects(Object.values(this.three.rooms).map(x => x.hit))[0];
-    h ? this.room(h.object.userData.k) : this.close();
+    const h = c.intersectObjects([...Object.values(this.three.rooms).map(x => x.hit), this.three.hpHit])[0], k = h?.object.userData.k;
+    k === 'hp' ? this.heat() : k ? this.room(k) : this.close();
   }
 
   // ---------- what you can do ----------
@@ -366,12 +372,18 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     if (use.length && color) rows.push(Object.entries(SWATCH).map(([n, c]) => ['color', k + '|' + n, n, 'sw', `rgb(${c})`]));
     this.card(r.n, use.length ? `This is the real light. It is ${on ? 'on' : 'off'} now.` : !r.l.length ? 'Casa X knows no light here yet.' : 'The light here is not reachable now.', rows);
   }
+  hpDoes(w) { return !(w.hp > 60) ? 'Standby' : w.dhw > 60 ? 'Hot water' : w.cool > 60 ? 'Cooling' : 'Heating'; }
+  heat() {
+    this.sel = null; if (this.T != null) this.leaveReplay();
+    const w = { hp: this.num(P.hp), dhw: this.num(P.dhw), cool: this.num(P.cool) }, d = this.num('sensor.hp_electrical_energy_daily'), c = this.num('sensor.hp_scop_daily');
+    this.card('Heat pump', w.hp == null ? 'The heat pump is not reachable now.' : `${this.hpDoes(w)}, using ${watts(w.hp)} now.${d == null ? '' : ` Today it used ${d.toFixed(1)} kWh${c ? ` and gave ${c.toFixed(1)} times as much heat` : ''}.`}`, [[['close', '', 'Close']]]);
+  }
   async call(d, s, data) { try { await this._h.callService(d, s, data); return true; } catch (e) { console.error(e); this.note = ['Home Assistant did not accept that.', performance.now()]; return false; } }
   ids(k, colorOnly) { return ROOMS[k].l.filter(i => { const s = this._h.states[i]; return !bad(s) && (!colorOnly || (s.attributes.supported_color_modes || []).some(m => ['xy', 'hs', 'rgb'].includes(m))); }); }
   async act(a, v) {
     if (a === 'exit') { this.stopShow = true; if (history.length > 1) history.back(); else { history.pushState(null, '', '/'); window.dispatchEvent(new Event('location-changed')); } }
     if (a === 'close') this.close();
-    if (a === 'room') this.room(v);
+    if (a === 'room') this.room(v); if (a === 'hp') this.heat();
     if (a === 'open' || a === 'side') {
       const open = a === 'open' && !this.eTo, side = a === 'side' && !this.sTo; this.eTo = +open; this.sTo = +side; this.touch = 0; this.pan = [0, 0]; this.zoom = 1; this.close();
       const b = this.$('[data-a=open]'), c = this.$('[data-a=side]'); b.textContent = open ? 'Close the house' : 'Open the house'; c.textContent = side ? 'Back to the house' : 'Floors side by side'; b.classList.toggle('on', open); c.classList.toggle('on', side); this.$('.app').classList.toggle('side', side);
@@ -474,7 +486,8 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const each = (w.solar || 0) / 14, sum = (a, b, n) => a == null && b == null ? each * n : (a || 0) + (b || 0);
     for (const q of X.panels) { q.ids.forEach((id, i) => { q.w.array[i] += (clamp((this.num(id) ?? each) / 380) ** .5 - q.w.array[i]) * .05; }); q.w.needsUpdate = true; }
     const soc = clamp((w.soc ?? 0) / 100); X.bat.scale.y = Math.max(.03, 2.3 * soc); X.bat.position.y = .12 + X.bat.scale.y / 2; X.bat.material.color.set(soc < .2 ? '#ff8a5c' : '#5fe08f');
-    const pos = { solar: [0, X.roof.position.y + 1.8, -.6], shed: [-5.65, 2.8, -13.5], bat: [4.6, 1.5, 1.4], grid: [8.4, 5.9, 7.4], car: [-5.5, 1, 5], hp: [2.4, X.floors[2].position.y + 1, 1], down: [1.6, .2, 10.8], up: [2.7, .2, 10.8] }, pw = { solar: sum(w.top, w.bottom, 8), shed: sum(w.inv1, w.inv2, 6), bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
+    const pos = { solar: [0, X.roof.position.y + 1.8, -.6], shed: [-5.65, 2.8, -13.5], bat: [4.6, 1.5, 1.4], grid: [8.4, 5.9, 7.4], car: [-5.5, 1, 5], hp: [-3.7, 1.3, 1.6], down: [1.6, .2, 10.8], up: [2.7, .2, 10.8] }, pw = { solar: sum(w.top, w.bottom, 8), shed: sum(w.inv1, w.inv2, 6), bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
+    const run = clamp((w.hp || 0) / 3000); this.fan = (this.fan || 0) + ((w.hp || 0) > 60 ? .8 + run * 1.2 : 0) * dt * 6; X.fan.rotation.x = this.fan; X.hpGlow.material.opacity = (w.hp || 0) > 60 ? .3 + run * .5 : 0; X.hpMat.uniforms.pulse.value = run * .5;
     for (const f of X.flows) {
       // internet runs in at the front door, on a log scale: 1 Mbit/s is a trickle, 1000 a torrent. The router reports every second in bursts, so smooth it
       const wan = f.key === 'down' || f.key === 'up', p = pw[f.key] || 0, mag = Math.abs(p) < (wan ? .01 : 20) ? 0 : Math.abs(p); f.w += (mag - f.w) * (wan ? 1 - Math.exp(-dt / (this.T == null ? 2.5 : .3)) : .06);
@@ -508,11 +521,11 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
   }
   text(now, age, at, w) {
     const X = this.three, set = (el, t) => { if (el.textContent !== t) el.textContent = t; }, vis = clamp(age - 3.2);
-    const full = { solar: ['Sun', w.solar], bat: ['Battery', w.soc], grid: [w.net > 0 ? 'From the grid' : 'To the grid', w.net], car: ['Car', w.carsoc], house: ['House uses', w.house], wan: ['Internet', w.down == null ? null : `↓ ${mbit(X.flows.find(f => f.key === 'down').w)}  ↑ ${mbit(X.flows.find(f => f.key === 'up').w)} Mbit/s`] };
+    const full = { solar: ['Sun', w.solar], bat: ['Battery', w.soc], grid: [w.net > 0 ? 'From the grid' : 'To the grid', w.net], car: ['Car', w.carsoc], hp: ['Heat pump', w.hp], house: ['House uses', w.house], wan: ['Internet', w.down == null ? null : `↓ ${mbit(X.flows.find(f => f.key === 'down').w)}  ↑ ${mbit(X.flows.find(f => f.key === 'up').w)} Mbit/s`] };
     for (const [k, L] of Object.entries(this.lab)) {
       if (k === 'house') L.pos.set(Math.sin(this.ya) * 7, -1.5, Math.cos(this.ya) * 9); // always at the feet of the house
-      const v = this._v.copy(L.pos), side = this.s > .9 ? (this.s - .9) * 10 : 0; let o = L.tile ? side : L.room ? vis : vis * (1 - clamp(this.s * 5));
-      if (['bat', 'grid', 'car', 'wan'].includes(k)) o *= clamp(2.4 + 3 * (v.x * Math.sin(this.ya) + v.z * Math.cos(this.ya)) / Math.hypot(v.x, v.z)); // hidden behind the house
+      const v = this._v.copy(L.pos), side = this.s > .9 ? (this.s - .9) * 10 : 0; let o = L.tile ? side : L.room ? vis : k === 'hp' ? vis : vis * (1 - clamp(this.s * 5));
+      if (['bat', 'grid', 'car', 'wan', 'hp'].includes(k) && !(k === 'hp' && side)) o *= clamp(2.4 + 3 * (v.x * Math.sin(this.ya) + v.z * Math.cos(this.ya)) / Math.hypot(v.x, v.z)); // hidden behind the house
       if (L.f === 'roof') v.y += X.roof.position.y; else if (typeof L.f === 'number') v.multiplyScalar(X.floors[L.f].scale.x).add(X.floors[L.f].position);
       if (L.room) o *= Math.max(side, clamp(this.e * 2 - 1) * (this.W < 600 && !ROOMS[k.slice(2)].t ? 0 : 1));
       v.project(X.cam); L.d.style.opacity = v.z > 1 ? 0 : o;

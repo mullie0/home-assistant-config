@@ -3,7 +3,9 @@
 The house as a live 3D model: dashboard `/casa-x`, one panel view with `custom:casa-x`, plus one inline dashboard resource.
 
 - Real: lights (tap a room), solar, grid, battery, car, internet traffic, room temperatures, weather, sun position, every state change as a spark.
-- Made up: the floor plan, the furniture and where the battery stands.
+- Ground and first floor follow Olivier's scans of 30 Dec 2026 (rooms, stairs, large furniture). The garden faces south, so the sun moves over the garden side.
+- Solar: 8 panels on the south side of the house roof (rows "roof bottom" and "roof top"), 6 on the garage in the garden (inverter 1 has 2, inverter 2 has 4). Every panel glows with its own power.
+- Made up: the attic, small furniture, which side of the garden the garage is on, where the car and battery stand, and the order of the panels within a row.
 - "Relive the last 24 hours" reads recorder history (lights) and 5-minute statistics (power).
 - "Light show" saves the lights in `scene.casa_x_before_show`, changes one light group every 1.6 s, then puts them back.
 - three.js 0.170.0 comes from jsDelivr (unpkg as fallback) and is checked against a fixed hash.

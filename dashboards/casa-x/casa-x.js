@@ -1,30 +1,46 @@
 // Casa X: the house as a live 3D model (Dec 2026). Loaded as an inline dashboard resource.
-// Source of truth: dashboards/casa-x/ in home-assistant-config. The layout is made up, not the real floor plan.
+// Source of truth: dashboards/casa-x/ in home-assistant-config. Ground and first floor follow the scans of 30 Dec 2026; attic, garden, garage and battery place are made up.
 const THREE_URLS = ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', 'https://unpkg.com/three@0.170.0/build/three.module.min.js'];
 const THREE_SRI = 'sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28';
 const LAT = 52.28, LON = 5.17, DAY = 864e5, REPLAY_S = 45;
 
-// floor, x0, z0, x1, z1 (metres), lights, temperature source, areas whose signals light up here
+// f: floor. p: outline in plan metres (x right, y towards the garden, as in floor-plan/*.json); m: the main rectangle of an odd shape.
+// The scene is the plan turned half a turn, so the street is in front (+z). b: x0, z0, x1, z1 in the scene, for what isn't scanned.
+// l: lights, t: temperature source, a: areas whose signals light up here
 const ROOMS = {
-  living: { n: 'Living room', f: 0, b: [-5, -4, 1, .5], l: ['light.lights_living_ceiling_helper', 'light.light_living_wall1up_light', 'light.wall_light_2_light'], t: 'sensor.thermometer_living_temperature', a: ['living_area'] },
-  dining: { n: 'Dining', f: 0, b: [1, -4, 5, -.7], l: ['light.silicon_labs_ezsp_lights_dinning_ceiling', 'light.dining_table_light'] },
-  kitchen: { n: 'Kitchen', f: 0, b: [1, -.7, 5, 2], l: ['light.lights_kitchen_ceiling_helper'] },
-  play: { n: 'Playroom', f: 0, b: [-5, .5, -1.5, 4], l: ['light.light_playroom_ceiling_light'] },
-  hall: { n: 'Hall', f: 0, b: [-1.5, .5, 1, 4], l: ['light.lights_hallway'], a: ['hallway'] },
-  toilet: { n: 'Toilet', f: 0, b: [1, 2, 2.6, 4], l: ['light.philips_929003045001_01_light'], a: ['toilet'] },
-  pantry: { n: 'Pantry', f: 0, b: [2.6, 2, 5, 4], l: ['light.signify_netherlands_b_v_lcl006_light'], a: ['washing_room'] },
-  bed: { n: 'Bedroom', f: 1, b: [-5, -4, .3, 0], l: ['light.master_bedroom_spots'], t: 'climate.bedroom1', a: ['bedroom'] },
-  bath: { n: 'Bathroom', f: 1, b: [.3, -4, 5, 0], l: ['light.lights_bathroom_ceiling_helper'], t: 'climate.bathroom', a: ['bathroom', 'bedroom_2'] },
-  lili: { n: 'Lili', f: 1, b: [-5, 0, -1.5, 4], l: ['light.light_lili_light'], t: 'climate.bedroom2', a: ['bedroom_lili'] },
-  landing: { n: 'Landing', f: 1, b: [-1.5, 0, 1, 4], l: ['light.lights_overloop'] },
-  isa: { n: 'Isa', f: 1, b: [1, 0, 5, 4], l: ['light.ikea_of_sweden_jetstrom_3030_ceiling_light'], t: 'climate.bedroom3', a: ['bedroom3'] },
-  office: { n: 'Office', f: 2, b: [-5, -4, 1.6, 4], l: ['light.office_desk_lamp', 'light.office_standing_lamp'], t: 'sensor.temperature_office_temperature', a: ['office'] },
-  tech: { n: 'Technical room', f: 2, b: [1.6, -4, 5, 4], l: ['light.light_closet_light'], t: 'sensor.heat_pump_v2_technical_room_temperature', a: ['technical_closet', 'heatpump'] },
-  deck: { n: 'Deck', f: 0, out: 1, b: [-5, -7.4, 5, -4.2], l: ['light.outside_decklights_light'] },
-  garden: { n: 'Garden', f: 0, out: 1, b: [-5, -13, 5, -7.6], l: ['light.garden_lights'], a: ['outside'] },
-  garage: { n: 'Garage', f: 0, out: 1, b: [7.4, -3, 11, 2.4], l: ['light.light_garage_outside_light'], a: ['car'] },
+  living: { n: 'Living room', f: 0, p: [[-.75, -6.2], [3.05, -6.2], [3.05, -1.3], [-.75, -1.3]], l: ['light.lights_living_ceiling_helper', 'light.light_living_wall1up_light', 'light.wall_light_2_light'], t: 'sensor.thermometer_living_temperature', a: ['living_area'] },
+  dining: { n: 'Dining', f: 0, p: [[-3.08, 2.95], [3.76, 2.95], [3.76, 5.75], [-3.08, 5.75]], l: ['light.silicon_labs_ezsp_lights_dinning_ceiling', 'light.dining_table_light'] },
+  kitchen: { n: 'Kitchen', f: 0, p: [[-.77, -1.3], [3.05, -1.3], [3.05, 2.95], [-.77, 2.95]], l: ['light.lights_kitchen_ceiling_helper'] },
+  play: { n: 'Playroom', f: 0, p: [[-3.08, .4], [-.9, .4], [-.9, 2.95], [-3.08, 2.95]], l: ['light.light_playroom_ceiling_light'] },
+  hall: { n: 'Hall', f: 0, p: [[-3, -6.2], [-.9, -6.2], [-.9, -1.3], [-3, -1.3]], m: [-1.95, -6.2, -.9, -1.3], l: ['light.lights_hallway'], a: ['hallway'] },
+  toilet: { n: 'Toilet', f: 0, p: [[-3, -4.36], [-2.05, -4.36], [-2.05, -3.38], [-3, -3.38]], l: ['light.philips_929003045001_01_light'], a: ['toilet'] },
+  closet: { n: 'Technical closet', f: 0, p: [[-3, -1.2], [-1, -1.2], [-1, .28], [-3, .28]], l: ['light.light_closet_light'], t: 'sensor.motion_technical_closet_temperature', a: ['technical_closet'] },
+  bed: { n: 'Bedroom', f: 1, p: [[-.75, -5.95], [2.97, -5.95], [2.97, -1.7], [0, -1.7], [0, -2], [-.72, -2.4], [-.8, -2.4], [-.8, -3.28], [-.4, -3.28], [-.4, -5.25], [-.75, -5.25]], m: [-.4, -5.95, 2.97, -1.7], l: ['light.master_bedroom_spots'], t: 'climate.bedroom1', a: ['bedroom', 'bedroom_2'] },
+  bath: { n: 'Bathroom', f: 1, p: [[-2.97, -5.95], [-.87, -5.95], [-.87, -5.17], [-.5, -5.17], [-.5, -3.38], [-2.97, -3.38]], l: ['light.lights_bathroom_ceiling_helper'], t: 'climate.bathroom', a: ['bathroom'] },
+  lili: { n: 'Lili', f: 1, p: [[-.7, -1.5], [.1, -1.57], [2.97, -1.57], [2.95, 2.7], [.05, 2.66], [.05, -.55], [-.7, -.55]], m: [.05, -1.57, 2.95, 2.7], l: ['light.light_lili_light'], t: 'climate.bedroom2', a: ['bedroom_lili'] },
+  landing: { n: 'Landing', f: 1, p: [[-2, -3.25], [-.8, -3.25], [-.8, -1.5], [-.7, -1.5], [-.7, -.58], [-2, -.58]], l: ['light.lights_overloop'] },
+  isa: { n: 'Isa', f: 1, p: [[-2.97, -.48], [-.05, -.48], [-.05, 2.66], [-2.97, 2.66]], l: ['light.ikea_of_sweden_jetstrom_3030_ceiling_light'], t: 'climate.bedroom3', a: ['bedroom3'] },
+  office: { n: 'Office', f: 2, b: [-3.05, -2.75, 1, 6.2], l: ['light.office_desk_lamp', 'light.office_standing_lamp'], t: 'sensor.temperature_office_temperature', a: ['office'] },
+  tech: { n: 'Technical room', f: 2, b: [1, -2.75, 3.05, 6.2], l: [], t: 'sensor.heat_pump_v2_technical_room_temperature', a: ['heatpump', 'washing_room'] },
+  deck: { n: 'Deck', f: 0, out: 1, b: [-3.4, -9.2, 3.4, -6], l: ['light.outside_decklights_light'] },
+  garden: { n: 'Garden', f: 0, out: 1, b: [-.8, -16, 4.4, -9.4], l: ['light.garden_lights'], a: ['outside'] },
+  garage: { n: 'Garage', f: 0, out: 1, b: [-4.5, -16.2, -1, -10.8], l: ['light.light_garage_outside_light'], a: ['car'] },
 };
-const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total', down: 'sensor.ucg_ultra_port_5_rx', up: 'sensor.ucg_ultra_port_5_tx' }; // down and up: internet port of the router, Mbit/s
+for (const r of Object.values(ROOMS)) if (r.p) { const x = r.p.map(q => q[0]), y = r.p.map(q => q[1]), m = r.m || [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; r.b = [-m[2], -m[3], -m[0], -m[1]]; }
+// inner walls in plan metres, per room that lights them: x0, y0, x1, y1. Gaps are doors
+const WALLS = {
+  living: [[-.83, -6.2, -.83, -2.27]], kitchen: [[-.86, -1.35, -.86, 2.95], [2.6, 2.95, 3.05, 2.95]], hall: [[-2.07, -2.4, -2.07, -1.3], [-2.84, -6.2, -2.84, -5.25, .32]],
+  toilet: [[-3, -4.43, -1.95, -4.43], [-3, -3.31, -1.95, -3.31], [-2, -3.56, -2, -3.31]], closet: [[-3, -1.25, -1.94, -1.25], [-3, .34, -.9, .34]],
+  bath: [[-.81, -5.95, -.81, -5.2], [-.87, -5.21, -.4, -5.21], [-.45, -5.2, -.45, -3.3], [-3, -3.31, -1.84, -3.31], [-1.12, -3.31, -.45, -3.31]],
+  bed: [[0, -1.63, 3, -1.63]], isa: [[-3, -.53, -1.82, -.53], [-.94, -.53, 0, -.53]], lili: [[0, -.55, 0, 2.7]],
+};
+// windows in plan metres: floor, x0, y0, x1, y1, and for a door its height. The street window of the living room and those behind curtains upstairs are assumed
+const WINDOWS = [[0, -2.8, 5.85, -1.3, 5.85], [0, 0, 5.85, 1.8, 5.85], [0, 3.14, -5.3, 3.14, -4], [0, 3.14, .8, 3.14, 2.2], [0, -1.65, -6.3, -1.1, -6.3], [0, .2, -6.3, 2.4, -6.3], [0, -2.5, -6.3, -1.72, -6.3, 2.15],
+  [1, -1.7, -6.3, -.95, -6.3], [1, -.6, -6.3, 1.9, -6.3], [1, 3.14, -5.3, 3.14, -4.1], [1, -2.95, 2.8, -.85, 2.8], [1, .05, 2.8, 1.9, 2.8]];
+const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total', down: 'sensor.ucg_ultra_port_5_rx', up: 'sensor.ucg_ultra_port_5_tx',
+  top: 'sensor.roof_top_power', bottom: 'sensor.roof_bottom_power', inv1: 'sensor.inverter_1_power', inv2: 'sensor.inverter_2_power' }; // down and up: internet port of the router, Mbit/s
+// every solar panel by its inverter input. Rows on the house roof: bottom, top. On the garage: inverter 1 (2 panels) and 2 (4). The order within a row is a guess
+const CH = (n, c) => Array.from({ length: c }, (_, i) => `sensor.${n}_ch${i + 1}_power`), ROOF = [...CH('roof_bottom', 4), ...CH('roof_top', 4)], SHED = [...CH('inverter_1', 2), ...CH('inverter_2', 4)];
 const SHOW = ['light.lights_living_ceiling_helper', 'light.silicon_labs_ezsp_lights_dinning_ceiling', 'light.dining_table_light', 'light.light_playroom_ceiling_light', 'light.light_living_wall1up_light'];
 const SWATCH = { Warm: [255, 170, 87], Red: [255, 30, 20], Orange: [255, 110, 0], Green: [30, 255, 60], Blue: [30, 60, 255], Purple: [160, 30, 255], Pink: [255, 40, 140] };
 const LIGHTS = Object.values(ROOMS).flatMap(r => r.l);
@@ -142,7 +158,7 @@ class CasaX extends HTMLElement {
   }
   async loadHistory() {
     const now = Date.now(), t0 = now - DAY, ws = m => this._h.callWS(m), o = {};
-    const ids = LIGHTS.filter(i => this._h.states[i]), pw = Object.values(P);
+    const ids = LIGHTS.filter(i => this._h.states[i]), pw = [...Object.values(P), ...ROOF, ...SHED];
     const [h, s] = await Promise.all([
       ws({ type: 'history/history_during_period', start_time: new Date(t0).toISOString(), end_time: new Date(now).toISOString(), entity_ids: ids, minimal_response: false, no_attributes: false, significant_changes_only: false }),
       ws({ type: 'recorder/statistics_during_period', start_time: new Date(t0).toISOString(), statistic_ids: pw, period: '5minute', types: ['mean'] }).catch(() => ({}))]);
@@ -199,40 +215,49 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
 
     // land
     const world = new T.Group(); scene.add(world);
-    const land = [[new T.CylinderGeometry(21, 19.5, 1.2, 56), 0, -.72, -1, '#5d8a4c'], box(34, .06, 4.4, 0, -.1, 11.3, '#59606c'), box(3, .07, 5.2, 8.9, -.09, 6.6, '#8d8a86'), box(2, .07, 5.2, -.2, -.09, 6.6, '#a39a8c')];
-    for (const [x, z, s] of [[-9, -9, 1.3], [-12, -3, 1], [-10.5, 4.6, .9], [9.5, -10, 1.2], [13.5, -5, 1.4], [13.6, 5.4, .9], [-6.8, -13, 1], [6.9, -14.2, 1.1], [-14.8, 2, 1.2]]) land.push(cyl(.16 * s, 1.6 * s, x, .6 * s, z, '#6b4b36'), ball(1.25 * s, x, 2.3 * s, z, '#4f8a55'), ball(.85 * s, x + .6 * s, 3.1 * s, z + .2, '#62a05f'));
+    const land = [[new T.CylinderGeometry(21, 19.5, 1.2, 56), 0, -.72, -1, '#5d8a4c'], box(34, .06, 4.4, 0, -.1, 11.3, '#59606c'), box(3, .07, 5.6, -6.5, -.09, 6.4, '#8d8a86'), box(1.4, .07, 2.9, 2.1, -.09, 7.8, '#a39a8c')];
+    for (const [x, z, s] of [[-13, -8.5, 1], [-15.5, -1.5, 1], [-12.5, 3.6, .8], [9.5, -10, 1.2], [13.5, -5, 1.4], [13.6, 5.4, .9], [-9.5, -16, .9], [6.9, -14.2, 1.1], [-16.5, 3.4, .8]]) land.push(cyl(.16 * s, 1.6 * s, x, .6 * s, z, '#6b4b36'), ball(1.25 * s, x, 2.3 * s, z, '#4f8a55'), ball(.85 * s, x + .6 * s, 3.1 * s, z + .2, '#62a05f'));
     for (let i = -14; i < 15; i += 4) land.push(box(1.5, .07, .16, i, -.06, 11.3, '#d9dce2'));
     world.add(new T.Mesh(solid(land), mat()));
 
-    // rooms
-    const H = 2.5, floors = [0, 1, 2].map(() => { const g = new T.Group(); world.add(g); return g; });
+    // rooms. pb: a box and slab: a flat shape, both in plan metres
+    const H = 2.6, floors = [0, 1, 2].map(() => { const g = new T.Group(); world.add(g); return g; });
+    const shape = p => new T.Shape(p.map(([x, y]) => new T.Vector2(-x, y))), flat = (p, h) => new T.ExtrudeGeometry(shape(p), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2);
+    const slab = (p, h, y, c) => [flat(p, h), 0, y, 0, c], pb = (x, y, w, d, h, c, up = 0) => box(w, h, d, -x - w / 2, up + h / 2, -y - d / 2, c);
+    const stairs = c => { // winds up from the hall towards the garden: turn, straight, turn
+      const a = [[-2, -3.24], [-2.5, -3.24], [-3, -3.24], [-3, -2.82], [-3, -2.4]], e = [[-3, -1.45], [-3, -1.05], [-3, -.58], [-2.5, -.58], [-2, -.58]], q = [];
+      for (let i = 0; i < 4; i++) q.push([[-2, -2.4], a[i], a[i + 1]]);
+      for (let i = 0; i < 5; i++) q.push([[-3, -2.4 + i * .19], [-2.08, -2.4 + i * .19], [-2.08, -2.21 + i * .19], [-3, -2.21 + i * .19]]);
+      for (let i = 0; i < 4; i++) q.push([[-2, -1.45], e[i], e[i + 1]]);
+      return q.map((p, i) => slab(p, .16, .05 + i * .215, c));
+    };
     const furn = {
-      living: [box(2.6, .45, .95, -3.2, .25, -3.1, '#7d8fb3'), box(2.6, .5, .25, -3.2, .65, -3.5, '#6c7ea3'), box(.95, .45, 1.7, -4.4, .25, -1.8, '#7d8fb3'), box(1.2, .3, .7, -2.6, .18, -1.7, '#b98d5f'), box(.12, 1, 1.9, .82, 1.1, -2, '#15171c'), box(2.9, .03, 2.2, -2.7, .05, -1.8, '#d8c5a8')],
-      dining: [box(2.1, .1, 1, 3, .78, -2.4, '#b98d5f'), box(.15, .75, .8, 2.2, .38, -2.4, '#94703f'), box(.15, .75, .8, 3.8, .38, -2.4, '#94703f'), ...[2.4, 3, 3.6].flatMap(x => [box(.4, .5, .4, x, .25, -1.5, '#e4dccf'), box(.4, .5, .4, x, .25, -3.3, '#e4dccf')])],
-      kitchen: [box(.65, .95, 2.4, 4.62, .48, .65, '#eceef0'), box(1.9, .95, .8, 2.7, .48, .6, '#dcdfe3'), box(2, .07, .9, 2.7, .99, .6, '#4a4f58'), box(.7, 2.1, .6, 4.6, 1.05, 1.6, '#c9ced6')],
-      play: [box(1.1, .5, .6, -4.3, .25, 3.4, '#e0884f'), box(.5, .5, .5, -3, .25, 2.4, '#e9c04c'), box(.4, .4, .4, -2.6, .2, 1.8, '#5aa6c9'), ball(.32, -3.6, .32, 1.6, '#d9566b')],
-      hall: Array.from({ length: 7 }, (_, i) => box(1, .3 * (i + 1), .32, .4, .15 * (i + 1), 3 - i * .32, '#c9a77d')),
-      toilet: [box(.45, .45, .6, 1.8, .23, 3.3, '#f3f5f7')], pantry: [box(.5, 1.8, 1.6, 4.65, .9, 3, '#c4b49c')],
-      bed: [box(2, .45, 2.1, -3, .25, -2.7, '#e8e2d8'), box(2.1, .9, .15, -3, .5, -3.8, '#8b6b4a'), box(2, .15, 1.2, -3, .52, -2.2, '#6d86b8'), box(.6, 2, 1.8, -.1, 1, -1.2, '#d9cdb9')],
-      bath: [box(1.8, .6, .85, 3.9, .3, -3.4, '#f4f7f9'), box(1.4, .8, .5, 1.4, .4, -3.6, '#cbd3da'), box(1, .05, 1, 4.3, .05, -.7, '#9fb6c4')],
-      lili: [box(1, .45, 1.9, -4.3, .25, 2.7, '#f0c9d8'), box(1, .4, .5, -2.2, .2, 3.5, '#c8a2dc'), ball(.25, -3, .25, 1.4, '#f0d264')],
-      isa: [box(1, .45, 1.9, 4.3, .25, 2.7, '#b9dcc9'), box(1.2, .72, .55, 2.2, .36, 3.5, '#c9a77d')], landing: [box(.9, .03, 2.4, -.4, .05, 1.8, '#b9a78c')],
-      office: [box(1.8, .08, .8, -2, .75, -2.6, '#c9a77d'), box(.9, .55, .06, -2, 1.12, -2.85, '#1b2130'), box(.5, .9, .5, -2, .45, -1.7, '#4b5568'), box(1.8, .5, .8, -3, .25, 2.2, '#7d8fb3')],
-      tech: [cyl(.42, 1.7, 2.6, .85, -1.6, '#e7ebef'), box(.9, 1.3, .7, 4, .65, -1.6, '#d3dae1'), box(.9, .8, .5, 3, .4, 1.4, '#8e99a8')],
-      deck: [box(1.6, .1, .9, 1.4, .72, -5.8, '#c9a77d'), box(.4, .45, .4, .8, .24, -6.6, '#8b98a8'), box(.4, .45, .4, 2, .24, -6.6, '#8b98a8')],
-      garden: [ball(.5, -4, .35, -8.4, '#5da061'), ball(.6, 3.9, .4, -8.6, '#6cae62'), ball(.45, -1.5, .3, -12, '#e08aa0'), ball(.4, 1.2, .3, -12.2, '#ecc25d')], garage: [],
+      living: [pb(-.75, -5.85, .4, 3.1, .42, '#e8e3da'), pb(-.72, -5.05, .07, 1.5, .85, '#15171c', .6), pb(1.95, -5.3, .95, 2.5, .42, '#7d8fb3'), pb(2.7, -5.3, .25, 2.5, .8, '#6c7ea3'), pb(.75, -4.7, .7, 1.2, .3, '#b98d5f'), pb(.2, -5.4, 1.7, 2.8, .03, '#d8c5a8', .02)],
+      dining: [pb(3.36, 3.9, .4, 1.6, 1.8, '#c4a27a'), ...[3.05, 3.6].flatMap(y => [pb(.45, y, .4, .4, .5, '#e4dccf'), pb(1.75, y, .4, .4, .5, '#e4dccf')])],
+      kitchen: [pb(-.77, -1.3, .6, 4.25, 2.1, '#b8543f'), pb(.9, -1.12, .9, 3.3, .9, '#eceef0'), pb(.87, -1.15, .96, 3.36, .06, '#4a4f58', .9), pb(1, 2.18, .6, 1.9, .07, '#b98d5f', .7), pb(1.05, 3.9, .5, .1, .7, '#94703f')],
+      play: [pb(-2.9, .4, 1.9, .4, .9, '#e9dfcf'), pb(-2.8, 1.9, .5, .5, .45, '#e9c04c'), pb(-1.7, 1.3, .4, .4, .4, '#5aa6c9'), ball(.28, 1.9, .28, -2.4, '#d9566b')],
+      hall: stairs('#c9a77d'), toilet: [pb(-2.95, -4.1, .6, .45, .45, '#f3f5f7')], closet: [pb(-2.95, -.35, .7, .6, 1.7, '#e7ebef'), pb(-1.6, -.25, .5, .5, 1, '#3a4150'), pb(-2.1, -.3, .4, .5, 1.4, '#c4ccd4')],
+      bed: [pb(-.35, -5.2, 2.15, 1.75, .45, '#e8e2d8'), pb(-.38, -5.2, .12, 1.75, .95, '#8b6b4a'), pb(.55, -5.18, 1.22, 1.71, .08, '#6d86b8', .43), pb(1.5, -2.3, 1.47, .6, 2, '#d9cdb9')],
+      bath: [pb(-2.95, -5.92, 2.05, .75, .58, '#f4f7f9'), pb(-2.97, -4.35, .95, .95, .05, '#9fb6c4', .02), pb(-2.8, -5.05, .55, .45, .45, '#f3f5f7')],
+      lili: [pb(1.95, .4, .95, 2.05, .45, '#f0c9d8'), pb(2.4, -1.57, .55, 1.9, 1.9, '#e6d6ea'), ball(.22, -.9, .22, -1.6, '#f0d264')],
+      isa: [pb(-1, .6, .95, 2.05, .45, '#b9dcc9'), pb(-2.97, -.48, .6, 1.8, 1.9, '#e2d3bd')],
+      landing: [...stairs('#c9a77d'), slab([[-.8, -2.4], [-.72, -2.4], [0, -2], [0, -1.6], [-.8, -1.5]], 1.15, 0, '#e9e2d6')],
+      office: [box(1.8, .08, .8, -1.6, .75, -1.6, '#c9a77d'), box(.9, .55, .06, -1.6, 1.12, -1.85, '#1b2130'), box(.5, .9, .5, -1.6, .45, -.7, '#4b5568'), box(1.8, .5, .8, -1.9, .25, 3.6, '#7d8fb3')],
+      tech: [cyl(.42, 1.7, 2.1, .85, -.6, '#e7ebef'), box(.8, 1.3, .7, 2.4, .65, 1, '#d3dae1'), box(.9, .8, .5, 2.3, .4, 3, '#8e99a8')],
+      deck: [box(1.6, .1, .9, 1.4, .72, -7.6, '#c9a77d'), box(.4, .45, .4, .8, .24, -8.4, '#8b98a8'), box(.4, .45, .4, 2, .24, -8.4, '#8b98a8')],
+      garden: [ball(.5, -3.7, .35, -10, '#5da061'), ball(.6, 3.6, .4, -10.2, '#6cae62'), ball(.45, -1.5, .3, -13.6, '#e08aa0'), ball(.4, 1.2, .3, -13.8, '#ecc25d')], garage: [],
     };
     for (const [k, r] of Object.entries(ROOMS)) {
-      const [x0, z0, x1, z1] = r.b, w = x1 - x0, d = z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, wall = r.f === 2 ? .8 : 1.15, wc = '#e9e2d6';
+      const [x0, z0, x1, z1] = r.b, w = x1 - x0, d = z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, t = .1, wall = r.f === 2 ? .8 : 1.15, wc = '#e9e2d6';
       const parts = [...furn[k]];
       if (k === 'deck') for (let i = 0; i < 8; i++) parts.push(box(w, .12, .34, mx, -.02, z0 + .2 + i * .4, i % 2 ? '#a87f57' : '#9b734c'));
       else if (k === 'garden') parts.push(box(w, .04, d, mx, -.11, mz, '#69994f'));
       else if (k === 'garage') parts.push(box(w, .1, d, mx, 0, mz, '#8d929b'), box(.12, 2.3, d, x0, 1.15, mz, wc), box(.12, 2.3, d, x1, 1.15, mz, wc), box(w, 2.3, .12, mx, 1.15, z0, wc), box(w + .3, .14, d + .3, mx, 2.36, mz, '#4d5563'));
       else {
-        parts.push(box(w, .14, d, mx, -.05, mz, ['bath', 'toilet'].includes(k) ? '#a9bcc6' : ['tech', 'pantry'].includes(k) ? '#a8a9ab' : '#c79f72'));
-        const t = .1, door = 1; // each inner wall belongs to the room on its low side
-        if (x1 < 4.9) parts.push(box(t, wall, Math.max(.2, d - door), x1, wall / 2, z0 + (d - door) / 2, wc));
-        if (z1 < 3.9) parts.push(box(Math.max(.2, w - door), wall, t, x0 + (w - door) / 2, wall / 2, z1, wc));
+        const c = ['bath', 'toilet'].includes(k) ? '#a9bcc6' : ['tech', 'closet'].includes(k) ? '#a8a9ab' : '#c79f72';
+        parts.push(r.p ? slab(r.p, .14, k === 'toilet' ? -.105 : -.12, c) : box(w, .14, d, mx, -.05, mz, c));
+        if (k === 'office') parts.push(box(t, wall, d - 1, x1, wall / 2, z0 + (d - 1) / 2, wc));
+        for (const [a, b, e, g, th = t] of WALLS[k] || []) parts.push(box(Math.abs(e - a) || th, wall, Math.abs(g - b) || th, -(a + e) / 2, wall / 2, -(b + g) / 2, wc));
       }
       const u = { A: { value: new T.Vector3(x0 + w * .3, 2.1, z0 + d * .35) }, B: { value: new T.Vector3(x0 + w * .7, 2.1, z0 + d * .65) } };
       const me = new T.Mesh(solid(parts), mat(u)); floors[r.f].add(me);
@@ -245,29 +270,29 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const line = (g, c, o) => new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({ color: c, transparent: true, opacity: o }));
     const glass = this.glass = new T.MeshBasicMaterial({ color: '#9fc4e6', transparent: true, opacity: .07, depthWrite: false, side: T.DoubleSide });
     this.edge = [];
-    for (const i of [0, 1]) {
-      const g = new T.BoxGeometry(10.1, H + .2, 8.1), m = new T.Mesh(g, glass), l = line(g, '#fff0d8', .55); m.position.y = l.position.y = 1.2; floors[i].add(m, l); this.edge.push(l.material);
-      const wins = []; for (const s of [-1, 1]) { for (const x of [-3.4, 0, 3.4]) wins.push([1.7, 1.3, x, s * 4.06, 0]); for (const z of [-2, 2]) wins.push([1.7, 1.3, s * 5.06, z, 1]); }
-      for (const [w, h, a, b, side] of wins) { const q = line(new T.PlaneGeometry(w, h), '#ffffff', .4); side ? (q.position.set(a, 1.5, b), q.rotation.y = Math.PI / 2) : q.position.set(a, 1.5, b); floors[i].add(q); this.edge.push(q.material); }
-    }
-    const roof = this.three.roof = new T.Group(); world.add(roof);
-    const rh = 3.3, sl = Math.hypot(4.3, rh), an = Math.atan2(rh, 4.3), pr = new T.Shape([[-4.3, 0], [4.3, 0], [0, rh]].map(q => new T.Vector2(...q)));
-    const pg = new T.ExtrudeGeometry(pr, { depth: 10.4, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-5.2, 0, 0);
+    const front = [[-3.14, -6.3], [3.14, -6.3]]; // the ground floor sticks out at the garden side
+    [[...front, [3.14, 2.86], [3.85, 2.86], [3.85, 5.85], [-3.14, 5.85]], [...front, [3.14, 2.8], [-3.14, 2.8]]].forEach((p, i) => { const g = flat(p, H + .2), l = line(g, '#fff0d8', .55); g.translate(0, -.1, 0); l.position.y = -.1; floors[i].add(new T.Mesh(g, glass), l); this.edge.push(l.material); });
+    for (const [i, a, b, e, g, h] of WINDOWS) { const q = line(new T.PlaneGeometry(Math.hypot(e - a, g - b), h || 1.3), h ? '#ffc56b' : '#ffffff', .4); q.position.set(-(a + e) / 2, h ? h / 2 : 1.5, -(b + g) / 2); if (a === e) q.rotation.y = Math.PI / 2; floors[i].add(q); this.edge.push(q.material); }
+    const roof = this.three.roof = new T.Group(); roof.position.z = 1.75; world.add(roof);
+    const rh = 3.3, hd = 4.65, sl = Math.hypot(hd, rh), an = Math.atan2(rh, hd), pr = new T.Shape([[-hd, 0], [hd, 0], [0, rh]].map(q => new T.Vector2(...q)));
+    const pg = new T.ExtrudeGeometry(pr, { depth: 6.5, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-3.25, 0, 0);
     const pl = line(pg, '#fff0d8', .6); roof.add(new T.Mesh(pg, glass), pl); this.edge.push(pl.material);
-    this.panelU = { ...G, k: { value: 0 } };
-    const panels = []; for (const s of [1, -1]) for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) panels.push([i, j, s]);
-    const pm = new T.ShaderMaterial({ uniforms: this.panelU, vertexShader: 'varying vec2 u;varying float x;void main(){u=uv;vec4 w=instanceMatrix*vec4(position,1.);x=w.x;gl_Position=projectionMatrix*modelViewMatrix*w;}', fragmentShader: 'varying vec2 u;varying float x;uniform vec3 amb,sunC;uniform float k,time;void main(){vec2 g=abs(fract(u*vec2(6.,4.))-.5);float l=smoothstep(.44,.5,max(g.x,g.y));float w=pow(.5+.5*sin(x*.9+u.y*2.-time*2.2),8.);vec3 c=vec3(.05,.09,.2)*(1.+amb+sunC)+l*vec3(.16,.22,.34)*(.4+amb.b)+k*(w*vec3(1.,.72,.25)*.85+vec3(.24,.15,.03));gl_FragColor=vec4(c,1.);}' });
-    const im = new T.InstancedMesh(new T.BoxGeometry(1.45, .07, 2.05), pm, panels.length), o = new T.Object3D();
-    panels.forEach(([i, j, s], n) => { const q = sl * (.3 + j * .4); o.position.set(-3.9 + i * 1.56, q * Math.sin(an) + .1 * Math.cos(an), s * (4.3 - q * Math.cos(an)) + s * .1 * Math.sin(an)); o.rotation.set(s * an, 0, 0); o.updateMatrix(); im.setMatrixAt(n, o.matrix); });
-    roof.add(im);
+    const pm = new T.ShaderMaterial({ uniforms: G, vertexShader: 'attribute float w;varying vec2 u;varying float x,k;void main(){u=uv;k=w;vec4 p=instanceMatrix*vec4(position,1.);x=p.x;gl_Position=projectionMatrix*modelViewMatrix*p;}', fragmentShader: 'varying vec2 u;varying float x,k;uniform vec3 amb,sunC;uniform float time;void main(){vec2 g=abs(fract(u*vec2(6.,4.))-.5);float l=smoothstep(.44,.5,max(g.x,g.y));float w=pow(.5+.5*sin(x*.9+u.y*2.-time*2.2),8.);vec3 c=vec3(.05,.09,.2)*(1.+amb+sunC)+l*vec3(.16,.22,.34)*(.4+amb.b)+k*(w*vec3(1.,.72,.25)*.85+vec3(.24,.15,.03));gl_FragColor=vec4(c,1.);}' });
+    const o = new T.Object3D(), panels = (ids, size, put, to) => { // each panel glows with its own power
+      const g = new T.BoxGeometry(...size), w = new T.InstancedBufferAttribute(new Float32Array(ids.length), 1), m = new T.InstancedMesh(g.setAttribute('w', w), pm, ids.length); m.frustumCulled = false;
+      ids.forEach((_, n) => { put(n); o.updateMatrix(); m.setMatrixAt(n, o.matrix); }); to.add(m); this.three.panels.push({ ids, w });
+    };
+    this.three.panels = [];
+    panels(ROOF, [1.45, .07, 2.05], n => { const q = sl * (.28 + (n >> 2) * .42); o.position.set(-2.3 + n % 4 * 1.53, q * Math.sin(an) + .1 * Math.cos(an), -(hd - q * Math.cos(an)) - .1 * Math.sin(an)); o.rotation.set(-an, 0, 0); }, roof);
+    panels(SHED, [1.6, .07, 1.5], n => { o.position.set(-3.6 + n % 2 * 1.7, 2.66, -12 - (n >> 1) * 1.62); o.rotation.set(-.16, 0, 0); }, world);
 
     // battery, car, power line
     const things = new T.Group(); world.add(things);
-    things.add(new T.Mesh(solid([box(.9, .2, .9, -6.6, 0, 1.4, '#3c4452'), box(.9, .12, .9, -6.6, 2.55, 1.4, '#3c4452'), box(.16, 6.4, .16, -9.4, 3.2, 7.4, '#6b5240'), box(1.9, .12, .12, -9.4, 5.9, 7.4, '#6b5240'),
-      box(1.8, .5, 4.2, 8.9, .55, 6.6, '#2f6fb7'), box(1.5, .5, 2.2, 8.9, 1.02, 6.5, '#1c2a3d'), box(1.4, .06, 1.6, 8.9, 1.3, 6.5, '#2f6fb7'), ...[-1, 1].flatMap(s => [5.2, 8].map(z => box(.25, .6, .6, 8.9 + s * .85, .3, z, '#14161b')))]), mat()));
-    const bt = this.three.bat = new T.Mesh(new T.BoxGeometry(.66, 1, .66), new T.MeshBasicMaterial({ color: '#5fe08f', transparent: true, opacity: .85 })); bt.position.set(-6.6, .1, 1.4); things.add(bt);
-    const bl = line(new T.BoxGeometry(.8, 2.4, .8), '#c9ffe0', .5); bl.position.set(-6.6, 1.3, 1.4); things.add(bl);
-    this.three.batGlow = spr(4, '#4be08a', .5); this.three.batGlow.position.set(-6.6, 1.3, 1.4); things.add(this.three.batGlow);
+    things.add(new T.Mesh(solid([box(.9, .2, .9, 4.6, 0, 1.4, '#3c4452'), box(.9, .12, .9, 4.6, 2.55, 1.4, '#3c4452'), box(.16, 6.4, .16, 8.4, 3.2, 7.4, '#6b5240'), box(1.9, .12, .12, 8.4, 5.9, 7.4, '#6b5240'),
+      box(1.8, .5, 4.2, -6.5, .55, 6.6, '#2f6fb7'), box(1.5, .5, 2.2, -6.5, 1.02, 6.5, '#1c2a3d'), box(1.4, .06, 1.6, -6.5, 1.3, 6.5, '#2f6fb7'), ...[-1, 1].flatMap(s => [5.2, 8].map(z => box(.25, .6, .6, -6.5 + s * .85, .3, z, '#14161b')))]), mat()));
+    const bt = this.three.bat = new T.Mesh(new T.BoxGeometry(.66, 1, .66), new T.MeshBasicMaterial({ color: '#5fe08f', transparent: true, opacity: .85 })); bt.position.set(4.6, .1, 1.4); things.add(bt);
+    const bl = line(new T.BoxGeometry(.8, 2.4, .8), '#c9ffe0', .5); bl.position.set(4.6, 1.3, 1.4); things.add(bl);
+    this.three.batGlow = spr(4, '#4be08a', .5); this.three.batGlow.position.set(4.6, 1.3, 1.4); things.add(this.three.batGlow);
     this.three.core = spr(3.4, '#ffd9a0', .9); world.add(this.three.core);
 
     // energy: glowing dots that travel along a curve; number and speed follow the real power
@@ -277,7 +302,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
       const ln = new T.Line(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(41 * 3), 3)), new T.LineBasicMaterial({ color, transparent: true, opacity: .25, blending: T.AdditiveBlending, depthWrite: false })); ln.frustumCulled = false; world.add(ln);
       this.three.flows.push({ key, pts, ln, w: 0, ph: 0, c: new T.QuadraticBezierCurve3(new T.Vector3(), new T.Vector3(), new T.Vector3()) });
     };
-    mk('solar', '#ffc23d'); mk('bat', '#4be08a'); mk('grid', '#7db7ff'); mk('car', '#6fd0ff'); mk('hp', '#ff7d5c'); mk('down', '#b388ff'); mk('up', '#ff7ad1');
+    mk('solar', '#ffc23d'); mk('shed', '#ffc23d'); mk('bat', '#4be08a'); mk('grid', '#7db7ff'); mk('car', '#6fd0ff'); mk('hp', '#ff7d5c'); mk('down', '#b388ff'); mk('up', '#ff7ad1');
 
     // sparks: every real state change in Home Assistant
     const ng = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(new Float32Array(180 * 3).fill(-999), 3));
@@ -291,12 +316,12 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     this.ratio = Math.min(devicePixelRatio || 1, 1.5); this.slow = 0;
     const size = () => { const a = this.$('.app'), w = a.clientWidth, h = a.clientHeight; if (!w) return; renderer.setPixelRatio(this.ratio); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); this.W = w; this.Hh = h; };
     this.size = size; this.ro = new ResizeObserver(size); this.ro.observe(this.$('.app')); size();
-    this.yaw = .62; this.pitch = .3; this.zoom = 1;
+    this.yaw = -2.35; this.pitch = .3; this.zoom = 1;
   }
   labels() {
     const L = this.$('.labs'), T = this.T3; L.innerHTML = ''; this.lab = {};
     const add = (k, pos, f, room) => { const d = document.createElement('div'); d.className = 'lab' + (room ? ' r' : ''); d.append(document.createElement('span'), document.createElement('b')); L.append(d); this.lab[k] = { d, pos: new T.Vector3(...pos), f, room, t: '' }; };
-    add('solar', [0, 4.3, 0], 'roof'); add('bat', [-6.6, 3.5, 1.4]); add('grid', [-9.4, 7.2, 7.4]); add('car', [8.9, 2.4, 6.6]); add('wan', [-3.6, .6, 11.4]); add('house', [0, -1.5, 5.6]);
+    add('solar', [0, 4.3, 1.75], 'roof'); add('bat', [4.6, 3.5, 1.4]); add('grid', [8.4, 7.2, 7.4]); add('car', [-6.5, 2.4, 6.6]); add('wan', [5.4, .6, 11.4]); add('house', [-1, -1.5, 7.6]);
     for (const [k, r] of Object.entries(ROOMS)) { const [a, b, c, d] = r.b; add('r_' + k, [(a + c) / 2, .9, (b + d) / 2], r.f, 1); }
   }
   controls(el) {
@@ -331,7 +356,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const s = r.l.map(i => this._h.states[i]), use = s.filter(x => !bad(x)), on = use.some(x => x.state === 'on'), color = use.some(x => (x.attributes.supported_color_modes || []).some(m => ['xy', 'hs', 'rgb'].includes(m)));
     const rows = use.length ? [[['toggle', k, on ? 'Turn off' : 'Turn on', 'go'], ['close', '', 'Close']]] : [[['close', '', 'Close']]];
     if (use.length && color) rows.push(Object.entries(SWATCH).map(([n, c]) => ['color', k + '|' + n, n, 'sw', `rgb(${c})`]));
-    this.card(r.n, use.length ? `This is the real light. It is ${on ? 'on' : 'off'} now.` : 'The light here is not reachable now.', rows);
+    this.card(r.n, use.length ? `This is the real light. It is ${on ? 'on' : 'off'} now.` : !r.l.length ? 'Casa X knows no light here yet.' : 'The light here is not reachable now.', rows);
   }
   async call(d, s, data) { try { await this._h.callService(d, s, data); return true; } catch (e) { console.error(e); this.note = ['Home Assistant did not accept that.', performance.now()]; return false; } }
   ids(k, colorOnly) { return ROOMS[k].l.filter(i => { const s = this._h.states[i]; return !bad(s) && (!colorOnly || (s.attributes.supported_color_modes || []).some(m => ['xy', 'hs', 'rgb'].includes(m))); }); }
@@ -395,10 +420,10 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     }
     const at = this.T ?? Date.now(), s = sunAt(at), day = clamp((s.el + .06) / .28), dusk = Math.exp(-(((s.el - .02) / .13) ** 2)), C = (o, a, b, t) => o.set(a).lerp(this._c.set(b), t);
     this._c ||= new T.Color(); this._v ||= new T.Vector3();
-    const el = Math.max(s.el, -.4), up = Math.max(.12, s.el * 1.6); // south is the street side
-    this.G.sunD.value.set(-Math.sin(s.az) * Math.cos(el), up, Math.cos(s.az) * Math.cos(el)).normalize();
-    X.sun.position.set(-Math.sin(s.az) * Math.cos(el) * 150, Math.sin(el) * 170, Math.cos(s.az) * Math.cos(el) * 150); X.sun.material.opacity = clamp((s.el + .08) * 9);
-    X.moon.position.set(60, 85, -110); X.moon.material.opacity = 1 - day;
+    const el = Math.max(s.el, -.4), up = Math.max(.12, s.el * 1.6); // south is the garden side, -z
+    this.G.sunD.value.set(Math.sin(s.az) * Math.cos(el), up, -Math.cos(s.az) * Math.cos(el)).normalize();
+    X.sun.position.set(Math.sin(s.az) * Math.cos(el) * 150, Math.sin(el) * 170, -Math.cos(s.az) * Math.cos(el) * 150); X.sun.material.opacity = clamp((s.el + .08) * 9);
+    X.moon.position.set(-60, 85, 110); X.moon.material.opacity = 1 - day;
     const wx = this._h.states['weather.forecast_home']?.state || '', grey = this.T == null && /cloud|rain|pour|snow|fog/.test(wx) ? .45 : 0;
     C(X.sky.material.uniforms.a.value, '#050919', '#4d92cf', day).lerp(this._c.set('#73879c'), grey * day); C(X.sky.material.uniforms.b.value, '#101b38', '#c4dff0', day).lerp(this._c.set('#b4c0cb'), grey * day);
     X.sky.material.uniforms.h.value.set('#ff7a3c').multiplyScalar(dusk * (.95 - grey * .5));
@@ -409,9 +434,9 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     // floors fall into place, then the house opens and closes
     this.e += (this.eTo - this.e) * (1 - Math.exp(-dt * 3.2));
     const drop = i => { const t = clamp((age - .3 - i * .45) / 1.3); return (1 - (1 - (1 - t) ** 4)) * 26; };
-    X.floors.forEach((f, i) => { f.position.y = i * 2.75 + i * 3.1 * this.e + drop(i); });
-    X.roof.position.y = 5.4 + 8.2 * this.e + drop(3);
-    const core = this._v.set(0, 2.6 + 2.6 * this.e, 0).clone(); X.core.position.copy(core); X.core.scale.setScalar(2.6 + .3 * Math.sin(age * 2.4)); X.core.material.opacity = .75 * clamp(age - 2);
+    X.floors.forEach((f, i) => { f.position.y = i * 2.93 + i * 3.1 * this.e + drop(i); });
+    X.roof.position.y = 5.76 + 8.2 * this.e + drop(3);
+    const core = this._v.set(0, 2.6 + 2.6 * this.e, 1.2).clone(); X.core.position.copy(core); X.core.scale.setScalar(2.6 + .3 * Math.sin(age * 2.4)); X.core.material.opacity = .75 * clamp(age - 2);
 
     for (const [k, r] of Object.entries(ROOMS)) {
       const q = X.rooms[k], to = this.lightOf(r), v = 1 - Math.exp(-dt * 6); let m = 0;
@@ -423,14 +448,15 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
 
     // energy. Battery power: + charges, - gives back. Net power: + from the grid, - to the grid
     const w = Object.fromEntries(Object.keys(P).map(k => [k, this.num(P[k])])); w.house = w.net == null ? null : Math.max(0, w.net + (w.solar || 0) - (w.bat || 0));
-    this.panelU.k.value += (clamp((w.solar || 0) / 2500, 0, 1) ** .5 - this.panelU.k.value) * .05;
+    const each = (w.solar || 0) / 14, sum = (a, b, n) => a == null && b == null ? each * n : (a || 0) + (b || 0);
+    for (const q of X.panels) { q.ids.forEach((id, i) => { q.w.array[i] += (clamp((this.num(id) ?? each) / 380) ** .5 - q.w.array[i]) * .05; }); q.w.needsUpdate = true; }
     const soc = clamp((w.soc ?? 0) / 100); X.bat.scale.y = Math.max(.03, 2.3 * soc); X.bat.position.y = .12 + X.bat.scale.y / 2; X.bat.material.color.set(soc < .2 ? '#ff8a5c' : '#5fe08f');
-    const pos = { solar: [0, X.roof.position.y + 2, 0], bat: [-6.6, 1.5, 1.4], grid: [-9.4, 5.9, 7.4], car: [8.9, 1, 5], hp: [3.6, X.floors[2].position.y + 1, -1.6], down: [-1.9, .2, 10.8], up: [-.7, .2, 10.8] }, pw = { solar: w.solar, bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
+    const pos = { solar: [0, X.roof.position.y + 1.8, -.6], shed: [-2.75, 2.8, -13.5], bat: [4.6, 1.5, 1.4], grid: [8.4, 5.9, 7.4], car: [-6.5, 1, 5], hp: [2.4, X.floors[2].position.y + 1, 1], down: [1.6, .2, 10.8], up: [2.7, .2, 10.8] }, pw = { solar: sum(w.top, w.bottom, 8), shed: sum(w.inv1, w.inv2, 6), bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
     for (const f of X.flows) {
       // internet runs in at the front door, on a log scale: 1 Mbit/s is a trickle, 1000 a torrent. The router reports every second in bursts, so smooth it
       const wan = f.key === 'down' || f.key === 'up', p = pw[f.key] || 0, mag = Math.abs(p) < (wan ? .01 : 20) ? 0 : Math.abs(p); f.w += (mag - f.w) * (wan ? 1 - Math.exp(-dt / (this.T == null ? 2.5 : .3)) : .06);
       const k = wan ? clamp(Math.log10(1 + f.w) / 3) : 0;
-      f.c.v0.set(...pos[f.key]); f.c.v2.copy(core); f.c.v1.addVectors(f.c.v0, f.c.v2).multiplyScalar(.5); f.c.v1.y += f.key === 'solar' ? 0 : 1.8; if (wan) { f.c.v1.set(pos[f.key][0], .6, 4); f.pts.material.size = .8 + k; }
+      f.c.v0.set(...pos[f.key]); f.c.v2.copy(core); f.c.v1.addVectors(f.c.v0, f.c.v2).multiplyScalar(.5); f.c.v1.y += f.key === 'solar' ? 0 : 1.8; if (wan) { f.c.v1.set(pos[f.key][0], .6, 5.4); f.pts.material.size = .8 + k; }
       const n = wan ? (f.w < .005 ? 0 : Math.round(4 + k * 66)) : f.w < 15 ? 0 : Math.round(clamp(6 + f.w / 45, 6, 70)); f.ph += dt * (wan ? .12 + k * .9 : .16 + clamp(f.w / 6000) * .35) * Math.sign(p || 1);
       const a = f.pts.geometry.attributes.position; for (let i = 0; i < n; i++) { f.c.getPoint((((i / n + f.ph) % 1) + 1) % 1, this._v); a.setXYZ(i, this._v.x + Math.sin(i * 12.9) * .16, this._v.y + Math.sin(i * 7.7 + age) * .16, this._v.z + Math.cos(i * 4.1) * .16); }
       a.needsUpdate = true; f.pts.geometry.setDrawRange(0, n); f.pts.material.opacity = clamp(age - 2.5);
@@ -439,7 +465,7 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     // sparks
     const sa = X.spk.geometry.attributes.position; X.sparks = X.sparks.filter(q => (q.t += dt * .75) < 1);
     for (let i = 0; i < 180; i++) { const q = X.sparks[i]; if (!q) { sa.setXYZ(i, 0, -999, 0); continue; }
-      if (q.k === 'roof') this._v.set(q.x * 8, X.roof.position.y + 2, q.z * 3); else { const r = ROOMS[q.k]; this._v.copy(X.rooms[q.k].at); this._v.x += q.x * (r.b[2] - r.b[0]) * .7; this._v.z += q.z * (r.b[3] - r.b[1]) * .7; this._v.y += X.floors[r.f].position.y; }
+      if (q.k === 'roof') this._v.set(q.x * 6, X.roof.position.y + 2, 1.75 + q.z * 3); else { const r = ROOMS[q.k]; this._v.copy(X.rooms[q.k].at); this._v.x += q.x * (r.b[2] - r.b[0]) * .7; this._v.z += q.z * (r.b[3] - r.b[1]) * .7; this._v.y += X.floors[r.f].position.y; }
       const t = ease(q.t); this._v.lerp(core, t); this._v.y += Math.sin(t * Math.PI) * 1.6; sa.setXYZ(i, this._v.x, this._v.y, this._v.z); }
     sa.needsUpdate = true;
     const wet = this.T == null && /rain|pour|snow|hail/.test(wx), snow = /snow/.test(wx); X.rain.visible = wet;
@@ -447,8 +473,8 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
 
     // camera: swoop in, then drift until someone touches it
     if (!this.touch || now - this.touch > 6000) this.yaw += dt * (this.T != null ? .1 : .07);
-    const intro = 1 - ease(clamp(age / 4.2)), fit = Math.max(1, (1.45 / Math.max(.42, this.W / this.Hh)) ** .68), D = (30.5 + 11 * this.e) * this.zoom * fit + intro * 70, ph = clamp(this.pitch + intro * .75, .06, 1.4), ya = this.yaw - intro * 2.6, cy = 2.9 + 3.6 * this.e;
-    X.cam.position.set(Math.sin(ya) * Math.cos(ph) * D, cy + Math.sin(ph) * D, Math.cos(ya) * Math.cos(ph) * D - .5); X.cam.lookAt(0, cy - 1.7, -.5);
+    const intro = 1 - ease(clamp(age / 4.2)), fit = Math.max(1, (1.45 / Math.max(.42, this.W / this.Hh)) ** .68), D = (30.5 + 14 * this.e) * this.zoom * fit + intro * 70, ph = clamp(this.pitch + intro * .75, .06, 1.4), ya = this.yaw - intro * 2.6, cy = 2.9 + 3.6 * this.e;
+    X.cam.position.set(Math.sin(ya) * Math.cos(ph) * D, cy + Math.sin(ph) * D, Math.cos(ya) * Math.cos(ph) * D - 1.5); X.cam.lookAt(0, cy - 1.7, -1.5); this.ya = ya;
     X.renderer.render(X.scene, X.cam);
     if (location.search.includes('debug') && now - (this.dbg || 0) > 1000) { // the tablet's own screenshots leave the 3D part out, so say in words what was drawn
       const g = X.renderer.getContext(), p = new Uint8Array(4), d = [.5, .2, .8].map(y => { g.readPixels(g.drawingBufferWidth / 2, g.drawingBufferHeight * y, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p.slice(0, 3)].join('/'); }), r = this.$('[data-a=open]').getBoundingClientRect();
@@ -460,7 +486,9 @@ vec3 o=1.-exp(-c*v*1.7);gl_FragColor=vec4(o,1.);}`;
     const X = this.three, set = (el, t) => { if (el.textContent !== t) el.textContent = t; }, vis = clamp(age - 3.2);
     const full = { solar: ['Sun', w.solar], bat: ['Battery', w.soc], grid: [w.net > 0 ? 'From the grid' : 'To the grid', w.net], car: ['Car', w.carsoc], house: ['House uses', w.house], wan: ['Internet', w.down == null ? null : `↓ ${mbit(X.flows.find(f => f.key === 'down').w)}  ↑ ${mbit(X.flows.find(f => f.key === 'up').w)} Mbit/s`] };
     for (const [k, L] of Object.entries(this.lab)) {
+      if (k === 'house') L.pos.set(Math.sin(this.ya) * 7, -1.5, Math.cos(this.ya) * 9); // always at the feet of the house
       const v = this._v.copy(L.pos); let o = vis;
+      if (['bat', 'grid', 'car', 'wan'].includes(k)) o *= clamp(2.4 + 3 * (v.x * Math.sin(this.ya) + v.z * Math.cos(this.ya)) / Math.hypot(v.x, v.z)); // hidden behind the house
       if (L.f === 'roof') v.y += X.roof.position.y; else if (typeof L.f === 'number') v.y += X.floors[L.f].position.y;
       if (L.room) o *= clamp(this.e * 2 - 1) * (this.W < 600 && !ROOMS[k.slice(2)].t ? 0 : 1);
       v.project(X.cam); L.d.style.opacity = v.z > 1 ? 0 : o;

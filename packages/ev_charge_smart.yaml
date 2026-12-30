@@ -1,530 +1,396 @@
-# ###############################################################################
-# # packages/ev_charge_smart.yaml
-# #
-# # EV SMART CHARGING – Nord Pool 15m + Tesla Wall Connector + Tesla Fleet
-# #
-# # Entities:
-# # - Plugged: binary_sensor.tesla_wall_connector_vehicle_connected
-# # - SOC:     sensor.blue_thunder_battery (fallback: sensor.blue_thunder_battery_level)
-# # - Charge:  switch.blue_thunder_charge
-# #
-# # Goals:
-# # - DO NOTHING if SOC is unknown/unavailable
-# # - Safety: if SOC < 30% -> plan cheapest 15m blocks in next 12h to reach 30%
-# # - Opportunistic: if SOC >= 30% -> plan cheapest 15m blocks in next 24h to reach 80%,
-# #   only if cheap enough vs baseline (72h mean price)
-# # - Charging does not need to be continuous: charge whenever current price is within
-# #   the "cheapest N blocks" cutoff for the chosen horizon
-# # - Notifications:
-# #   - On connect: show plan
-# #   - On plan updates: show updated plan (throttled)
-# ###############################################################################
+# Car charging (Tesla "Blue Thunder" on the Tesla Wall Connector)
+#
+# One automation decides when the car charges:
+# - Plugged in: the car starts by itself, so it is stopped right away. Then the cheapest
+#   unbroken period is planned that starts within 12 hours and is long enough to reach
+#   the car's own charge limit. If the whole charge doesn't fit under the price limit,
+#   a shorter period is used.
+# - "Cheap" = the average market price of that period is at or below
+#   input_number.blue_thunder_max_charge_price (EUR/MWh, before tax).
+# - Nothing cheap within 12 hours: a phone message asks what to do. Without an answer it
+#   keeps looking, plans as soon as a cheap period shows up, and asks again at 14:05.
+# - input_boolean.blue_thunder_smart_charging_enabled off = the automation leaves the car
+#   alone. It goes back on when the car is unplugged or plugged in.
+# - Whether the car is really charging is read from the Wall Connector (local, every 30 s).
+#   The car's own state in Home Assistant can be ten minutes old.
+#
+# The two "EV Load Balancing" automations (main fuse protection) are separate and stay on.
 
-# input_boolean:
-#   ev_charge_plan_enabled:
-#     name: EV Charge Plan Enabled
+input_select:
+  car_charging_status:
+    name: Car charging status
+    icon: mdi:ev-station
+    options:
+      - Not plugged in
+      - Waiting
+      - Charging
+      - Too expensive
+      - Full
+      - Charge now
 
-# input_number:
-#   ev_charge_target_soc:
-#     name: EV Charge Target SOC
-#     min: 0
-#     max: 100
-#     step: 1
-#     mode: box
+input_datetime:
+  car_charging_start:
+    name: Car charging start
+    icon: mdi:clock-start
+    has_date: true
+    has_time: true
+  car_charging_end:
+    name: Car charging end
+    icon: mdi:clock-end
+    has_date: true
+    has_time: true
 
-#   ev_charge_blocks_needed:
-#     name: EV Blocks Needed (15m)
-#     min: 0
-#     max: 300
-#     step: 1
-#     mode: box
+automation:
+  - id: car_charge_cheapest_period
+    alias: Car – charge in the cheapest period
+    description: >-
+      Stops the car from charging when it is plugged in, plans the cheapest period in the
+      next 12 hours and asks on the phone when nothing is cheap. See
+      packages/ev_charge_smart.yaml.
+    mode: queued
+    max: 10
+    max_exceeded: silent
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+        to: ["on", "off"]
+      - trigger: state
+        entity_id: binary_sensor.tesla_wall_connector_contactor_closed
+        to: "on"
+      - trigger: time_pattern
+        minutes: "/5"
+        seconds: 5
+      - trigger: state
+        entity_id: input_boolean.blue_thunder_smart_charging_enabled
+        from: "off"
+        to: "on"
+      - trigger: state
+        entity_id: input_number.blue_thunder_max_charge_price
+        not_from: [unavailable, unknown]
+        not_to: [unavailable, unknown]
+        for: "00:00:20"
+        id: replan
+      - trigger: time
+        at: "14:05:00"
+        id: new_prices
+        note: Tomorrow's prices are in by now, so a waiting plan may get better.
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: CAR_CHARGE_NOW
+        id: answer_now
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: CAR_CHARGE_CHEAPEST
+        id: answer_cheapest
+    actions:
+      # Unplugged: back to the starting position.
+      - if:
+          - condition: state
+            entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+            state: "off"
+        then:
+          - if:
+              - condition: not
+                conditions:
+                  - condition: state
+                    entity_id: input_select.car_charging_status
+                    state: Not plugged in
+            then:
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.car_charging_status
+                data:
+                  option: Not plugged in
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.blue_thunder_smart_charging_enabled
+              - action: notify.mobile_app_ollie_iphone
+                continue_on_error: true
+                data:
+                  message: clear_notification
+                  data:
+                    tag: car-charging
+          - stop: Car is not plugged in
 
-#   ev_charge_horizon_hours:
-#     name: EV Plan Horizon (hours)
-#     min: 0
-#     max: 48
-#     step: 1
-#     mode: box
+      - condition: state
+        entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{ not has_value('sensor.wall_connector_vehicle')
+             or states('sensor.wall_connector_vehicle') == '5YJ3E7EB8MF815443' }}
+        note: A visitor's car on the charger is left alone.
 
-#   ev_charge_price_cutoff:
-#     name: EV Price Cutoff (€/kWh)
-#     min: 0
-#     max: 5
-#     step: 0.0001
-#     mode: box
+      # "Charge now" on the phone: hands off until the car is unplugged.
+      - if:
+          - condition: trigger
+            id: answer_now
+        then:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.blue_thunder_smart_charging_enabled
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.car_charging_status
+            data:
+              option: Charge now
+          - repeat: &start_charging
+              sequence:
+                - action: switch.turn_on
+                  continue_on_error: true
+                  target:
+                    entity_id: switch.blue_thunder_charge
+                - delay: "00:00:45"
+              until:
+                - condition: template
+                  value_template: >-
+                    {{ states('sensor.tesla_wall_connector_total_power') | float(0) > 0.5
+                       or repeat.index >= 4 }}
+          - if: &not_charging
+              - condition: numeric_state
+                entity_id: sensor.tesla_wall_connector_total_power
+                below: 0.5
+            then: &could_not_start
+              - action: notify.mobile_app_ollie_iphone
+                data:
+                  title: The car is not charging
+                  message: Home Assistant tried to start it, but it did not begin. Please check it in the Tesla app.
+                  data:
+                    tag: car-charging-problem
+          - stop: Charging now on request
 
-#   ev_charge_plan_price:
-#     name: EV Avg Price of Selected Blocks (€/kWh)
-#     min: 0
-#     max: 5
-#     step: 0.0001
-#     mode: box
+      # Just plugged in.
+      - variables:
+          just_plugged: "{{ is_state('input_select.car_charging_status', 'Not plugged in') }}"
+      - if:
+          - condition: template
+            value_template: "{{ just_plugged }}"
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.blue_thunder_smart_charging_enabled
+          - action: homeassistant.update_entity
+            continue_on_error: true
+            data:
+              entity_id:
+                - sensor.blue_thunder_charging
+          - delay: "00:00:10"
+      - condition: state
+        entity_id: input_boolean.blue_thunder_smart_charging_enabled
+        state: "on"
 
-# template:
-#   - sensor:
-#       # Current Nord Pool price (€/kWh), robust UTC matching, no fake fallback.
-#       # Returns "unknown" if it can't match the current block.
-#       - name: "Nord Pool Price Now (€/kWh)"
-#         unique_id: nord_pool_price_now_eur_kwh
-#         unit_of_measurement: "EUR/kWh"
-#         state: >-
-#           {% set rows = state_attr('sensor.nord_pool_nl_prices','data') or [] %}
-#           {% set n = as_timestamp(utcnow()) | float(0) %}
-#           {% set p = none %}
-#           {% for b in rows %}
-#             {% set s = as_timestamp(b.start) | float(0) %}
-#             {% set e = as_timestamp(b.end) | float(0) %}
-#             {% if s <= n and n < e %}
-#               {% set p = (b.price | float(0)) / 1000 %}
-#             {% endif %}
-#           {% endfor %}
-#           {{ p if p is not none else none }}
+      # What is going on, and does it need a (new) plan?
+      - variables:
+          status: "{{ states('input_select.car_charging_status') }}"
+          now_ts: "{{ as_timestamp(now()) | int }}"
+          limit: "{{ states('input_number.blue_thunder_max_charge_price') | float(0) }}"
+          price_now: "{{ states('sensor.blue_thunder_current_nord_pool_price') | float(9999) }}"
+          percent_needed: >-
+            {{ states('number.blue_thunder_charge_limit_2') | float(80)
+               - states('sensor.blue_thunder_battery_level') | float(20) }}
+          full: "{{ is_state('sensor.blue_thunder_charging', 'complete') or percent_needed <= 0 }}"
+          in_period: >-
+            {{ status in ['Waiting', 'Charging']
+               and state_attr('input_datetime.car_charging_start', 'timestamp') | float(0) <= now_ts
+               and (now_ts < state_attr('input_datetime.car_charging_end', 'timestamp') | float(0)
+                    or (status == 'Charging' and price_now <= limit)) }}
+          make_plan: >-
+            {{ not full
+               and (just_plugged
+                    or trigger.id in ['replan', 'answer_cheapest']
+                    or (trigger.id == 'new_prices' and status == 'Waiting' and not in_period)
+                    or status in ['Too expensive', 'Charge now']
+                    or (status == 'Full' and percent_needed >= 3)
+                    or (status in ['Waiting', 'Charging'] and not in_period
+                        and state_attr('input_datetime.car_charging_end', 'timestamp') | float(0) <= now_ts)) }}
+      - if:
+          - condition: template
+            value_template: "{{ full and status != 'Full' }}"
+        then:
+          - action: input_select.select_option
+            target:
+              entity_id: input_select.car_charging_status
+            data:
+              option: Full
 
-#       # SOC sensor: if unknown/unavailable -> "unknown" (so automations do nothing)
-#       - name: "Blue Thunder SOC"
-#         unique_id: blue_thunder_soc_prefer_battery
-#         unit_of_measurement: "%"
-#         state: >-
-#           {% set a = states('sensor.blue_thunder_battery') %}
-#           {% set b = states('sensor.blue_thunder_battery_level') %}
-#           {% if a not in ['unknown','unavailable','none',''] %}
-#             {{ a | float(0) }}
-#           {% elif b not in ['unknown','unavailable','none',''] %}
-#             {{ b | float(0) }}
-#           {% else %}
-#             unknown
-#           {% endif %}
+      - if:
+          - condition: template
+            value_template: "{{ make_plan }}"
+        then:
+          - variables:
+              # Measured Dec 2026: 0.73 kWh per percent, about 9 kW on average.
+              quarters: "{{ [(percent_needed * 0.75 / 9 * 4) | round(0, 'ceil') | int, 1] | max }}"
+              highest: "{{ 9999 if trigger.id == 'answer_cheapest' else limit }}"
+              plan: |-
+                {%- set ns = namespace(t=[], p=[], best=none, cheapest=none) -%}
+                {%- for s in state_attr('sensor.nord_pool_nl_prices', 'data') or [] -%}
+                  {%- set start = as_timestamp(s.start) | int -%}
+                  {%- if start + 900 > now_ts -%}
+                    {%- set ns.t = ns.t + [start] -%}
+                    {%- set ns.p = ns.p + [s.price | float] -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- set longest = [quarters, ns.p | length] | min -%}
+                {%- set shortest = [longest, 4] | min -%}
+                {%- if longest > 0 -%}
+                  {%- for n in (range(longest, shortest, -4) | list) + [shortest] -%}
+                    {%- if ns.best is none -%}
+                      {%- set ns.cheapest = none -%}
+                      {%- for i in range(ns.p | length - n + 1) if ns.t[i] <= now_ts + 43200 -%}
+                        {%- set avg = (ns.p[i:i + n] | sum) / n -%}
+                        {%- if ns.cheapest is none or avg < ns.cheapest.price -%}
+                          {%- set ns.cheapest = {'start': ns.t[i], 'end': ns.t[i] + n * 900, 'price': avg | round(2)} -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- if ns.cheapest and ns.cheapest.price <= highest -%}
+                        {%- set ns.best = ns.cheapest -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {{ {'found': ns.best is not none, 'prices': longest > 0, 'start': 0, 'end': 0, 'price': 0}
+                   | combine(ns.best or ns.cheapest or {}) }}
+              # What it costs including tax, for the message.
+              cost: |-
+                {%- set ns = namespace(p=[]) -%}
+                {%- for r in state_attr('sensor.power_price_import', 'data') or [] -%}
+                  {%- if plan.start <= as_timestamp(r.start_time) < plan.end -%}
+                    {%- set ns.p = ns.p + [r.price_per_kwh | float] -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {{ '%.2f' | format((ns.p | sum) / (ns.p | length)) if ns.p else '?' }}
+          - if:
+              - condition: template
+                value_template: "{{ plan.found }}"
+            then:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.car_charging_start
+                data:
+                  timestamp: "{{ plan.start }}"
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.car_charging_end
+                data:
+                  timestamp: "{{ plan.end }}"
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.car_charging_status
+                data:
+                  option: Waiting
+              - action: notify.mobile_app_ollie_iphone
+                continue_on_error: true
+                data:
+                  title: Car charging planned
+                  message: >-
+                    {{ plan.start | timestamp_custom('%H:%M') }} to {{ plan.end | timestamp_custom('%H:%M') }},
+                    about €{{ cost }} per kWh.
+                    {% if plan.end - plan.start < quarters * 900 %}That is not long enough for a full charge.{% endif %}
+                  data:
+                    tag: car-charging
+            else:
+              - if:
+                  - condition: template
+                    value_template: "{{ (status != 'Too expensive' or trigger.id == 'new_prices') and percent_needed >= 5 }}"
+                then:
+                  - action: notify.mobile_app_ollie_iphone
+                    continue_on_error: true
+                    data:
+                      title: Do you want to charge the car?
+                      message: >-
+                        {% if plan.prices %}It's quite expensive: nothing cheap in the next 12 hours.
+                        The cheapest hour or so is from {{ plan.start | timestamp_custom('%H:%M') }}, at about €{{ cost }} per kWh.
+                        {% else %}There are no electricity prices right now, so I can't plan the charge.
+                        {% endif %}
+                        The battery is at {{ states('sensor.blue_thunder_battery_level') }}%.
+                        Without an answer I'll wait until it gets cheaper.
+                      data:
+                        tag: car-charging
+                        actions:
+                          - action: CAR_CHARGE_NOW
+                            title: Charge now
+                          - action: CAR_CHARGE_CHEAPEST
+                            title: Use the cheapest hours anyway
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.car_charging_status
+                data:
+                  option: Too expensive
 
-# sensor:
-#   # Rolling baseline of price-now. This will be unknown until it has samples,
-#   # but it will NOT be polluted by 999 anymore.
-#   - platform: statistics
-#     name: "Nord Pool Price Baseline 72h"
-#     entity_id: sensor.nord_pool_price_now_eur_kwh
-#     state_characteristic: mean
-#     max_age:
-#       hours: 72
-#     sampling_size: 5000
-
-# automation:
-
-#   ###########################################################################
-#   # 1) Planner – compute blocks_needed + horizon + cutoff for "cheapest N blocks"
-#   ###########################################################################
-#   - alias: EV – plan charging (cheapest-block cutoff)
-#     id: ev_plan_cheapest_block_cutoff
-#     mode: single
-
-#     trigger:
-#       - platform: homeassistant
-#         event: start
-#       - platform: state
-#         entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
-#       - platform: state
-#         entity_id: sensor.nord_pool_nl_prices
-#         for: "00:00:02"
-#       - platform: state
-#         entity_id: sensor.blue_thunder_soc
-#         for: "00:00:10"
-#       - platform: time_pattern
-#         minutes: "/15"
-
-#     condition:
-#       - condition: state
-#         entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
-#         state: "on"
-
-#     variables:
-#       # --- tuning knobs ---
-#       battery_kwh: 60.0          # adjust if you confirm usable capacity
-#       charge_kw: 11.1            # ~sqrt(3)*400V*16A ≈ 11.1 kW
-#       efficiency: 0.90
-#       block_minutes: 15
-
-#       safety_soc: 30
-#       opportunistic_target_soc: 80
-
-#       horizon_hours_safety: 12
-#       horizon_hours_opportunistic: 24
-
-#       # cheapness rules vs baseline (whichever is stricter)
-#       cheap_mult: 0.75           # 25% below baseline
-#       cheap_abs: 0.02            # or 2 ct/kWh below baseline
-
-#       # data
-#       rows: "{{ state_attr('sensor.nord_pool_nl_prices','data') | default([], true) }}"
-#       now_ts: "{{ as_timestamp(utcnow()) | float(0) }}"
-
-#       # SOC
-#       soc_str: "{{ states('sensor.blue_thunder_soc') }}"
-#       soc_known: "{{ soc_str not in ['unknown','unavailable','none',''] }}"
-#       soc: "{{ soc_str | float(0) }}"
-
-#       # baseline (may be unknown early on)
-#       baseline_str: "{{ states('sensor.nord_pool_price_baseline_72h') }}"
-#       baseline_known: "{{ baseline_str not in ['unknown','unavailable','none',''] }}"
-#       baseline: "{{ baseline_str | float(999) }}"
-
-#       # gate: if SOC unknown -> don't plan. Safety always allowed even if baseline unknown.
-#       is_safety: "{{ soc_known and (soc < safety_soc) }}"
-#       target_soc: >-
-#         {% if is_safety %}
-#           {{ safety_soc }}
-#         {% else %}
-#           {{ opportunistic_target_soc }}
-#         {% endif %}
-#       horizon_hours: >-
-#         {% if is_safety %}
-#           {{ horizon_hours_safety }}
-#         {% else %}
-#           {{ horizon_hours_opportunistic }}
-#         {% endif %}
-
-#       # compute best upcoming price (for opportunistic gate)
-#       best_price_next_24h: >-
-#         {% set ws = now_ts - (now_ts % 900) %}
-#         {% set we = ws + 3600 * horizon_hours_opportunistic %}
-#         {% set best = namespace(p=none) %}
-#         {% for b in rows %}
-#           {% set s = as_timestamp(b.start) | float(0) %}
-#           {% set e = as_timestamp(b.end) | float(0) %}
-#           {% if s >= ws and e <= we %}
-#             {% set p = (b.price | float(0)) / 1000 %}
-#             {% if best.p is none or p < best.p %}
-#               {% set best.p = p %}
-#             {% endif %}
-#           {% endif %}
-#         {% endfor %}
-#         {{ best.p if best.p is not none else none }}
-
-#       cheap_threshold: >-
-#         {% if not baseline_known %}
-#           {{ none }}
-#         {% else %}
-#           {% set a = (baseline * cheap_mult) | float(999) %}
-#           {% set b = (baseline - cheap_abs) | float(999) %}
-#           {{ a if a < b else b }}
-#         {% endif %}
-
-#       should_plan: >-
-#         {% if not soc_known %}
-#           false
-#         {% elif is_safety %}
-#           true
-#         {% elif not baseline_known %}
-#           false
-#         {% else %}
-#           {% set best = best_price_next_24h %}
-#           {{ best is not none and (best | float(999)) <= (cheap_threshold | float(999)) }}
-#         {% endif %}
-
-#       # blocks needed
-#       delta_soc: "{{ [0, (target_soc | float(0)) - (soc | float(0))] | max }}"
-#       needed_kwh: "{{ (battery_kwh | float(60)) * (delta_soc | float(0)) / 100 }}"
-#       needed_hours: >-
-#         {% if (charge_kw | float(0)) > 0 %}
-#           {{ (needed_kwh | float(0)) / ((charge_kw | float(11.1)) * (efficiency | float(0.90))) }}
-#         {% else %}
-#           0
-#         {% endif %}
-#       needed_minutes: "{{ (needed_hours * 60) | float(0) }}"
-#       blocks_needed: >-
-#         {% set n = (needed_minutes / block_minutes) %}
-#         {{ (n | round(0, 'ceil')) | int }}
-
-#       # compute cutoff = Nth cheapest price in horizon; avg_selected for info
-#       cutoff_and_avg: >-
-#         {% set ws = now_ts - (now_ts % 900) %}
-#         {% set we = ws + 3600 * (horizon_hours | int(24)) %}
-#         {% set ns = namespace(ps=[]) %}
-#         {% for b in rows %}
-#           {% set s = as_timestamp(b.start) | float(0) %}
-#           {% set e = as_timestamp(b.end) | float(0) %}
-#           {% if s >= ws and e <= we %}
-#             {% set p = (b.price | float(0)) / 1000 %}
-#             {% set ns.ps = ns.ps + [ p ] %}
-#           {% endif %}
-#         {% endfor %}
-#         {% set ps = ns.ps | sort %}
-#         {% if (blocks_needed | int(0)) <= 0 or (ps | length) == 0 %}
-#           {{ dict(cutoff=none, avg=none) }}
-#         {% else %}
-#           {% set n = [blocks_needed | int(0), (ps|length)] | min %}
-#           {% set chosen = ps[:n] %}
-#           {{ dict(cutoff=chosen[-1], avg=((chosen|sum)/(chosen|length))) }}
-#         {% endif %}
-
-#       cutoff: "{{ cutoff_and_avg.cutoff }}"
-#       avg_selected: "{{ cutoff_and_avg.avg }}"
-
-#     action:
-#       - choose:
-#           - conditions:
-#               - condition: template
-#                 value_template: "{{ should_plan and (blocks_needed | int(0)) > 0 and cutoff is not none }}"
-#             sequence:
-#               - service: input_boolean.turn_on
-#                 target:
-#                   entity_id: input_boolean.ev_charge_plan_enabled
-#               - service: input_number.set_value
-#                 target:
-#                   entity_id: input_number.ev_charge_target_soc
-#                 data:
-#                   value: "{{ target_soc | float(0) }}"
-#               - service: input_number.set_value
-#                 target:
-#                   entity_id: input_number.ev_charge_blocks_needed
-#                 data:
-#                   value: "{{ blocks_needed | int(0) }}"
-#               - service: input_number.set_value
-#                 target:
-#                   entity_id: input_number.ev_charge_horizon_hours
-#                 data:
-#                   value: "{{ horizon_hours | int(0) }}"
-#               - service: input_number.set_value
-#                 target:
-#                   entity_id: input_number.ev_charge_price_cutoff
-#                 data:
-#                   value: "{{ cutoff | float(0) }}"
-#               - service: input_number.set_value
-#                 target:
-#                   entity_id: input_number.ev_charge_plan_price
-#                 data:
-#                   value: "{{ avg_selected | float(0) if avg_selected is not none else 0 }}"
-#         default:
-#           - service: input_boolean.turn_off
-#             target:
-#               entity_id: input_boolean.ev_charge_plan_enabled
-#           - service: input_number.set_value
-#             target:
-#               entity_id: input_number.ev_charge_blocks_needed
-#             data:
-#               value: 0
-#           - service: input_number.set_value
-#             target:
-#               entity_id: input_number.ev_charge_horizon_hours
-#             data:
-#               value: 0
-#           - service: input_number.set_value
-#             target:
-#               entity_id: input_number.ev_charge_price_cutoff
-#             data:
-#               value: 0
-#           - service: input_number.set_value
-#             target:
-#               entity_id: input_number.ev_charge_plan_price
-#             data:
-#               value: 0
-
-#   ###########################################################################
-#   # 2) Runner – charge when current price <= cutoff; stop at target SOC
-#   # Also do nothing if SOC unknown or price-now unknown.
-#   ###########################################################################
-#   - alias: EV – run charging plan (cutoff)
-#     id: ev_run_charging_cutoff
-#     mode: single
-
-#     trigger:
-#       - platform: time_pattern
-#         minutes: "/1"
-#       - platform: state
-#         entity_id:
-#           - input_boolean.ev_charge_plan_enabled
-#           - input_number.ev_charge_target_soc
-#           - input_number.ev_charge_price_cutoff
-#           - sensor.nord_pool_price_now_eur_kwh
-#           - sensor.blue_thunder_soc
-#           - binary_sensor.tesla_wall_connector_vehicle_connected
-
-#     variables:
-#       plugged: "{{ is_state('binary_sensor.tesla_wall_connector_vehicle_connected','on') }}"
-#       enabled: "{{ is_state('input_boolean.ev_charge_plan_enabled','on') }}"
-
-#       soc_str: "{{ states('sensor.blue_thunder_soc') }}"
-#       soc_known: "{{ soc_str not in ['unknown','unavailable','none',''] }}"
-#       soc: "{{ soc_str | float(0) }}"
-#       target_soc: "{{ states('input_number.ev_charge_target_soc') | float(0) }}"
-
-#       now_price_str: "{{ states('sensor.nord_pool_price_now_eur_kwh') }}"
-#       price_known: "{{ now_price_str not in ['unknown','unavailable','none',''] }}"
-#       now_price: "{{ now_price_str | float(999) }}"
-
-#       cutoff: "{{ states('input_number.ev_charge_price_cutoff') | float(0) }}"
-
-#       should_charge: >-
-#         {{ plugged and enabled and soc_known and price_known and (soc < target_soc) and (cutoff > 0) and (now_price <= cutoff) }}
-
-#     action:
-#       - choose:
-#           - conditions:
-#               - condition: template
-#                 value_template: "{{ should_charge }}"
-#             sequence:
-#               - service: switch.turn_on
-#                 target:
-#                   entity_id: switch.blue_thunder_charge
-#         default:
-#           - service: switch.turn_off
-#             target:
-#               entity_id: switch.blue_thunder_charge
-
-#   ###########################################################################
-#   # 3) Cleanup – unplug stops charging and disables plan
-#   ###########################################################################
-#   - alias: EV – stop & clear plan when unplugged
-#     id: ev_clear_when_unplugged
-#     mode: single
-
-#     trigger:
-#       - platform: state
-#         entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
-#         to: "off"
-
-#     action:
-#       - service: switch.turn_off
-#         target:
-#           entity_id: switch.blue_thunder_charge
-#       - service: input_boolean.turn_off
-#         target:
-#           entity_id: input_boolean.ev_charge_plan_enabled
-
-#   ###########################################################################
-#   # 4) Notify on connect – refresh plan then show summary
-#   ###########################################################################
-#   - alias: EV – notify plan when connected
-#     id: ev_notify_on_connect
-#     mode: single
-
-#     trigger:
-#       - platform: state
-#         entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
-#         to: "on"
-
-#     action:
-#       - delay: "00:00:05"
-#       - service: automation.trigger
-#         target:
-#           entity_id: automation.ev_plan_charging_cheapest_block_cutoff
-#       - delay: "00:00:02"
-#       - service: automation.trigger
-#         target:
-#           entity_id: automation.ev_notify_on_plan_update
-
-#   ###########################################################################
-#   # 5) Notify on plan updates (throttled)
-#   ###########################################################################
-#   - alias: EV – notify when plan updated
-#     id: ev_notify_on_plan_update
-#     mode: single
-
-#     trigger:
-#       - platform: state
-#         entity_id:
-#           - input_boolean.ev_charge_plan_enabled
-#           - input_number.ev_charge_target_soc
-#           - input_number.ev_charge_blocks_needed
-#           - input_number.ev_charge_horizon_hours
-#           - input_number.ev_charge_price_cutoff
-#           - input_number.ev_charge_plan_price
-#         for: "00:00:10"
-#       - platform: state
-#         entity_id: sensor.blue_thunder_soc
-#         for: "00:00:10"
-
-#     condition:
-#       - condition: state
-#         entity_id: binary_sensor.tesla_wall_connector_vehicle_connected
-#         state: "on"
-
-#     variables:
-#       soc_str: "{{ states('sensor.blue_thunder_soc') }}"
-#       soc_known: "{{ soc_str not in ['unknown','unavailable','none',''] }}"
-#       soc: "{{ soc_str | float(0) }}"
-
-#       enabled: "{{ is_state('input_boolean.ev_charge_plan_enabled','on') }}"
-#       target_soc: "{{ states('input_number.ev_charge_target_soc') | float(0) }}"
-#       blocks_needed: "{{ states('input_number.ev_charge_blocks_needed') | int(0) }}"
-#       horizon_hours: "{{ states('input_number.ev_charge_horizon_hours') | int(0) }}"
-#       cutoff: "{{ states('input_number.ev_charge_price_cutoff') | float(0) }}"
-#       avg_price: "{{ states('input_number.ev_charge_plan_price') | float(0) }}"
-
-#       now_price_str: "{{ states('sensor.nord_pool_price_now_eur_kwh') }}"
-#       price_known: "{{ now_price_str not in ['unknown','unavailable','none',''] }}"
-#       now_price: "{{ now_price_str | float(999) }}"
-
-#       baseline_str: "{{ states('sensor.nord_pool_price_baseline_72h') }}"
-#       baseline_known: "{{ baseline_str not in ['unknown','unavailable','none',''] }}"
-#       baseline: "{{ baseline_str | float(999) }}"
-
-#       # estimates (same as planner defaults)
-#       battery_kwh: 60.0
-#       charge_kw: 11.1
-#       efficiency: 0.90
-#       block_minutes: 15
-
-#       delta_soc: "{{ [0, (target_soc | float(0)) - (soc | float(0))] | max if soc_known else 0 }}"
-#       needed_kwh: "{{ (battery_kwh | float(60)) * (delta_soc | float(0)) / 100 }}"
-#       est_minutes: >-
-#         {% if soc_known and (charge_kw|float(0)) > 0 %}
-#           {{ ((needed_kwh / (charge_kw * efficiency)) * 60) | round(0) }}
-#         {% else %}
-#           0
-#         {% endif %}
-
-#     action:
-#       - choose:
-#           - conditions:
-#               - condition: template
-#                 value_template: "{{ not soc_known }}"
-#             sequence:
-#               - service: persistent_notification.create
-#                 data:
-#                   title: "EV charging plan"
-#                   message: >-
-#                     Car connected.
-
-#                     SOC is UNKNOWN (car asleep / data not available), so I will NOT plan or start charging yet.
-#                     When SOC becomes available, planning will resume.
-
-#                     Current price: {{ '€' ~ (now_price | round(3)) ~ '/kWh' if price_known else 'unknown' }}
-#                     Baseline (72h): {{ '€' ~ (baseline | round(3)) ~ '/kWh' if baseline_known else 'unknown' }}
-
-#           - conditions:
-#               - condition: template
-#                 value_template: "{{ soc_known and not enabled }}"
-#             sequence:
-#               - service: persistent_notification.create
-#                 data:
-#                   title: "EV charging plan"
-#                   message: >-
-#                     Car connected. SOC={{ soc | round(0) }}%.
-
-#                     No charging plan created (not cheap enough vs baseline, and SOC is above 30%).
-
-#                     Current price: {{ '€' ~ (now_price | round(3)) ~ '/kWh' if price_known else 'unknown' }}
-#                     Baseline (72h): {{ '€' ~ (baseline | round(3)) ~ '/kWh' if baseline_known else 'unknown' }}
-
-#           - conditions:
-#               - condition: template
-#                 value_template: "{{ soc_known and enabled and blocks_needed > 0 and cutoff > 0 }}"
-#             sequence:
-#               - service: persistent_notification.create
-#                 data:
-#                   title: "EV charging plan"
-#                   message: >-
-#                     SOC={{ soc | round(0) }}% → Target={{ target_soc | round(0) }}%.
-
-#                     Plan: charge during the cheapest {{ blocks_needed }} × {{ block_minutes }} min blocks within the next {{ horizon_hours }}h.
-#                     Charging turns ON when price ≤ €{{ cutoff | round(3) }}/kWh (and OFF otherwise), stopping early at target SOC.
-
-#                     Estimated energy to target: ~{{ needed_kwh | round(1) }} kWh (est ~{{ est_minutes | int }} min at ~{{ charge_kw }}kW)
-
-#                     Avg selected-block price: €{{ avg_price | round(3) }}/kWh
-#                     Current price: {{ '€' ~ (now_price | round(3)) ~ '/kWh' if price_known else 'unknown' }}
-#                     Baseline (72h): {{ '€' ~ (baseline | round(3)) ~ '/kWh' if baseline_known else 'unknown' }}
-#         default:
-#           - service: persistent_notification.create
-#             data:
-#               title: "EV charging plan"
-#               message: >-
-#                 Plan updated, but details are incomplete. Check SOC availability and Nord Pool data.
+      # Make the car do what the plan says.
+      - variables:
+          charge: >-
+            {% set s = states('input_select.car_charging_status') %}
+            {% set t = as_timestamp(now()) %}
+            {{ s in ['Waiting', 'Charging']
+               and state_attr('input_datetime.car_charging_start', 'timestamp') | float(0) <= t
+               and (t < state_attr('input_datetime.car_charging_end', 'timestamp') | float(0)
+                    or (s == 'Charging' and price_now <= limit)) }}
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ charge }}"
+            sequence:
+              - variables:
+                  starting: "{{ is_state('input_select.car_charging_status', 'Waiting') }}"
+              - action: input_select.select_option
+                target:
+                  entity_id: input_select.car_charging_status
+                data:
+                  option: Charging
+              - if: *not_charging
+                then:
+                  - repeat: *start_charging
+                  - if:
+                      - condition: template
+                        value_template: >-
+                          {{ starting and states('sensor.tesla_wall_connector_total_power') | float(9) < 0.5
+                             and not is_state('sensor.blue_thunder_charging', 'complete') }}
+                    then: *could_not_start
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.tesla_wall_connector_contactor_closed
+                state: "on"
+              - condition: template
+                value_template: "{{ not is_state('input_select.car_charging_status', 'Full') }}"
+            sequence:
+              - action: homeassistant.update_entity
+                continue_on_error: true
+                data:
+                  entity_id:
+                    - sensor.blue_thunder_charging
+              - delay: "00:00:05"
+              - condition: template
+                value_template: "{{ states('sensor.blue_thunder_charging') not in ['stopped', 'complete', 'no_power'] }}"
+                note: Warming up the car also uses the charger, without charging the battery.
+              - repeat:
+                  sequence:
+                    - action: switch.turn_off
+                      continue_on_error: true
+                      target:
+                        entity_id: switch.blue_thunder_charge
+                      note: Sent even if Home Assistant thinks it is off; that state can be old.
+                    - delay: "00:00:35"
+                  until:
+                    - condition: template
+                      value_template: >-
+                        {{ not is_state('binary_sensor.tesla_wall_connector_contactor_closed', 'on')
+                           or repeat.index >= 5 }}
+              - if:
+                  - condition: numeric_state
+                    entity_id: sensor.tesla_wall_connector_total_power
+                    above: 3
+                  - condition: template
+                    value_template: "{{ make_plan or trigger.platform == 'state' }}"
+                    note: Not again at every five-minute check.
+                then:
+                  - action: notify.mobile_app_ollie_iphone
+                    data:
+                      title: The car is still charging
+                      message: Home Assistant tried to stop it, but it keeps charging at the current price. Please stop it in the Tesla app.
+                      data:
+                        tag: car-charging-problem

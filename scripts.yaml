@@ -115,27 +115,6 @@ blue_thunder_set_max_price_and_arm_smart_charging:
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.blue_thunder_smart_charging_enabled
-  - choose:
-    - conditions:
-      - condition: template
-        value_template: '{{ states(''sensor.wall_connector_vehicle'') == ''5YJ3E7EB8MF815443''
-          }}
-
-          '
-      sequence:
-      - choose:
-        - conditions:
-          - condition: template
-            value_template: "{{ states('sensor.blue_thunder_current_nord_pool_price')
-              | float(999999)\n   <= selected_max_price }}\n"
-          sequence:
-          - action: switch.turn_on
-            target:
-              entity_id: switch.blue_thunder_charge
-        default:
-        - action: switch.turn_off
-          target:
-            entity_id: switch.blue_thunder_charge
   - action: persistent_notification.create
     data:
       notification_id: blue_thunder_charge_plan
@@ -157,10 +136,8 @@ blue_thunder_stop_smart_charging:
   - action: input_boolean.turn_off
     target:
       entity_id: input_boolean.blue_thunder_smart_charging_enabled
-  - condition: state
-    entity_id: switch.blue_thunder_charge
-    state: 'on'
   - action: switch.turn_off
+    continue_on_error: true
     target:
       entity_id: switch.blue_thunder_charge
   description: ''

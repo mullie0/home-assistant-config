@@ -269,41 +269,70 @@
   mode: single
 - id: '1718707922688'
   alias: Bathroom turn light off
-  description: Dims the bathroom light after 5 minutes without movement, or after 30
-    minutes when a shower is detected or someone waved at the dimmed light in the
-    last hour. Movement within a minute brings the light back as it was; otherwise
-    it goes off. See packages/bathroom_light.yaml.
+  description: Dims the bathroom light after 5 minutes without movement, but not in
+    the first 15 minutes of a detected shower and not while the hot water tank cools
+    fast (someone is using hot water). After someone waved at the dimmed light it
+    waits 30 minutes, for an hour. Movement within a minute brings the light back
+    as it was; otherwise it goes off. See packages/bathroom_light.yaml.
   triggers:
   - trigger: state
     entity_id: binary_sensor.motion_bathroom_occupancy
     to: 'off'
     for: 00:05:00
-    id: short
   - trigger: state
     entity_id: binary_sensor.motion_bathroom_occupancy
     to: 'off'
     for: 00:30:00
-    id: long
+  - trigger: state
+    entity_id: binary_sensor.bathroom_shower_detected
+    to: 'on'
+    for: 00:15:00
+  - trigger: numeric_state
+    entity_id: sensor.hot_water_tank_change_10_min
+    above: -0.9
+    for: 00:05:00
+    note: The water has been off for a while.
   conditions:
   - condition: state
     entity_id: light.lights_bathroom_ceiling_helper
     state: 'on'
+  - condition: state
+    entity_id: binary_sensor.motion_bathroom_occupancy
+    state: 'off'
+    for: 00:04:55
+    note: Just under the times above, so a trigger never comes a moment too early.
+  - condition: not
+    note: Hot water is running, the tank lost about 1 degree or more in 10 minutes.
+    conditions:
+    - condition: numeric_state
+      entity_id: sensor.hot_water_tank_change_10_min
+      below: -0.9
   - condition: or
     conditions:
-    - condition: trigger
-      id: long
+    - condition: state
+      entity_id: binary_sensor.motion_bathroom_occupancy
+      state: 'off'
+      for: 00:29:55
     - condition: and
       conditions:
       - condition: not
         conditions:
         - condition: state
-          entity_id: binary_sensor.bathroom_shower_detected
-          state: 'on'
-      - condition: not
-        conditions:
-        - condition: state
           entity_id: timer.bathroom_someone_inside
           state: active
+      - condition: or
+        note: Humidity notices a shower first, but stays high long after it. The tank
+          takes over after 15 minutes.
+        conditions:
+        - condition: not
+          conditions:
+          - condition: state
+            entity_id: binary_sensor.bathroom_shower_detected
+            state: 'on'
+        - condition: state
+          entity_id: binary_sensor.bathroom_shower_detected
+          state: 'on'
+          for: 00:14:55
   actions:
   - variables:
       before: '{{ state_attr(''light.lights_bathroom_ceiling_helper'', ''brightness'')

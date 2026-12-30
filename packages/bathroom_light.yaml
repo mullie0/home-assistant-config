@@ -2,8 +2,10 @@
 #
 # The motion sensor can't see into the shower or the bath. When the light dims
 # because nothing moves and someone waves within two minutes, this timer starts.
-# While it runs (or while binary_sensor.bathroom_shower_detected is on) the light
-# waits for 30 minutes without movement instead of 5.
+# While it runs the light waits for 30 minutes without movement instead of 5.
+# The light also stays on in the first 15 minutes of a detected shower and while the
+# hot water tank cools fast: sensor.hot_water_tank_change_10_min, a statistics helper
+# made in the HA screens (change of sensor.heat_pump_v2_dhw_temperature over 10 min).
 # Used by the automations "Bathroom turn light off" and "Light.Bathroom".
 # The automation below keeps other ways of switching on from landing on the dimmed level.
 

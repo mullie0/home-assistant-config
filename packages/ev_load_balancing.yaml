@@ -1,0 +1,242 @@
+# Car charging speed: protects the main breakers (replaces the two "EV Load Balancing"
+# automations of March 2026).
+#
+# - The busiest phase of the smart meter decides (updated about every 5 seconds). What the
+#   rest of the house uses on that phase = meter minus car. The car gets what is left.
+# - Aim: at most 23 A per phase, for the 3 x 25 A main breaker. Change both numbers in
+#   sensor.car_safe_charging_current below if the breaker is different.
+# - Too busy: slower at once. Room again: 2 A faster every 2 minutes, up to 16 A.
+# - The car can't charge slower than 5 A. If a phase stays above 25 A even then, charging
+#   is paused and starts again once there has been room for a while.
+# - No meter readings for 90 seconds: the car goes to 6 A until they are back.
+# - Last resort: a phase above 26 A for 2 minutes while the car charges stops the car and
+#   sends a warning.
+
+input_boolean:
+  car_charging_paused_for_house:
+    name: Car charging paused for the house
+    icon: mdi:car-clock
+
+template:
+  - binary_sensor:
+      - name: Smart meter phases are fresh
+        unique_id: smart_meter_phases_are_fresh
+        state: >-
+          {% set ns = namespace(ok=true) %}
+          {% for p in ['l1', 'l2', 'l3'] %}
+            {% set s = states['sensor']['electricity_meter_power_consumption_phase_' ~ p] %}
+            {% if not s or not is_number(s.state) or (now() - s.last_reported).total_seconds() > 90 %}
+              {% set ns.ok = false %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.ok }}
+  - sensor:
+      - name: Busiest phase current
+        unique_id: busiest_phase_current
+        icon: mdi:transmission-tower
+        unit_of_measurement: A
+        device_class: current
+        state_class: measurement
+        availability: >-
+          {{ has_value('sensor.electricity_meter_power_consumption_phase_l1')
+             and has_value('sensor.electricity_meter_power_consumption_phase_l2')
+             and has_value('sensor.electricity_meter_power_consumption_phase_l3') }}
+        state: >-
+          {{ ([states('sensor.electricity_meter_power_consumption_phase_l1') | float(0),
+               states('sensor.electricity_meter_power_consumption_phase_l2') | float(0),
+               states('sensor.electricity_meter_power_consumption_phase_l3') | float(0)]
+              | max * 1000 / 230) | round(1) }}
+      - name: Car safe charging current
+        unique_id: car_safe_charging_current
+        icon: mdi:car-speed-limiter
+        unit_of_measurement: A
+        # Can be below 5 or negative: then there is no room for the car at all.
+        # The lower of "set" and "measured" counts as the car's share: the charger is read
+        # every 30 s, so this errs on the safe side just after a change.
+        availability: "{{ has_value('sensor.busiest_phase_current') }}"
+        state: >-
+          {% set aim = 23 %}
+          {% set set_to = states('number.blue_thunder_charge_current') | float(0) %}
+          {% set measured = [states('sensor.tesla_wall_connector_phase_a_current') | float(set_to),
+                             states('sensor.tesla_wall_connector_phase_b_current') | float(set_to),
+                             states('sensor.tesla_wall_connector_phase_c_current') | float(set_to)] | max %}
+          {# Not read yet since the car started: take the current it is set to. #}
+          {% set measured = measured if measured >= 1 else set_to %}
+          {% set house = [states('sensor.busiest_phase_current') | float(0) - [set_to, measured] | min, 0] | max %}
+          {{ [(aim - house) | round(0, 'floor') | int, 16] | min }}
+        attributes:
+          breaker: 25
+
+automation:
+  - id: car_charging_speed_follows_house
+    alias: Car – charging speed follows the house
+    description: >-
+      Keeps every phase below the main breaker by changing the car's charging current. See
+      packages/ev_load_balancing.yaml.
+    mode: single
+    max_exceeded: silent
+    trace:
+      stored_traces: 20
+    triggers:
+      - trigger: state
+        entity_id: sensor.busiest_phase_current
+      - trigger: state
+        entity_id:
+          - binary_sensor.tesla_wall_connector_contactor_closed
+          - binary_sensor.car_is_charging
+        to: "on"
+      - trigger: state
+        entity_id: binary_sensor.smart_meter_phases_are_fresh
+        to: "off"
+      - trigger: time_pattern
+        seconds: "/10"
+        note: Also looks again when the readings don't change.
+    conditions:
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: binary_sensor.tesla_wall_connector_contactor_closed
+            state: "on"
+          - condition: state
+            entity_id: binary_sensor.car_is_charging
+            state: "on"
+          - condition: state
+            entity_id: input_boolean.car_charging_paused_for_house
+            state: "on"
+        note: Not the car's own on/off state; that can be ten minutes old.
+    actions:
+      - variables:
+          set_to: "{{ states('number.blue_thunder_charge_current') | int(16) }}"
+          safe: "{{ states('sensor.car_safe_charging_current') | int(6) }}"
+          busiest: "{{ states('sensor.busiest_phase_current') | float(0) }}"
+          fresh: "{{ is_state('binary_sensor.smart_meter_phases_are_fresh', 'on') }}"
+          breaker: "{{ state_attr('sensor.car_safe_charging_current', 'breaker') | float(25) }}"
+          paused: "{{ is_state('input_boolean.car_charging_paused_for_house', 'on') }}"
+          wanted: >-
+            {{ is_state('binary_sensor.car_is_plugged_in', 'on')
+               and (states('input_select.car_charging_status') in ['Charging', 'Charge now']
+                    or is_state('input_boolean.blue_thunder_smart_charging_enabled', 'off')) }}
+      - choose:
+          - alias: Paused, and no longer needed
+            conditions:
+              - condition: template
+                value_template: "{{ paused and not wanted }}"
+            sequence:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.car_charging_paused_for_house
+
+          - alias: Paused, wait until there has been room for 5 minutes
+            conditions:
+              - condition: template
+                value_template: "{{ paused }}"
+            sequence:
+              - condition: template
+                value_template: >-
+                  {{ fresh and safe >= 8
+                     and (now() - states.input_boolean.car_charging_paused_for_house.last_changed).total_seconds() > 300 }}
+              - action: number.set_value
+                target:
+                  entity_id: number.blue_thunder_charge_current
+                data:
+                  value: 6
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.car_charging_paused_for_house
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.blue_thunder_charge
+
+          - alias: No meter readings, so a speed that is safe with a busy house
+            conditions:
+              - condition: template
+                value_template: "{{ not fresh }}"
+            sequence:
+              - condition: template
+                value_template: "{{ set_to > 6 }}"
+              - action: number.set_value
+                target:
+                  entity_id: number.blue_thunder_charge_current
+                data:
+                  value: 6
+              - delay: "00:00:15"
+
+          - alias: Too busy, slower
+            conditions:
+              - condition: template
+                value_template: "{{ safe < set_to and set_to > 5 }}"
+            sequence:
+              - action: number.set_value
+                continue_on_error: true
+                target:
+                  entity_id: number.blue_thunder_charge_current
+                data:
+                  value: "{{ [safe, 5] | max }}"
+              - delay: "00:00:10"
+
+          - alias: Already at the slowest speed and still too busy
+            conditions:
+              - condition: template
+                value_template: "{{ busiest > breaker and set_to <= 5 }}"
+            sequence:
+              - delay: "00:00:30"
+              - condition: template
+                value_template: "{{ states('sensor.busiest_phase_current') | float(0) > breaker }}"
+                note: Short peaks, such as a kettle starting, are no problem for the breaker.
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.car_charging_paused_for_house
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.blue_thunder_charge
+
+          - alias: Room again, a bit faster
+            conditions:
+              - condition: template
+                value_template: >-
+                  {{ safe > set_to and set_to < 16
+                     and (now() - states.number.blue_thunder_charge_current.last_changed).total_seconds() > 110 }}
+            sequence:
+              - action: number.set_value
+                continue_on_error: true
+                target:
+                  entity_id: number.blue_thunder_charge_current
+                data:
+                  value: "{{ [safe, set_to + 2, 16] | min }}"
+
+  - id: car_charging_overload_stop
+    alias: Car – stop when a phase stays overloaded
+    description: Last resort when the car doesn't react to a lower charging speed.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.busiest_phase_current
+        above: 26
+        for: "00:02:00"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.car_is_charging
+        state: "on"
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.car_charging_paused_for_house
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.blue_thunder_charge
+      - action: switch.turn_off
+        continue_on_error: true
+        target:
+          entity_id: switch.blue_thunder_charger
+      - action: notify.mobile_app_ollie_iphone
+        data:
+          title: Too much power on one phase
+          message: >-
+            One phase used {{ states('sensor.busiest_phase_current') }} A for two minutes while the car was
+            charging, so the car has been told to stop. It starts again when there is room.
+          data:
+            tag: car-overload
+            push:
+              interruption-level: time-sensitive

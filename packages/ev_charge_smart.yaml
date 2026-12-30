@@ -18,7 +18,8 @@
 # - A second automation, "Car – charging watchdog", works on its own. It warns when the car
 #   charges while it shouldn't, doesn't charge while it should, or can't be controlled.
 #
-# The two "EV Load Balancing" automations (main fuse protection) are separate and stay on.
+# The charging speed (main breaker protection) is in packages/ev_load_balancing.yaml. While
+# that one has paused the car, this automation does not start it.
 
 input_select:
   car_charging_status:
@@ -130,6 +131,7 @@ template:
           {{ states('input_select.car_charging_status') in ['Charging', 'Charge now']
              and is_state('binary_sensor.car_is_plugged_in', 'on')
              and is_state('binary_sensor.car_is_charging', 'off')
+             and is_state('input_boolean.car_charging_paused_for_house', 'off')
              and not is_state('sensor.blue_thunder_charging', 'complete') }}
 
   - sensor:
@@ -514,6 +516,9 @@ automation:
                   entity_id: input_select.car_charging_status
                 data:
                   option: Charging
+              - condition: state
+                entity_id: input_boolean.car_charging_paused_for_house
+                state: "off"
               - if: *not_charging
                 then:
                   - repeat: *start_charging

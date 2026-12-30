@@ -33,7 +33,7 @@ const TALK = '/casa-phone/home#doorbell'; // two-way talk still lives on the old
 const RING = 'event.outside_doorbell_doorbell', RING_MS = 9e4;
 // Same names, colours, start hour and helper as the kitchen tablet (casa_mucho, familyboard/src/config.ts), so one check mark counts everywhere.
 const BIN = { cal: 'afvalbeheer_gad', out: 'input_datetime.bins_outside_for', from: 16 };
-const BINS = [[/gft|groente/i, 'Green bin', '#3B7F37', 'mdi:leaf'], [/papier/i, 'Paper bin', '#2D56A3', 'mdi:newspaper-variant-multiple-outline'], [/pmd|plastic/i, 'Plastic bin', '#B85C12', 'mdi:bottle-soda-outline'], [/rest/i, 'Grey bin', '#5A5F66', 'mdi:trash-can-outline']];
+const BINS = [[/gft|groente/i, 'Green bin', '#3B7F37', 'mdi:leaf'], [/papier/i, 'Paper bin', '#2D56A3', 'mdi:newspaper-variant-multiple-outline'], [/rest|pmd/i, 'Rest + plastic bin', '#5A5F66', 'mdi:trash-can-outline'], [/kerstbo/i, 'Christmas tree', '#3B7F37', 'mdi:pine-tree']];
 const GUEST = 'input_datetime.casa_guest_until';
 const TABS = { now: ['mdi:creation', 'Now'], rooms: ['mdi:lightbulb-group-outline', 'Rooms'], music: ['mdi:music', 'Music'], house: ['mdi:home-outline', 'House'] };
 const K0 = 2000, K1 = 5500, BAD = ['unavailable', 'unknown', undefined];
@@ -233,9 +233,9 @@ class CasaMoment extends HTMLElement {
 
   bins() { // the next pickup: which containers, how many days away, and whether somebody ticked it
     const t = day0(new Date()), f = this.ev.find(e => e.c === BIN.cal && e.s >= t); if (!f) return null;
-    const l = this.ev.filter(e => e.c === BIN.cal && +e.s === +f.s).map(e => { const k = BINS.find(b => b[0].test(e.n)); return k ? { n: k[1], c: k[2], i: k[3] } : { n: e.n, c: BINS[3][2], i: BINS[3][3] }; });
-    const n = Math.round((f.s - t) / 864e5), names = list(l.map((b, i) => i ? b.n.toLowerCase() : b.n));
-    return { names, many: l.length > 1, c: l[0].c, i: l[0].i, n, d: f.s, key: ymd(f.s), out: this.v(BIN.out) === ymd(f.s), due: n === 0 || (n === 1 && new Date().getHours() >= BIN.from) };
+    const l = this.ev.filter(e => e.c === BIN.cal && +e.s === +f.s).map(e => { const o = BINS.findIndex(b => b[0].test(e.n)), k = BINS[o] || [0, e.n, '#5A5F66', 'mdi:trash-can-outline']; return { n: k[1], c: k[2], i: k[3], o: o < 0 ? 9 : o }; }).sort((x, y) => x.o - y.o);
+    const n = Math.round((f.s - t) / 864e5), names = list(l.map((b, i) => i && b.n.endsWith(' bin') ? b.n[0].toLowerCase() + b.n.slice(1) : b.n));
+    return { names, many: l.length > 1, c: l[0].c, i: l[0].i, l, n, d: f.s, key: ymd(f.s), out: this.v(BIN.out) === ymd(f.s), due: n === 0 || (n === 1 && new Date().getHours() >= BIN.from) };
   }
   ringing() { const t = Date.parse(this.v(RING)); return this.v('binary_sensor.doorbell_button_pressed') === 'on' || Date.now() - t < RING_MS ? t || 1 : 0; }
   cam(id, sec) { const p = this.h.states[id]?.attributes.entity_picture; return p && !BAD.includes(this.v(id)) ? `<img alt="${CAMS[id]} camera" src="${esc(p)}&t=${Math.floor(Date.now() / 1e3 / sec)}">` : ''; }
@@ -258,7 +258,7 @@ class CasaMoment extends HTMLElement {
     const b = this.bins(); if (!b || !b.due || !this.s(BIN.out)) return '';
     const day = `${b.n ? 'tomorrow' : 'today'}, ${b.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`;
     return b.out ? row('mdi:check-circle-outline', `${b.names} ${b.many ? 'are' : 'is'} outside`, `Pickup ${b.n ? 'tomorrow' : 'today'}`, btn('bin', 'Undo', 'data-k="2000-01-01"', 'pill soft'))
-      : `<div class="bin" style="--bin:${b.c}"><div><i>${ico(b.i)}</i><div><b>${b.names} to the street</b><span>Pickup ${day}</span></div></div>${btn('bin', `${ico('mdi:check-bold')}It's outside`, `data-k="${b.key}"`)}</div>`;
+      : `<div class="bin" style="--bin:${b.c}"><div>${b.l.map(x => `<i style="color:${x.c}">${ico(x.i)}</i>`).join('')}<div><b>${b.names} to the street</b><span>Pickup ${day}</span></div></div>${btn('bin', `${ico('mdi:check-bold')}It's outside`, `data-k="${b.key}"`)}</div>`;
   }
   binNext() { const b = this.bins(); return b ? row(b.i, b.names, b.n === 0 ? 'Pickup today' : b.n === 1 ? 'Pickup tomorrow' : `Next pickup ${b.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`) : ''; }
   doorCard() {

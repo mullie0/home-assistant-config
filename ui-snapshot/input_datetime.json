@@ -115,6 +115,12 @@
         "name": "Casa guest until",
         "has_date": true,
         "has_time": true
+      },
+      {
+        "id": "bins_outside_for",
+        "name": "Bins outside for",
+        "has_date": true,
+        "has_time": false
       }
     ]
   }

@@ -12,9 +12,11 @@
       state_class: measurement
 
     - name: "House power usage"
+      # The inverters switch off at night and total_solar goes unknown: count that as 0.
+      # venus_lp_2027 learns the house load from this sensor, nights included.
       state: >-
         {{ (states('sensor.net_power') | float * 1000 +
-            states('sensor.total_solar') | float) }}
+            states('sensor.total_solar') | float(0)) }}
       unit_of_measurement: W
       device_class: power
       state_class: measurement

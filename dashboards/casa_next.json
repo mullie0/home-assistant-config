@@ -2462,7 +2462,7 @@
         "columns": 12
        },
        "icon": "mdi:currency-eur",
-       "name": "Max charge price (€/MWh)",
+       "name": "Max charge price (€/kWh)",
        "type": "tile",
        "vertical": false
       },

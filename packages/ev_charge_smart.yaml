@@ -5,8 +5,9 @@
 #   unbroken period is planned that starts within 12 hours and is long enough to reach
 #   the car's own charge limit. If the whole charge doesn't fit under the price limit,
 #   a shorter period is used.
-# - "Cheap" = the average market price of that period is at or below
-#   input_number.blue_thunder_max_charge_price (EUR/MWh, before tax).
+# - "Cheap" = the average full price of that period is at or below
+#   input_number.blue_thunder_max_charge_price. Full price = sensor.power_price_import:
+#   EUR per kWh with energy tax, VAT and the supplier's fee.
 # - Nothing cheap within 12 hours: a phone message asks what to do. Without an answer it
 #   keeps looking, plans as soon as a cheap period shows up, and asks again at 14:05.
 # - input_boolean.blue_thunder_smart_charging_enabled off = the automation leaves the car
@@ -119,6 +120,32 @@ template:
              and is_state('binary_sensor.car_is_plugged_in', 'on')
              and is_state('binary_sensor.car_is_charging', 'off')
              and not is_state('sensor.blue_thunder_charging', 'complete') }}
+
+  - sensor:
+      - name: Car cost to charge to the limit
+        unique_id: car_cost_to_charge_to_the_limit
+        icon: mdi:cash-clock
+        device_class: monetary
+        unit_of_measurement: EUR
+        # Planned hours while a plan is running, otherwise the price of this moment.
+        availability: >-
+          {{ has_value('sensor.blue_thunder_battery_level') and has_value('number.blue_thunder_charge_limit_2')
+             and has_value('sensor.power_price_import') }}
+        state: >-
+          {% set percent = [states('number.blue_thunder_charge_limit_2') | float(80)
+                            - states('sensor.blue_thunder_battery_level') | float(20), 0] | max %}
+          {% set planned = states('input_select.car_charging_status') in ['Waiting', 'Charging'] %}
+          {% set start = [state_attr('input_datetime.car_charging_start', 'timestamp') | float(0),
+                          as_timestamp(now()) - 900] | max %}
+          {% set end = state_attr('input_datetime.car_charging_end', 'timestamp') | float(0) %}
+          {% set ns = namespace(p=[]) %}
+          {% for r in (state_attr('sensor.power_price_import', 'data') or []) if planned %}
+            {% if start <= as_timestamp(r.start_time) < end %}
+              {% set ns.p = ns.p + [r.price_per_kwh | float] %}
+            {% endif %}
+          {% endfor %}
+          {% set price = (ns.p | sum) / (ns.p | length) if ns.p else states('sensor.power_price_import') | float(0) %}
+          {{ (percent * 0.73 * price) | round(2) }}
 
 script:
   car_charging_warn_cannot_stop:
@@ -303,7 +330,7 @@ automation:
           status: "{{ states('input_select.car_charging_status') }}"
           now_ts: "{{ as_timestamp(now()) | int }}"
           limit: "{{ states('input_number.blue_thunder_max_charge_price') | float(0) }}"
-          price_now: "{{ states('sensor.blue_thunder_current_nord_pool_price') | float(9999) }}"
+          price_now: "{{ states('sensor.power_price_import') | float(9999) }}"
           percent_needed: >-
             {{ states('number.blue_thunder_charge_limit_2') | float(80)
                - states('sensor.blue_thunder_battery_level') | float(20) }}
@@ -339,14 +366,15 @@ automation:
           - variables:
               # Measured Dec 2026: 0.73 kWh per percent, about 9 kW on average.
               quarters: "{{ [(percent_needed * 0.75 / 9 * 4) | round(0, 'ceil') | int, 1] | max }}"
+              kwh_needed: "{{ percent_needed * 0.73 }}"
               highest: "{{ 9999 if trigger.id == 'answer_cheapest' else limit }}"
               plan: |-
-                {%- set ns = namespace(t=[], p=[], best=none, cheapest=none) -%}
-                {%- for s in state_attr('sensor.nord_pool_nl_prices', 'data') or [] -%}
-                  {%- set start = as_timestamp(s.start) | int -%}
+                {%- set ns = namespace(t=[], p=[], best=none, cheapest=none, full=none) -%}
+                {%- for s in state_attr('sensor.power_price_import', 'data') or [] -%}
+                  {%- set start = as_timestamp(s.start_time) | int -%}
                   {%- if start + 900 > now_ts -%}
                     {%- set ns.t = ns.t + [start] -%}
-                    {%- set ns.p = ns.p + [s.price | float] -%}
+                    {%- set ns.p = ns.p + [s.price_per_kwh | float] -%}
                   {%- endif -%}
                 {%- endfor -%}
                 {%- set longest = [quarters, ns.p | length] | min -%}
@@ -358,26 +386,24 @@ automation:
                       {%- for i in range(ns.p | length - n + 1) if ns.t[i] <= now_ts + 43200 -%}
                         {%- set avg = (ns.p[i:i + n] | sum) / n -%}
                         {%- if ns.cheapest is none or avg < ns.cheapest.price -%}
-                          {%- set ns.cheapest = {'start': ns.t[i], 'end': ns.t[i] + n * 900, 'price': avg | round(2)} -%}
+                          {%- set ns.cheapest = {'start': ns.t[i], 'end': ns.t[i] + n * 900, 'price': avg | round(5)} -%}
                         {%- endif -%}
                       {%- endfor -%}
+                      {%- set ns.full = ns.full or ns.cheapest -%}
                       {%- if ns.cheapest and ns.cheapest.price <= highest -%}
                         {%- set ns.best = ns.cheapest -%}
                       {%- endif -%}
                     {%- endif -%}
                   {%- endfor -%}
                 {%- endif -%}
-                {{ {'found': ns.best is not none, 'prices': longest > 0, 'start': 0, 'end': 0, 'price': 0}
-                   | combine(ns.best or ns.cheapest or {}) }}
-              # What it costs including tax, for the message.
-              cost: |-
-                {%- set ns = namespace(p=[]) -%}
-                {%- for r in state_attr('sensor.power_price_import', 'data') or [] -%}
-                  {%- if plan.start <= as_timestamp(r.start_time) < plan.end -%}
-                    {%- set ns.p = ns.p + [r.price_per_kwh | float] -%}
-                  {%- endif -%}
-                {%- endfor -%}
-                {{ '%.2f' | format((ns.p | sum) / (ns.p | length)) if ns.p else '?' }}
+                {{ {'found': ns.best is not none, 'prices': longest > 0, 'start': 0, 'end': 0, 'price': 0,
+                    'now_price': (ns.p[:longest] | sum) / longest if longest > 0 else 0}
+                   | combine(ns.best or ns.full or {}) }}
+              # How far this period gets, and what that costs.
+              kwh: "{{ [kwh_needed, (plan.end - plan.start) / 3600 * 9] | min }}"
+              level: "{{ states('sensor.blue_thunder_battery_level') }}"
+              reaches: >-
+                {{ (states('sensor.blue_thunder_battery_level') | float(20) + kwh / 0.73) | round(0) | int }}
           - if:
               - condition: template
                 value_template: "{{ plan.found }}"
@@ -403,8 +429,9 @@ automation:
                   title: Car charging planned
                   message: >-
                     {{ plan.start | timestamp_custom('%H:%M') }} to {{ plan.end | timestamp_custom('%H:%M') }},
-                    about €{{ cost }} per kWh.
-                    {% if plan.end - plan.start < quarters * 900 %}That is not long enough for a full charge.{% endif %}
+                    about €{{ '%.2f' | format(plan.price) }} per kWh including tax.
+                    Charging from {{ level }}% to {{ reaches }}% costs about €{{ (kwh * plan.price) | round(0) | int }}.
+                    {% if plan.end - plan.start < quarters * 900 %}That is not long enough to reach the car's limit.{% endif %}
                   data:
                     tag: car-charging
             else:
@@ -417,11 +444,12 @@ automation:
                     data:
                       title: Do you want to charge the car?
                       message: >-
-                        {% if plan.prices %}It's quite expensive: nothing cheap in the next 12 hours.
-                        The cheapest hour or so is from {{ plan.start | timestamp_custom('%H:%M') }}, at about €{{ cost }} per kWh.
+                        {% if plan.prices %}It's quite expensive: no hour at or below €{{ '%.2f' | format(limit) }} per kWh in the next 12 hours.
+                        Charging from {{ level }}% to {{ reaches }}% costs about €{{ (kwh * plan.now_price) | round(0) | int }} if you start now,
+                        or €{{ (kwh * plan.price) | round(0) | int }} in the cheapest hours, from {{ plan.start | timestamp_custom('%H:%M') }}.
                         {% else %}There are no electricity prices right now, so I can't plan the charge.
                         {% endif %}
-                        The battery is at {{ states('sensor.blue_thunder_battery_level') }}%.
+                        {% if not plan.prices %}The battery is at {{ level }}%.{% endif %}
                         Without an answer I'll wait until it gets cheaper.
                       data:
                         tag: car-charging

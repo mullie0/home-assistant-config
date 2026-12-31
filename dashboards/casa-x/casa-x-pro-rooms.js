@@ -104,7 +104,7 @@ function furnish(t) {
     for (let i = 0; i < 9; i++) { const x = X0 + .021 + i % 3 * .324, z = .095 + (i / 3 | 0) * .256; pb(D, 'smooth', x + .02, Y + .022, .26, .38, .205, '#b9a9ee', z, .032); pb(D, 'smooth', x, Y + .008, .3, .41, .016, '#b3a2ec', z + .2, .006); pb(D, 'matt', x + .02, Y + .028, .26, .37, .003, '#6f60b4', z + .2145, 0); } }
   for (let i = 0; i < 11; i++) { const c = pick(['#d9566b', '#e9c04c', '#5aa6c9', '#59a869', '#8d7ab8', '#e07a5f', '#f3efe6'], i * 5), s = .09 + .1 * hash(i, 6); i % 3 ? pb(D, 'smooth', -2.34 + i * .18, 5.34 + .1 * hash(i, 2), s * 1.1, s, s, c, .94, .015) : put(D, 'fabric', ball(s * .6), 2.34 - i * .18 - .06, .94 + s * .55, -5.45, c); }
   put(D, 'metal', cyl(.012, .8, .012, 10).rotateX(PI / 2), 2.8, 1.16, -4.98, '#c9a77d'); for (const y of [4.6, 5.36]) leg(D, -2.8, y, 1.16, '#c9a77d', .014, 'timber'); ['#4c7a5a', '#e7b6c6', '#8d7ab8', '#f0ece4', '#7fb7c4', '#d9566b', '#3f6b54'].forEach((c, i) => put(D, 'fabric', soft(.34, .62 + .22 * hash(i, 3), .06, .028), 2.8, .8 - .1 * hash(i, 3), -(4.68 + i * .1), c, (hash(i, 9) - .5) * .3));
-  put(D, 'smooth', lathe([[0, 0], [.09, 0], [.12, .16], [.06, .3], [.07, .33]]), 2.75, .74, -4.45, '#5f808a'); disc(D, -1.6, 4.35, .8, '#c5baa6');
+  put(D, 'smooth', lathe([[0, 0], [.09, 0], [.12, .16], [.06, .3], [.07, .33]]), 2.85, .835, -3.3, '#5f808a'); disc(D, -1.6, 4.35, .8, '#c5baa6');
   // playroom
   D = [0, 'play']; const TOY = ['#d9566b', '#e9c04c', '#5aa6c9', '#59a869', '#8d7ab8', '#e07a5f', '#efe8da', '#f2cc8f', '#3d6b8c'], oak = '#c99a6a', LV = [.02, .38, .72, 1.12, 1.4, 1.8, 2.32];
   // the closet wall of the scan: two open bookcases from wall to wall, almost up to the ceiling and full of toys, games and books

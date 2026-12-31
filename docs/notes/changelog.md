@@ -2,6 +2,7 @@
 
 Short log of changes to Home Assistant and to these notes. Newest first.
 
+- 2026-12-31: Recorder skips 12 busy sensors nobody looks back at (second smart meter reading, solar gateway internals, internet speed, heat pump power factor), to make the database and the nightly backup smaller. They still work live and still go to InfluxDB.
 - 2026-12-30: New `packages/ev_load_balancing.yaml` replaces the two EV Load Balancing automations: pauses the car when a phase stays above 25 A at the lowest speed (27 Dec: 27-35 A for 4 min), goes to 6 A without meter readings (was: speed up), and no longer relies on the car's cached on/off state.
 - 2026-12-30: Towel heater rebuilt in `packages/towel_heater.yaml` (replaces "cheapest 3 blocks" and "sync timer with switch"). Heats once, just before `input_datetime.towels_warm_by_workday` / `_day_off`, 45 or 30 min within `input_number.towel_heater_morning_budget`, skipped when too dear. Switched on by hand it goes off by itself after 30-60 min, depending on the price; the old 15-min timer never switched anything off (16 Nov: 6 hours on). Warns when the heater uses no power: that was the case from 6 Dec ~15:50, cause not known yet.
 - 2026-12-30: Car charging: new `binary_sensor.car_heats_without_charging`. Warming up the plugged-in car (1.5 kW after the charge was stopped, 30 Dec 19:19) no longer counts as charging, which would have given a false "can't stop" warning.

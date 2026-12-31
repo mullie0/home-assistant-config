@@ -1,5 +1,7 @@
 # Battery inventory
 
+> **Dated report.** The battery types still hold, the levels don't. Low batteries now appear by themselves on `todo.home_assistant`.
+
 Read from Home Assistant on 21 December 2026 at about 10:25. Nothing was changed.
 
 Battery types are the usual ones for each model; check the device before you buy. **Last report** is when Home Assistant last heard a battery value. Hue wall switch modules report rarely, so a date of 11 Dec (Home Assistant's last restart) is normal for them.

@@ -1,5 +1,7 @@
 # Casa Mucho: leaner setup review (21 Dec 2026)
 
+> **Dated report.** Part 1 of the clean-up was done on 21 December and the sidebar on 22 December 2026. The merge options still wait for a decision.
+
 Read-only review through the Home Assistant connector. **Nothing was changed.**
 HA Core 2026.12.2 on Yellow. Core uses ~2.1 GB RAM / ~28% CPU. Recorder DB 2.6 GB.
 

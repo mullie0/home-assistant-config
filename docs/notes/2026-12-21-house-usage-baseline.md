@@ -1,5 +1,7 @@
 # How the house is used: baseline (14 to 21 Dec 2026)
 
+> **Dated report.** True for that week. Later weeks are in [usage/](usage/).
+
 Read only. Nothing in Home Assistant was changed.
 
 **Window:** Sun 14 Dec 16:08 to Sun 21 Dec 16:08 (local time). The request was 30 days, but

@@ -22,4 +22,19 @@ Read-only review done on 2026-12-21. Nothing in Home Assistant was changed.
 12. **Pending updates:** ESPHome, Tailscale, WTW firmware, frontend cards, Spook.
 
 ## Status
-All items open as of 2026-12-21.
+Updated 2026-12-31:
+
+| Finding | Status |
+| --- | --- |
+| 1 Internet | Olivier checked the router on 22 Dec: no open ports, no port forward. The new router (29 Dec) has none either |
+| 2 Restart | Done |
+| 3 Lights not responding | Solved by new lights (23 Dec) and the move to Zigbee2MQTT (24 to 29 Dec) |
+| 4 Marstek twice | `marstek` is disabled, still installed. `marstek_modbus` is the live one |
+| 5 Office board | Removed and not used |
+| 6 Thermometers | Both work again |
+| 7 Notifications | Not checked again |
+| 8 House power | Fixed 30 Dec (pull request 26) |
+| 9 `dhw_replan_day` | Not checked again |
+| 10 Broken references | Fixed 22 Dec |
+| 11 Clean-up | Partly done |
+| 12 Updates | Done; only Home Assistant OS 19 waits |

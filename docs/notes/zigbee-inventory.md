@@ -1,5 +1,7 @@
 # Zigbee inventory
 
+> **Dated report.** The Zigbee devices moved from ZHA to Zigbee2MQTT between 24 and 29 December 2026. For now, see [lights-and-zigbee.md](../house/lights-and-zigbee.md).
+
 Read from Home Assistant (ZHA on the Home Assistant Yellow) on 21 December 2026 at about 10:20. Nothing was changed.
 
 **82 devices:** 71 online, 11 offline. 55 routers (mains powered, relay messages), 26 end devices (mostly battery), plus the coordinator.

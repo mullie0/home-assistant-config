@@ -1,5 +1,7 @@
 # One-time setup: put the current /config into this repo
 
+> Done on 21 December 2026. Only needed for a rebuild. **Don't run it on the live system.**
+
 Run once in Home Assistant's **Terminal & SSH** app. It needs a GitHub token with
 write access to this repo only (fine-grained token, "Contents: read and write").
 It only adds the repo's docs/, appdaemon/apps/, README.md and .gitignore to /config

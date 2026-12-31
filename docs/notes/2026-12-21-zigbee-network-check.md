@@ -1,5 +1,7 @@
 # Zigbee network check, 21 Dec 2026 ~20:10 (read only)
 
+> **Dated report.** This is about the old ZHA network, which is no longer used.
+
 Source: ZHA diagnostics, bellows ezsp counters in the log, zha/devices. Nothing changed.
 
 ## Radio basics (fine)

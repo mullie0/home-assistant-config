@@ -1,5 +1,7 @@
 # 2026-07-20 — Planning a private Git repo + documentation for Home Assistant
 
+> **Dated report.** Old plan. How it works now: [system-and-changes.md](../../house/system-and-changes.md).
+
 > Conversation date: 2026-07-20. Summary file written 2026-12-21 (the day the
 > conversation was resumed to generate this note).
 

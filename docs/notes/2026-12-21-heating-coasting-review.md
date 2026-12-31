@@ -1,5 +1,7 @@
 # Heating optimisation with coasting: performance review
 
+> **Dated report.** Lili's thermometer works again. The suggestions still wait for a decision. For now, see [climate.md](../house/climate.md).
+
 Date: 21 Dec 2026. Read only, nothing changed in Home Assistant.
 Period: 13 Oct to 21 Dec 2026 (price statistics only go back to 12 Oct).
 

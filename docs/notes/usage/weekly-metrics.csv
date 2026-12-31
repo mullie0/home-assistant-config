@@ -1,2 +1,3 @@
 week_start,week_end,switch_presses,repeat_presses_5s,app_light_sessions,app_sessions_living_area,corrections_2min,all_off_uses,ground_floor_lights_on_overnight_nights,bathroom_motion,toilet_motion,failed_bulbs,automations_idle_30d,scripts_idle_30d,offline_switches,notes
 2026-12-14,2026-12-21,170,16,11,11,4,3,3,531,265,3,27,26,1,"Baseline. Kitchen+Living switch offline since 17 Dec; app sessions per person: Carla 6, Olivier 5"
+2026-12-21,2026-12-28,614,120,17,15,11,4,3,179,69,5,25,27,1,"Not comparable: Christmas guests + Zigbee2MQTT move (26-27 Dec re-pairing ~305 presses). ~120 repeats is approximate. Motion counts only since 26 Dec 18:41 (sensors re-created). App sessions: Olivier 12, Carla 5. Failed = dining table spots (Matter) unavailable since 28 Dec 02:19"

@@ -1,12 +1,11 @@
-# Downloads and Jellyfin, in the fileserver container on nuc2 (CT 108, 192.168.1.89).
-# Secrets and PUID/PGID/TZ come from /opt/media-stack/.env there, never from here.
-name: media-stack
+# Films, series and downloads, in the fileserver container on nuc2 (CT 108, 192.168.1.89).
+# Clean install: settings live in /opt/media. The old /opt/media-stack is not used or changed.
+# Secrets and PUID/PGID/TZ come from /opt/media/.env there, never from here.
+name: media
 
 services:
   gluetun:
-    # The build that repaired the VPN on 27 Dec 2026. Pinned by digest because the image
-    # does not say which release it is.
-    image: qmcgaw/gluetun:latest@sha256:b404f9f1f56d4b53138615cba5b880434e4187f2cb4d1b64276a3e11b08fd12f
+    image: qmcgaw/gluetun:v3.41.4
     container_name: gluetun
     cap_add:
       - NET_ADMIN
@@ -15,7 +14,7 @@ services:
     ports:
       - "8080:8080" # qBittorrent
     volumes:
-      - /opt/media-stack/gluetun:/gluetun
+      - /opt/media/gluetun:/gluetun
     environment:
       - VPN_SERVICE_PROVIDER=private internet access
       - VPN_TYPE=openvpn
@@ -24,29 +23,40 @@ services:
       - SERVER_REGIONS=Netherlands
       - UPDATER_PERIOD=480h # refresh the VPN server list, so it does not go stale again
       - TZ=${TZ}
-      - FIREWALL=on
       - FIREWALL_OUTBOUND_SUBNETS=192.168.1.0/24
+      # Ask the VPN for an open port and hand it to qBittorrent each time it changes.
+      # qBittorrent needs LocalHostAuth=false under [WebUI] in qBittorrent.conf for this.
+      - VPN_PORT_FORWARDING=on
+      - >-
+        VPN_PORT_FORWARDING_UP_COMMAND=/bin/sh -c 'wget -O- -nv --retry-connrefused --post-data
+        "json={\"listen_port\":{{PORT}},\"current_network_interface\":\"{{VPN_INTERFACE}}\",\"random_port\":false,\"upnp\":false}"
+        http://127.0.0.1:8080/api/v2/app/setPreferences'
+      - >-
+        VPN_PORT_FORWARDING_DOWN_COMMAND=/bin/sh -c 'wget -O- -nv --retry-connrefused --post-data
+        "json={\"listen_port\":0,\"current_network_interface\":\"lo\"}"
+        http://127.0.0.1:8080/api/v2/app/setPreferences'
     restart: unless-stopped
 
   qbittorrent:
-    image: linuxserver/qbittorrent:5.1.4-r2-ls446
+    image: linuxserver/qbittorrent:5.3.2_v2.1.3-ls498
     container_name: qbittorrent
-    network_mode: "service:gluetun" # all traffic goes through the VPN
+    network_mode: "service:gluetun" # all traffic goes through the VPN, or nowhere
     depends_on:
-      - gluetun
+      gluetun:
+        condition: service_healthy
+        restart: true
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
       - WEBUI_PORT=8080
     volumes:
-      - /opt/media-stack/qbittorrent:/config
-      - /srv/storage/torrents:/downloads # existing downloads
-      - /srv/storage:/data # shared with Sonarr and Radarr, so files are linked, not copied
+      - /opt/media/qbittorrent:/config
+      - /srv/storage/torrents:/data/torrents
     restart: unless-stopped
 
   prowlarr:
-    image: linuxserver/prowlarr:2.3.0.5236-ls139
+    image: linuxserver/prowlarr:3.2.1.5871-ls175
     container_name: prowlarr
     ports:
       - "9696:9696"
@@ -55,11 +65,13 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
-      - /opt/media-stack/prowlarr:/config
+      - /opt/media/prowlarr:/config
     restart: unless-stopped
 
+  # Sonarr and Radarr see downloads and library as one folder (/data), so a finished
+  # download is linked into the library instead of copied and takes its space only once.
   sonarr:
-    image: linuxserver/sonarr:4.0.17.2952-ls305
+    image: linuxserver/sonarr:4.0.20.3014-ls11
     container_name: sonarr
     ports:
       - "8989:8989"
@@ -68,14 +80,12 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
-      - /opt/media-stack/sonarr:/config
-      - /srv/storage/media/tv:/tv
-      - /srv/storage/torrents:/downloads
+      - /opt/media/sonarr:/config
       - /srv/storage:/data
     restart: unless-stopped
 
   radarr:
-    image: linuxserver/radarr:6.0.4.10291-ls295
+    image: linuxserver/radarr:6.4.4.10685-ls327
     container_name: radarr
     ports:
       - "7878:7878"
@@ -84,34 +94,48 @@ services:
       - PGID=${PGID}
       - TZ=${TZ}
     volumes:
-      - /opt/media-stack/radarr:/config
-      - /srv/storage/media/movies:/movies
-      - /srv/storage/torrents:/downloads
+      - /opt/media/radarr:/config
       - /srv/storage:/data
     restart: unless-stopped
 
+  bazarr:
+    image: linuxserver/bazarr:v1.6.3-ls379
+    container_name: bazarr
+    ports:
+      - "6767:6767"
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - /opt/media/bazarr:/config
+      - /srv/storage/media:/data/media
+    restart: unless-stopped
+
   jellyfin:
-    image: jellyfin/jellyfin:10.11.6
+    image: jellyfin/jellyfin:12.4
     container_name: jellyfin
+    user: "${PUID}:${PGID}"
     ports:
       - "8096:8096"
     environment:
       - TZ=${TZ}
     volumes:
-      - /opt/media-stack/jellyfin:/config
-      - /opt/media-stack/jellyfin-cache:/cache
-      - /srv/storage/media:/media
+      - /opt/media/jellyfin:/config
+      - /opt/media/jellyfin-cache:/cache
+      - /srv/storage/media:/data/media:ro # Jellyfin can play the videos, not delete them
     devices:
       - /dev/dri/renderD128:/dev/dri/renderD128 # Intel graphics, for converting video
     restart: unless-stopped
 
-  jellyseerr:
-    image: ghcr.io/seerr-team/seerr:v3.1.0
-    container_name: jellyseerr
+  seerr:
+    image: seerr/seerr:v3.5.2
+    container_name: seerr
+    init: true
     ports:
       - "5055:5055"
     environment:
       - TZ=${TZ}
     volumes:
-      - /opt/media-stack/jellyseerr:/app/config
+      - /opt/media/seerr:/app/config # must belong to user 1000
     restart: unless-stopped

@@ -1,0 +1,20 @@
+{
+  "key": "lovelace.casa_x_pro",
+  "version": 1,
+  "data": {
+    "config": {
+      "views": [
+        {
+          "cards": [
+            {
+              "type": "custom:casa-x-pro"
+            }
+          ],
+          "path": "home",
+          "title": "Casa X Pro",
+          "type": "panel"
+        }
+      ]
+    }
+  }
+}

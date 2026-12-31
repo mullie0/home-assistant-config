@@ -127,6 +127,15 @@
         "show_in_sidebar": true,
         "require_admin": false,
         "mode": "storage"
+      },
+      {
+        "id": "casa_x_pro",
+        "url_path": "casa-x-pro",
+        "title": "Casa X Pro",
+        "icon": "mdi:home-lightning-bolt",
+        "show_in_sidebar": true,
+        "require_admin": false,
+        "mode": "storage"
       }
     ]
   }

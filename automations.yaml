@@ -1,6 +1,6 @@
 - id: '1709471239353'
   alias: Switch.Living
-  description: ''
+  description: 'Right button of the kitchen + living wall switch: living room ceiling lights on or off.'
   triggers:
   - device_id: a0698dac6746f851b8e6edc5a7b40420
     domain: zha
@@ -21,7 +21,7 @@
   mode: single
 - id: '1709471311737'
   alias: Switch.Kitchen
-  description: ''
+  description: 'Old copy of "Lights kitchen", disabled on purpose. Both react to the same button, so with both on one press switches the kitchen twice. Keep it off.'
   trigger:
   - device_id: a0698dac6746f851b8e6edc5a7b40420
     domain: zha
@@ -45,7 +45,7 @@
   mode: single
 - id: '1710180258586'
   alias: Light.Bathroom
-  description: ''
+  description: 'Bathroom wall switch: bathroom ceiling lights on or off. Ignores a press within 5 seconds after movement turned the light on, and stops the bath and shower timer when switched off.'
   triggers:
   - device_id: 84282dee0a9138acc663f96e89551995
     domain: zha
@@ -80,7 +80,7 @@
   mode: single
 - id: '1710278158986'
   alias: Dining.Table
-  description: ''
+  description: 'Left button of the dining wall switch: lamp above the dining table on or off.'
   triggers:
   - device_id: 4d2f4e04a29b5fb3c225ee8daa88f5dd
     domain: zha
@@ -101,7 +101,7 @@
   mode: single
 - id: '1710278213872'
   alias: Dining.Spots
-  description: ''
+  description: 'Right button of the dining wall switch: the five dining ceiling lights on or off.'
   triggers:
   - device_id: 4d2f4e04a29b5fb3c225ee8daa88f5dd
     domain: zha
@@ -123,7 +123,7 @@
   mode: single
 - id: '1710279246244'
   alias: toilet.light.on
-  description: ''
+  description: 'Toilet light on when the motion sensor sees somebody.'
   triggers:
   - trigger: state
     entity_id: binary_sensor.motion_toilet_occupancy
@@ -142,7 +142,7 @@
   mode: single
 - id: '1710279912305'
   alias: toilet turn off
-  description: ''
+  description: 'Toilet light off after 2 minutes without movement.'
   trigger:
   - platform: state
     entity_id:
@@ -164,7 +164,7 @@
   mode: single
 - id: '1710281602634'
   alias: Blue Light
-  description: ''
+  description: 'Mood light: turns the living room wall light blue at the time in input_datetime.blue_light, and off about 2 hours later.'
   triggers:
   - at: input_datetime.blue_light
     trigger: time
@@ -194,7 +194,7 @@
   mode: single
 - id: '1710370285996'
   alias: Lights kitchen
-  description: ''
+  description: 'Left button of the kitchen + living wall switch: kitchen spots and pantry strip together on or off.'
   triggers:
   - device_id: a0698dac6746f851b8e6edc5a7b40420
     domain: zha
@@ -217,7 +217,7 @@
   mode: single
 - id: '1710438569276'
   alias: Light playroom
-  description: ''
+  description: 'Playroom wall switch: ceiling light on or off. Turned off, because that switch is offline. "Dimmer playroom" does the job now.'
   triggers:
   - device_id: c7d4aec58b0189e4082bc74c6abfaa36
     domain: zha
@@ -239,7 +239,7 @@
   mode: single
 - id: '1711717347785'
   alias: Play Music Tag
-  description: ''
+  description: 'Plays the music that belongs to a card on the tag reader, on the Sonos Move. Does nothing while the tag reader is offline.'
   use_blueprint:
     path: luka6000/PlayMusicTag.yaml
     input:
@@ -247,7 +247,7 @@
       player: media_player.sonos_move
 - id: '1714042257118'
   alias: Lights Master Bedroom
-  description: ''
+  description: 'Master bedroom wall switch: bedroom spots on or off, with a 2 second fade.'
   triggers:
   - device_id: 212364c265503c2087daf1bf06351f82
     domain: zha
@@ -413,7 +413,7 @@
   mode: single
 - id: '1723456513474'
   alias: Light.Lili
-  description: ''
+  description: 'Wall switch in Lili''s room: ceiling light on or off.'
   triggers:
   - device_id: 225d8ec1d48b32dffc5c33342fc0800a
     domain: zha
@@ -435,7 +435,7 @@
   mode: single
 - id: '1725740747235'
   alias: Turn Light Closet off
-  description: ''
+  description: 'Technical closet light off after 2 minutes without movement.'
   trigger:
   - platform: state
     entity_id:
@@ -457,7 +457,7 @@
   mode: single
 - id: '1725740799926'
   alias: closet turn lights on
-  description: ''
+  description: 'Technical closet light on when the motion sensor sees somebody.'
   triggers:
   - trigger: state
     entity_id: binary_sensor.motion_technical_closet_occupancy
@@ -541,7 +541,7 @@
   mode: single
 - id: '1734859386963'
   alias: TV Test
-  description: ''
+  description: 'Test, no trigger: shows a doorbell message on the TV. Runs only by hand.'
   triggers: []
   conditions: []
   actions:
@@ -710,7 +710,7 @@
   max_exceeded: silent
 - id: '1745668533827'
   alias: V1 turn solar panels off
-  description: ''
+  description: 'Turns the solar inverters off when the electricity price drops below 0, and on again above 0.'
   triggers:
   - entity_id:
     - sensor.epex_spot_data_total_price
@@ -768,7 +768,7 @@
   mode: single
 - id: '1748695516052'
   alias: Write Card
-  description: ''
+  description: 'Test, no trigger: writes a Spotify link to a card on the tag reader. Runs only by hand.'
   triggers: []
   conditions: []
   actions:
@@ -779,7 +779,7 @@
   mode: single
 - id: '1762620688901'
   alias: Lights Hallway
-  description: ''
+  description: 'Both hallway wall switches: hallway ceiling lights on or off.'
   triggers:
   - device_id: ee2d9f5149e60cc8deea5cd5660554ad
     domain: zha
@@ -811,7 +811,7 @@
   mode: single
 - id: '1763299528718'
   alias: lights overloop
-  description: ''
+  description: 'Both landing (overloop) wall switches: landing lights on or off.'
   triggers:
   - device_id: 638f21117bbbc3304178cb2edca09ec6
     domain: zha
@@ -842,7 +842,7 @@
   mode: single
 - id: '1763303371888'
   alias: switch zolder
-  description: ''
+  description: 'Attic (zolder) wall switch: attic light on or off. Has no effect until the broken relay of that light is replaced.'
   triggers:
   - device_id: 42b113aa8395cbe6520ee69028165e9d
     domain: zha
@@ -1180,7 +1180,7 @@
       | list %}{{ ns.cur in (m_top + e_top) }}'
 - id: '1770848925231'
   alias: Wake up
-  description: ''
+  description: 'Wake-up light: fades the master bedroom spots to full in 5 minutes, at 06:15 on weekdays. Turned off.'
   triggers:
   - trigger: time
     at: 06:15:00
@@ -1775,9 +1775,9 @@
                 ceil_go: '{{ step % ceil_every == 0 }}'
                 ceil_fade: '{{ [fade, speed * ceil_every] | min }}'
             - alias: Change the 3 table spots without waiting for them
-              note: These IKEA spots are on Matter, not Zigbee, and now and then take up to 15
-                s to answer. Started on their own, they skip a beat instead of freezing the
-                whole disco (seen 27 Dec 2026).
+              note: These IKEA spots are on Matter, not Zigbee, and now and then take
+                up to 15 s to answer. Started on their own, they skip a beat instead
+                of freezing the whole disco (seen 27 Dec 2026).
               action: script.turn_on
               target:
                 entity_id: script.disco_table_spots
@@ -1802,14 +1802,14 @@
                 target:
                   entity_id: light.light_living_wall1up_light
                 data:
-                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                    ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style
+                    == ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
                     100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
                     }}{% else %}{{ full }}{% endif %}'
                   hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                    45 + 0 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                    }}, {{ sat }}]{% endif %}'
+                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step
+                    * 45 + 0 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360)
+                    | random }}, {{ sat }}]{% endif %}'
                   transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
                     }}'
                 continue_on_error: true
@@ -1817,14 +1817,14 @@
                 target:
                   entity_id: light.signify_netherlands_b_v_lcl006_light
                 data:
-                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                    ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style
+                    == ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
                     100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
                     }}{% else %}{{ full }}{% endif %}'
                   hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                    45 + 1 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                    }}, {{ sat }}]{% endif %}'
+                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step
+                    * 45 + 1 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360)
+                    | random }}, {{ sat }}]{% endif %}'
                   transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
                     }}'
                 continue_on_error: true
@@ -1832,14 +1832,14 @@
                 target:
                   entity_id: light.light_playroom_ceiling_light
                 data:
-                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style ==
-                    ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
+                  brightness: '{% set full = (255 * bri / 100) | int %}{% if style
+                    == ''Strobe'' %}{{ full if step % 2 == 0 else 3 }}{% elif (range(0,
                     100) | random) < flash / 2 %}{{ [(full * 0.15) | int, 10] | max
                     }}{% else %}{{ full }}{% endif %}'
                   hs_color: '{% if style == ''Together'' or style == ''Strobe'' %}[{{
-                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step *
-                    45 + 2 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360) | random
-                    }}, {{ sat }}]{% endif %}'
+                    base_hue }}, {{ sat }}]{% elif style == ''Chase'' %}[{{ (step
+                    * 45 + 2 * 60) % 360 }}, {{ sat }}]{% else %}[{{ range(0, 360)
+                    | random }}, {{ sat }}]{% endif %}'
                   transition: '{{ 0 if style == ''Strobe'' else [fade, speed] | min
                     }}'
                 continue_on_error: true
@@ -2110,9 +2110,10 @@
             %}{% set a=state_attr(''sensor.venus_lp_plan'',''anchor'') %}{% set i=(((now()-as_datetime(a)).total_seconds()/900)|int)
             if a else -1 %}{% set lp = s==''Optimal (LP)'' and p and a and 0<=i<(p|length)
             and ''power_w'' in p[i] %}{% set w = (p[i].power_w|abs) if lp else states(''input_number.venus_discharge_power'')|float(800)
-            %}{% if lp and p[i].action_2027 is defined and p[i].action_2027 == ''cover'' %}{% set
-            w = states(''sensor.marstek_venus_modbus_ac_power'')|float(0) + states(''sensor.net_power'')|float(0)*1000
-            - 50 %}{% set w = [w, 100]|max %}{% endif %}{{ [ [ (w/50)|round*50, 50 ]|max, 2500 ]|min }}'
+            %}{% if lp and p[i].action_2027 is defined and p[i].action_2027 == ''cover''
+            %}{% set w = states(''sensor.marstek_venus_modbus_ac_power'')|float(0)
+            + states(''sensor.net_power'')|float(0)*1000 - 50 %}{% set w = [w, 100]|max
+            %}{% endif %}{{ [ [ (w/50)|round*50, 50 ]|max, 2500 ]|min }}'
       - action: select.select_option
         data:
           option: discharge
@@ -3309,9 +3310,9 @@
     trigger: state
   conditions:
   - condition: template
-    note: 'Guest mode is on until this date and time. A time condition only looks at
+    note: Guest mode is on until this date and time. A time condition only looks at
       the time of day, not the date. If the helper is missing, the message is still
-      sent.'
+      sent.
     value_template: '{{ (state_attr(''input_datetime.casa_guest_until'', ''timestamp'')
       or 0) <= now().timestamp() }}'
   actions:
@@ -3395,10 +3396,10 @@
   mode: single
 - id: '1792256704278'
   alias: 'Evening wind-down: dim lights'
-  description: 'Carla''s evening dimming. At ''Evening dimming start'' (default 20:30)
+  description: 'Carla''s evening dimming. At ''Evening dimming start'' (helper)
     every light that is ON in the living area (incl. kitchen, pantry, dining), hallway/landing
     and master bedroom fades over 30 min to the evening brightness (35 %) at warmest
-    white. At ''Night dimming start'' (22:30) they fade to the night brightness (15
+    white. At ''Night dimming start'' (helper) they fade to the night brightness (15
     %), hallway/landing to the night-light brightness (8 %). Lights are only ever
     dimmed, never brightened; anything someone turns up afterwards is left alone.
     Lights switched on later get the same level via script.light_toggle_warm. Settings:
@@ -4193,11 +4194,11 @@
   mode: single
 - id: '1798387920000'
   alias: Dimmer playroom
-  description: 'Hue dimmer (first generation, 0x0017880104f0c7d7 in Zigbee2MQTT) for
-    the playroom ceiling light. On = warm white at the level for the time of day, Off
-    = off, brighter/dimmer = 15% per press. Holding keeps going, because the dimmer
-    repeats its hold message. Dimming stops at 5% and does nothing while the light is
-    off.'
+  description: Hue dimmer (first generation, 0x0017880104f0c7d7 in Zigbee2MQTT) for
+    the playroom ceiling light. On = warm white at the level for the time of day,
+    Off = off, brighter/dimmer = 15% per press. Holding keeps going, because the dimmer
+    repeats its hold message. Dimming stops at 5% and does nothing while the light
+    is off.
   triggers:
   - trigger: mqtt
     topic: zigbee2mqtt/0x0017880104f0c7d7
@@ -4293,11 +4294,11 @@
   max: 10
 - id: venus_cover_follower_2027
   alias: Venus cover follower (2027)
-  description: 'From 1 Jan 2027 (no saldering). In a "cover" slot of the 2027 plan the
-    battery should only supply the house, never the grid. The plan''s discharge power
-    is a forecast, so every 20 s this trims the discharge setpoint to the real house
-    load: current battery output + grid import, minus a 50 W margin. Only acts while
-    the 2027 planner owns sensor.venus_lp_plan (strategy "Optimal 2027 (LP)").'
+  description: 'From 1 Jan 2027 (no saldering). In a "cover" slot of the 2027 plan
+    the battery should only supply the house, never the grid. The plan''s discharge
+    power is a forecast, so every 20 s this trims the discharge setpoint to the real
+    house load: current battery output + grid import, minus a 50 W margin. Only acts
+    while the 2027 planner owns sensor.venus_lp_plan (strategy "Optimal 2027 (LP)").'
   triggers:
   - trigger: time_pattern
     seconds: /20
@@ -4311,14 +4312,16 @@
   - condition: template
     value_template: '{% set p=state_attr(''sensor.venus_lp_plan'',''plan'') %}{% set
       a=state_attr(''sensor.venus_lp_plan'',''anchor'') %}{% set i=(((now()-as_datetime(a)).total_seconds()/900)|int)
-      if a else -1 %}{{ state_attr(''sensor.venus_lp_plan'',''strategy'') == ''Optimal 2027 (LP)''
-      and p and 0<=i<(p|length) and p[i].action_2027 is defined and p[i].action_2027 == ''cover'' }}'
+      if a else -1 %}{{ state_attr(''sensor.venus_lp_plan'',''strategy'') == ''Optimal
+      2027 (LP)'' and p and 0<=i<(p|length) and p[i].action_2027 is defined and p[i].action_2027
+      == ''cover'' }}'
   actions:
   - variables:
       target: '{% set w = states(''sensor.marstek_venus_modbus_ac_power'')|float(0)
         + states(''sensor.net_power'')|float(0)*1000 - 50 %}{{ [ [ (w/50)|round*50,
         100 ]|max, 2500 ]|min }}'
-      current: '{{ states(''number.marstek_venus_modbus_set_discharge_power'')|float(0) }}'
+      current: '{{ states(''number.marstek_venus_modbus_set_discharge_power'')|float(0)
+        }}'
   - condition: template
     value_template: '{{ (target|float - current|float)|abs >= 100 }}'
   - action: number.set_value
@@ -4327,3 +4330,43 @@
     data:
       value: '{{ target }}'
   mode: single
+- id: backup_alert_morning_check
+  alias: Backup – warn when the nightly backup went wrong
+  description: 'Every morning at 08:00 (and after a restart later in the day): sends
+    Olivier''s iPhone a message when no backup has finished since midnight, when the
+    cloud copy failed, or when part of the backup is missing. Home Assistant only
+    counts a backup as successful when every location that it tried got its copy.
+    If the backup schedule ever changes from daily, adjust the midnight check.'
+  triggers:
+  - at: 08:00:00
+    trigger: time
+  - event: start
+    trigger: homeassistant
+  conditions:
+  - after: 07:59:00
+    condition: time
+  actions:
+  - delay:
+      minutes: 2
+  - variables:
+      last_ok: '{{ as_timestamp(states(''sensor.backup_last_successful_automatic_backup''),
+        0) }}'
+      made_today: '{{ last_ok >= as_timestamp(today_at(''00:00'')) }}'
+      problem: '{% set iss = issue(''backup'', ''automatic_backup_failed'') %}{% set
+        p = (iss.translation_placeholders or {}) if iss else {} %}{% set parts = p.values()
+        | reject(''eq'', ''-'') | join('', '') %}{% if iss and ''cloud'' in (p.get(''failed_agents'',
+        '''') | lower) %}The copy to Home Assistant Cloud failed. The limit there
+        is 5 GB.{% elif iss and parts %}The backup has a problem with: {{ parts }}.{%
+        elif iss %}Home Assistant could not make the backup.{% elif not made_today
+        %}No backup has finished since midnight.{% else %}ok{% endif %}'
+  - condition: template
+    value_template: '{{ problem != ''ok'' }}'
+  - action: notify.mobile_app_ollie_iphone
+    data:
+      data:
+        tag: backup-problem
+        url: /config/backup
+      message: '{{ problem }} Last good backup: {{ last_ok | timestamp_custom(''%-d
+        %b %H:%M'', true) if last_ok > 0 else ''unknown'' }}.'
+      title: Home Assistant backup went wrong
+  mode: restart

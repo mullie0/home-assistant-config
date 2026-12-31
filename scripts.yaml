@@ -8,7 +8,7 @@ turn_off_tv:
       - media_player.lg_webos_tv_ef9509
       - media_player.living_room_2
   alias: Turn off TV
-  description: ''
+  description: 'Turns off the TV and the living room sound bar.'
 turn_off_lights_living:
   sequence:
   - action: light.turn_off
@@ -19,7 +19,7 @@ turn_off_lights_living:
       area_id:
       - living_area
   alias: Turn off lights Living
-  description: ''
+  description: 'Turns off all lights in the living area with a 5 second fade.'
 write_card:
   sequence:
   - action: esphome.tagreader_write_music_tag
@@ -28,7 +28,7 @@ write_card:
       music_info: Aram Sam Sam
       music_url: https://open.spotify.com/track/2qQt0QeoBY2WR3N9C3aEew?si=97cc9a1d2fca4cf0
   alias: write card
-  description: ''
+  description: 'Test: writes a children''s song to a card on the tag reader.'
 bathroom_heater:
   sequence:
   - action: switch.turn_on
@@ -48,7 +48,7 @@ test_talk:
     target:
       entity_id: tts.home_assistant_cloud
   alias: test talk
-  description: ''
+  description: 'Test: says a sentence on the main bedroom speaker.'
 coqui_say:
   alias: Coqui say
   description: Speak a message using Coqui TTS
@@ -78,7 +78,7 @@ coqui_say:
     data:
       transition: 120
   alias: Wakeup
-  description: ''
+  description: 'Fades the master bedroom spots on in 2 minutes.'
 blue_thunder_set_max_price_and_arm_smart_charging:
   alias: Blue Thunder - set max price and arm smart charging
   icon: mdi:ev-station
@@ -109,7 +109,7 @@ blue_thunder_set_max_price_and_arm_smart_charging:
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.blue_thunder_smart_charging_enabled
-  description: ''
+  description: 'Car (Blue Thunder): sets the highest price per kWh, if given, and turns smart charging on.'
 blue_thunder_stop_smart_charging:
   alias: Blue Thunder - stop smart charging
   icon: mdi:ev-plug-tesla
@@ -122,9 +122,10 @@ blue_thunder_stop_smart_charging:
     continue_on_error: true
     target:
       entity_id: switch.blue_thunder_charge
-  description: ''
+  description: 'Car (Blue Thunder): turns smart charging off and stops charging.'
 venus_clear_overrides:
   alias: Venus Clear Overrides
+  description: 'Home battery (Venus): ends manual control and lets the planner decide again.'
   icon: mdi:broom
   mode: restart
   sequence:
@@ -138,6 +139,7 @@ venus_clear_overrides:
       skip_condition: false
 cooling_start:
   alias: Cooling – start
+  description: 'Starts cooling through the floors: closes the room thermostats, sets the heat pump to cooling with water kept above the dew point, and turns on the floor heating pump.'
   icon: mdi:snowflake
   mode: single
   variables:
@@ -183,6 +185,7 @@ cooling_start:
       option: Water inlet temp. control
 cooling_stop:
   alias: Cooling – stop
+  description: 'Ends cooling: heat pump back to heating mode at 30 degrees, and switched off.'
   icon: mdi:fire
   mode: single
   sequence:
@@ -206,6 +209,7 @@ cooling_stop:
       entity_id: switch.heat_pump_v2_hp_on_off
 holiday_mode_start:
   alias: Holiday Mode - Start
+  description: 'Start of holiday mode: remembers the season, then turns off heating, hot water, Quooker, towel heater and smart car charging, and sets ventilation to its lowest step. Plans the time to warm the house up again.'
   icon: mdi:palm-tree
   mode: single
   sequence:
@@ -269,6 +273,7 @@ holiday_mode_start:
         }}.
 holiday_mode_end:
   alias: Holiday Mode - End
+  description: 'End of holiday mode: puts season, hot water, ventilation, Quooker, towel heater and smart car charging back, and turns off the presence lights. Also turns on the WTW humidity step control, which is normally off.'
   icon: mdi:palm-tree
   mode: single
   sequence:

@@ -1,5 +1,7 @@
 # Zigbee: plan for a new network on the ZigStar (plan only, nothing changed)
 
+> **Dated report.** The move is **done** (24 to 29 December 2026), with Zigbee2MQTT. The ZigStar turned out to be the "LAN Gateway" model without power over Ethernet. For now, see [lights-and-zigbee.md](../house/lights-and-zigbee.md).
+
 Written 21 December 2026, after the Zigbee check
 ([zigbee-device-map.md](zigbee-device-map.md) has the device map this plan relies on).
 

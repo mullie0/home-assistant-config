@@ -1,12 +1,17 @@
 # Casa Mucho: battery and prices for 2027 (end of saldering)
 
-Status 21 Dec 2026: drafts, nothing installed in Home Assistant yet.
+> **Installed.** The price sensors are live in `templates.yaml` since 21 December 2026, the planner in
+> `appdaemon-live/apps/venus_lp_2027.py`. It takes over the battery by itself on 1 January 2027
+> 00:00. The files in this folder are the first drafts: don't install or edit them. How it works now:
+> [docs/house/energy.md](../house/energy.md). The tariff facts below are still valid.
+
+Below: the plan as written on 21 December 2026.
 
 ## Files
 - `energy_prices_2027.yaml`: trigger-based template sensors `sensor.power_price_raw`, `_import`, `_feed_in`, `_export_value`. Uses the existing `price_*` helpers. Dry-run in HA on 21 Dec 13:15: import 0.4207, feed-in 0.2217 EUR/kWh (current EPEX all-in sensor says 0.4137 because it uses 19% VAT).
 - `venus_lp_2027.py` + `apps_venus_lp_2027.yaml`: AppDaemon shadow planner. Two price vectors, house net-load forecast, battery may not discharge into the grid unless `input_boolean.venus_battery_export_allowed` is on. Publishes `sensor.venus_lp_plan_2027` with EUR comparison against the live plan under 2027 prices. Tested offline: LP solves, zero battery-to-grid.
 
-## Install order (each step needs Olivier's OK)
+## Install order (done, except step 2: that helper was never made, which means "no")
 1. Price sensors: add `energy_prices_2027.yaml` under `template:` (package or templates file), reload template entities (no restart).
 2. Helper `input_boolean.venus_battery_export_allowed` (default off).
 3. Copy the app + apps.yaml block into the AppDaemon add-on config (`/addon_configs/a0d7b954_appdaemon/apps/`). AppDaemon reloads it by itself.
@@ -26,4 +31,4 @@ Status 21 Dec 2026: drafts, nothing installed in Home Assistant yet.
 ## Still open
 - Hegg terms: import markup (helper has 3% + 0.0277), is feed-in paid incl. VAT / incl. markup, negative prices passed through?
 - Which meter does the Marstek anti-feed follow (EARN-E P1 dongle?) and does anti-feed also charge from solar surplus?
-- Live VenusLP source lives only in the AppDaemon add-on; the copy here (Moved chats/.../venus_lp.py) is older.
+- (Solved) The live planner code is in git, in `appdaemon-live/apps/`.

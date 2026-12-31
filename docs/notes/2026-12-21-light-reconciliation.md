@@ -1,5 +1,7 @@
 # Lights vs switches, motion sensors and app: 48-hour reconciliation
 
+> **Dated report.** From before the new dining lights and the move to Zigbee2MQTT, which solved most of the failures.
+
 **Window:** Fri 19 Dec 10:27 to Sun 21 Dec 10:27 (local time). Read-only: nothing in Home Assistant was changed.
 
 **Sources:** Home Assistant logbook (state changes with their cause), the action-call log (every `light.*` and `script.*` call with who or what sent it), the automation logbook, recorder history, and the Core error log ("device did not respond").

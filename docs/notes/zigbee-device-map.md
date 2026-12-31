@@ -1,5 +1,7 @@
 # Zigbee device map (for a network rebuild or migration)
 
+> **Dated report.** Written before the move from ZHA to Zigbee2MQTT (24 to 29 December 2026). The addresses and names still help to recognise a device; groups, channel and "ZHA" details are old. For now, see [lights-and-zigbee.md](../house/lights-and-zigbee.md).
+
 Read from Home Assistant (ZHA on the Yellow) on 21 December 2026 around 20:30. Nothing was changed.
 
 **Updated 23 December 2026** for the light swap: the five dining ceiling lights, the toilet light and Kitchen.Ceiling1.

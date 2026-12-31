@@ -1,108 +1,25 @@
-# Venus LP optimizer — AppDaemon deployment
+# Battery planner (AppDaemon)
 
-The HA side is **already wired** (done from this session):
+**This folder is live.** AppDaemon reads it from `/homeassistant/appdaemon-live/apps` and reloads an
+app when its file changes. A change here goes through a pull request and the Git pull app, see
+[system-and-changes.md](../../docs/house/system-and-changes.md). How the battery behaves:
+[energy.md](../../docs/house/energy.md).
 
-- `input_select.venus_strategy` now has a third option: **"Optimal (LP)"**
-- `sensor.venus_action` (the single actuator brain) has a new branch: when the
-  strategy is "Optimal (LP)" it reads the current slot's action from
-  `sensor.venus_lp_plan`. Until the app publishes that entity it safely returns
-  `idle` — switching to LP mode before deploying the app will *not* break anything.
-- Two tuning knobs created and added to the dashboard's "Strategy tuning" panel:
-  `input_number.venus_throughput_penalty`, `input_number.venus_terminal_value`
-- The dashboard chart now reads the published LP plan when LP mode is active.
+| File | What it does |
+| --- | --- |
+| `venus_lp.py` | Planner for net metering. Writes `sensor.venus_lp_plan` until the handover, then `sensor.venus_lp_plan_legacy`. Also measures the battery's efficiency and warming every night at 03:30 |
+| `venus_lp_2027.py` | Planner for separate import and feed-in prices. Writes `sensor.venus_lp_plan` from the handover, `sensor.venus_lp_plan_2027` before it |
+| `venus_price_merge.py` | Joins EPEX and Nord Pool prices into `sensor.merged_power_price` |
+| `apps.yaml` | Settings of the three. Comments that call the 2027 planner a "shadow" that never controls the battery describe the time before the handover |
 
-All that's left is to land two files on AppDaemon and install scipy.
-
-## 1. Copy the files (HA AppDaemon add-on)
-
-Apps live in the add-on's apps directory. On current HA OS that's:
-
-```
-/addon_configs/<appdaemon-slug>/apps/
-```
-
-(older installs: `/config/appdaemon/apps/`). The `<appdaemon-slug>` looks like
-`a0d7b954_appdaemon`. Use the **Samba** or **SSH/Terminal** add-on, or the File
-editor, to place:
-
-```
-.../apps/venus_lp.py
-```
-
-and merge the `venus_lp:` block from `apps.yaml` into your existing
-`.../apps/apps.yaml`.
-
-## 2. Install scipy + numpy in the AppDaemon venv
-
-With the add-on, add the Python packages in the **AppDaemon add-on
-Configuration** tab (not a manual pip). Set:
-
-```yaml
-python_packages:
-  - scipy
-  - numpy
-```
-
-Save → the add-on installs them into its own venv on (re)start. (If you run a
-standalone install instead, `pip install scipy numpy` in that venv.)
-
-## 3. Confirm the HASS plugin connection
-
-The app talks to HA through AppDaemon's HASS plugin, configured once in
-`appdaemon.yaml` (the add-on usually pre-fills this when run as a HA add-on via
-the Supervisor token, so you may not need a manual token at all):
-
-```yaml
-appdaemon:
-  plugins:
-    HASS:
-      type: hass
-      # ha_url: http://supervisor/core      # add-on default; auto for add-on
-      # token: !secret appdaemon_token       # only needed for standalone
-```
-
-No URL/token belongs in `apps.yaml`.
-
-## 4. Restart AppDaemon
-
-Restart the add-on. Watch the log (AppDaemon add-on → Log). On success you'll see:
-
-```
-VenusLP initialized (price=... interval=900s)
-LP solved [timer]: now=charge margin=EUR1.xx cycles=2.xx slots=NNN soc0=XX%
-```
-
-The app re-solves on every new EPEX price publication **and** every 15 minutes
-from live SoC (receding horizon).
-
-## 5. Go live
-
-Set the **Strategy** selector to **"Optimal (LP)"**. The existing actuator
-automation (`automation.venus_battery_price_planner`) immediately starts driving
-the battery from the LP's current-slot action. Flip back to "Optimal" or
-"Heuristic" anytime to A/B.
-
-## Tuning knobs
-
-- **Throughput penalty (€/kWh)** — discourages cycling. Raise it until the wear
-  isn't worth the thin micro-arbitrage. Start ~0.01–0.03 and watch cycles/day.
-- **Terminal value (€/kWh)** — value of energy left in the battery at the end of
-  the horizon. Prevents the rolling window from self-emptying at the edge. A
-  sensible starting point is roughly the median forward price; 0 means "sell
-  everything by horizon end".
-
-## Important limitation (worth a follow-up)
-
-`sensor.venus_lp_plan` publishes a per-slot **power** (`power_w`) for every slot,
-but the current actuator automation still applies the *fixed*
-`input_number.venus_charge_power` / `venus_discharge_power`. So in this round LP
-captures the optimal **timing** but not per-slot **power modulation** (the last
-few % of the LP's edge). To unlock modulation, the actuator's `charge`/`discharge`
-branches need to read `state_attr('sensor.venus_lp_plan','plan')[idx].power_w`
-instead of the fixed helper. Happy to wire that next — it's a small change to one
-automation, kept on the single execution path.
-
-## Files
-
-- `venus_lp.py` — the AppDaemon app (LP solver + publisher)
-- `apps.yaml` — the `venus_lp:` app registration block
+- **Handover:** `input_datetime.price_saldering_end` (2027-01-01 00:00). A later date brings the old
+  planner back until then.
+- **From plan to battery:** plan → `sensor.venus_action` → "Venus Battery Price Planner", which also
+  uses the planned power per quarter-hour (`power_w`) → battery. "Venus cover follower (2027)" trims
+  the discharge to the use of the house.
+- **Every year:** `energy_tax_per_kwh` for the price merge (a fallback, used only without EPEX prices).
+- **Python packages:** `scipy` and `numpy`, set in the configuration of the AppDaemon app.
+- **Data written while running** goes to the app's own `/config`, not to this folder.
+- **Tuning:** `input_number.venus_throughput_penalty` (higher = fewer cycles),
+  `venus_terminal_value` (worth of energy left at the end), `venus_reserve_soc`, `venus_temp_max`,
+  `venus_gentle_power_penalty`.

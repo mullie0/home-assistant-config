@@ -31,7 +31,8 @@ does not repeat all of them.
   ([review](../notes/2026-12-21-lean-setup-review.md)).
 - Heating: the suggestions in the [coasting review](../notes/2026-12-21-heating-coasting-review.md).
 - Car charging: a calmer version that changes the speed less often (about 140 times in one night).
-- Home Assistant OS 19: advised after the battery check of 1 January. Skip Core 2027.1 while it is beta.
+- Home Assistant OS 19 came out on 30 December. Advice: wait until mid-January, then install it with a
+  fresh backup while somebody is home. Skip Core 2027.1 while it is beta.
 - New address range for the house network: proposed, not agreed.
 - Casa new: replace the old dashboards or not.
 - Casa X: its code is on a branch, not on `main`. See [dashboards.md](dashboards.md).

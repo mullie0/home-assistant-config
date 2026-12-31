@@ -20,11 +20,13 @@ const ROOMS = {
   lili: { n: 'Lili', f: 1, p: [[-.7, -1.5], [.1, -1.57], [2.97, -1.57], [2.95, 2.7], [.05, 2.66], [.05, -.55], [-.7, -.55]], m: [.05, -1.57, 2.95, 2.7], l: ['light.light_lili_light'], t: 'climate.bedroom2', a: ['bedroom_lili'] },
   landing: { n: 'Landing', f: 1, p: [[-2, -3.25], [-.8, -3.25], [-.8, -1.5], [-.7, -1.5], [-.7, -.58], [-2, -.58]], l: ['light.lights_overloop'] },
   isa: { n: 'Isa', f: 1, p: [[-2.97, -.48], [-.05, -.48], [-.05, 2.66], [-2.97, 2.66]], l: ['light.ikea_of_sweden_jetstrom_3030_ceiling_light'], t: 'climate.bedroom3', a: ['bedroom3'] },
-  office: { n: 'Office', f: 2, b: [-3.05, -2.75, 1, 6.2], l: ['light.office_desk_lamp', 'light.office_standing_lamp'], t: 'sensor.temperature_office_temperature', a: ['office'] },
-  tech: { n: 'Washing room', f: 2, b: [1, -2.75, 3.05, 6.2], l: [], t: 'sensor.heat_pump_v2_technical_room_temperature', a: ['heatpump', 'washing_room'] },
-  deck: { n: 'Deck', f: 3, out: 1, b: [-3.4, -9.2, 3.4, -6], l: ['light.outside_decklights_light'] },
-  garden: { n: 'Garden', f: 3, out: 1, b: [-3.7, -16, 4.4, -9.4], l: ['light.garden_lights'], a: ['outside'] },
-  garage: { n: 'Garage', f: 3, out: 1, b: [-7.4, -16.2, -3.9, -10.8], l: ['light.light_garage_outside_light'], a: ['car'] },
+  office: { n: 'Office', f: 2, p: [[-3, -.48], [-.2, -.48], [-.2, 1.62], [-3, 1.62]], l: ['light.office_desk_lamp', 'light.office_standing_lamp'], t: 'sensor.temperature_office_temperature', a: ['office'] },
+  big: { n: 'Attic', f: 2, p: [[.05, -4.79], [2.05, -4.79], [2.05, -4.3], [2.68, -4.3], [2.68, 1.3], [2.05, 1.3], [2.05, 1.77], [-.1, 1.77], [-.1, -1.57], [.05, -1.57]], m: [.05, -4.3, 2.68, 1.3], l: [] },
+  top: { n: 'Attic landing', f: 2, p: [[-2.05, -1.52], [-.2, -1.52], [-.2, -.56], [-2.05, -.56]], l: [] },
+  tech: { n: 'Washing room', f: 2, p: [[-3, -4.95], [-.03, -4.95], [-.03, -1.62], [-3, -1.62]], l: [], t: 'sensor.heat_pump_v2_technical_room_temperature', a: ['heatpump', 'washing_room'] },
+  deck: { n: 'Terrace', f: 3, out: 1, b: [-3.7, -9.6, 3, -6], l: ['light.outside_decklights_light'] },
+  garden: { n: 'Garden', f: 3, out: 1, b: [-3.5, -21.2, 2.9, -9.6], l: ['light.garden_lights'], a: ['outside'] },
+  garage: { n: 'Garage', f: 3, out: 1, b: [-7.4, -21, -3.6, -14], l: ['light.light_garage_outside_light'], a: ['car'] },
 };
 for (const r of Object.values(ROOMS)) if (r.p) { const x = r.p.map(q => q[0]), y = r.p.map(q => q[1]), m = r.m || [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; r.b = [-m[2], -m[3], -m[0], -m[1]]; }
 // inner walls in plan metres, per room that lights them: x0, y0, x1, y1. Gaps are doors
@@ -33,14 +35,15 @@ const WALLS = {
   toilet: [[-3, -4.43, -1.95, -4.43], [-3, -3.31, -1.95, -3.31], [-2, -3.56, -2, -3.31]], closet: [[-3, -1.25, -1.94, -1.25], [-3, .34, -.9, .34]],
   bath: [[-.81, -5.95, -.81, -5.2], [-.87, -5.21, -.4, -5.21], [-.45, -5.2, -.45, -3.3], [-3, -3.31, -1.84, -3.31], [-1.12, -3.31, -.45, -3.31]],
   bed: [[0, -1.63, 3, -1.63]], isa: [[-3, -.53, -1.82, -.53], [-.94, -.53, 0, -.53]], lili: [[0, -.55, 0, 2.7]],
+  office: [[-3, -.52, -1.75, -.52], [-.88, -.52, -.13, -.52]], tech: [[-3, -1.57, -1.8, -1.57], [-.95, -1.57, .01, -1.57], [.01, -4.95, .01, -1.57]], big: [[-.15, -.6, -.15, 1.77], [-.15, -1.57, -.15, -1.45]],
 };
-// windows in plan metres: floor, x0, y0, x1, y1, and for a door its height. The street window of the living room and those behind curtains upstairs are assumed
-const WINDOWS = [[0, -2.8, 5.85, -1.3, 5.85], [0, 0, 5.85, 1.8, 5.85], [0, 3.14, -5.3, 3.14, -4], [0, 3.14, .8, 3.14, 2.2], [0, -1.65, -6.3, -1.1, -6.3], [0, .2, -6.3, 2.4, -6.3], [0, -2.5, -6.3, -1.72, -6.3, 2.15],
-  [1, -1.7, -6.3, -.95, -6.3], [1, -.6, -6.3, 1.9, -6.3], [1, 3.14, -5.3, 3.14, -4.1], [1, -2.95, 2.8, -.85, 2.8], [1, .05, 2.8, 1.9, 2.8]];
+// windows in plan metres: floor, x0, y0, x1, y1, for a door its height (else 0), then bottom and top. From the construction drawings and the scans. casa-x-pro.js uses the order: 1 garden door, 5 living room street window, 6 front door
+const WINDOWS = [[0, -3, 5.85, -.32, 5.85, 0, 1.03, 2.15], [0, -.08, 5.85, .84, 5.85], [0, 3.14, -5.35, 3.14, -4, 0, .8, 2.2], [0, 3.14, .8, 3.14, 2.2, 0, .8, 2.2], [0, -1.55, -6.3, -.95, -6.3, 0, .52, 2.12], [0, -.35, -6.3, 2.8, -6.3, 0, .52, 2.12], [0, -2.6, -6.3, -1.62, -6.3, 2.1],
+  [1, -1.7, -6.3, -.92, -6.3, 0, .85, 2.25], [1, -.75, -6.3, 1.76, -6.3, 0, .85, 2.25], [1, 3.14, -5.2, 3.14, -4.22, 2.2], [1, -2.92, 2.8, -1.23, 2.8], [1, .12, 2.8, 1.81, 2.8], [0, 1.1, 5.85, 3.7, 5.85, 0, .03, 2.15]];
 // Sonos per room: entity, spot in plan metres (x, y, height it stands on), size (x, y, height). The names of these entities in Home Assistant don't match their rooms. The exact spots are a guess
 const SONOS = { living: ['media_player.sonos_living', -.5, -4.3, .42, .13, 1.15, .1], kitchen: ['media_player.kitchen', 1.6, -.8, .96, .2, .2, .32], play: ['media_player.sonos_move', -1.6, .6, .9, .22, .22, .4], bath: ['media_player.bedroom', -.65, -4.6, .9, .2, .2, .32], bed: ['media_player.dining_room', -.2, -3.35, .5, .2, .2, .32] };
 // side by side: name, bounds in plan metres (x0, y0, x1, y1) and scale of each floor. Laid out like the floor plans: street at the top
-const TILES = [['Ground floor', -3.14, -6.3, 4.4, 5.85, 1], ['First floor', -3.14, -6.3, 3.14, 2.8, 1], ['Attic', -3.05, -6.2, 3.05, 2.75, 1], ['Outside', -5.3, 6, 7.6, 16.4, .62]];
+const TILES = [['Ground floor', -3.14, -6.3, 4.4, 5.85, 1], ['First floor', -3.14, -6.3, 3.14, 2.8, 1], ['Attic', -3.05, -6.2, 3.05, 2.75, 1], ['Outside', -3.4, 6, 7.6, 21.4, .52]];
 const P = { solar: 'sensor.total_solar', net: 'sensor.net_power', bat: 'sensor.marstek_venus_modbus_battery_power', soc: 'sensor.marstek_venus_modbus_battery_soc', car: 'sensor.tesla_wall_connector_total_power', carsoc: 'sensor.blue_thunder_battery', hp: 'sensor.hp_power_total', dhw: 'sensor.hp_power_dhw_heating', cool: 'sensor.hp_power_cooling', down: 'sensor.ucg_ultra_port_5_rx', up: 'sensor.ucg_ultra_port_5_tx',
   top: 'sensor.roof_top_power', bottom: 'sensor.roof_bottom_power', inv1: 'sensor.inverter_1_power', inv2: 'sensor.inverter_2_power' }; // down and up: internet port of the router, Mbit/s
 // every solar panel by its inverter input. Rows on the house roof: bottom, top. On the garage: pairs of one facing east and one facing west,
@@ -72,7 +75,7 @@ function sunAt(ms) { // elevation and azimuth in radians
   const q = 280.459 + .98564736 * d, l = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * r, e = 23.439 * r;
   const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(e) * Math.sin(l));
   const h = (280.46062 + 360.98564737 * d + LON) * r - ra, la = LAT * r;
-  return { el: Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(h)), az: Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(la) - Math.tan(dec) * Math.cos(la)) };
+  return { el: Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(h)), az: Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(la) - Math.tan(dec) * Math.cos(la)) + .139 }; // the garden looks 8 degrees east of south
 }
 async function loadThree() {
   let err;
@@ -204,7 +207,7 @@ class CasaX extends HTMLElement {
     renderer.outputColorSpace = T.LinearSRGBColorSpace;
     this.$('.app').prepend(renderer.domElement);
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, .5, 400);
-    const G = this.G = { amb: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3(0, 1, 0) }, time: { value: 0 }, sMap: { value: null }, sM: { value: new T.Matrix4() }, sOn: { value: 0 }, fogC: { value: new T.Color() }, fogK: { value: 0 }, fogN: { value: 20 }, wet: { value: 0 }, white: { value: 0 }, blow: { value: new T.Vector3() }, gL: { value: new T.Color(0, 0, 0) }, gP: { value: new T.Vector3(-3.6, 2.05, -13.2) } };
+    const G = this.G = { amb: { value: new T.Color() }, sunC: { value: new T.Color() }, sunD: { value: new T.Vector3(0, 1, 0) }, time: { value: 0 }, sMap: { value: null }, sM: { value: new T.Matrix4() }, sOn: { value: 0 }, fogC: { value: new T.Color() }, fogK: { value: 0 }, fogN: { value: 20 }, wet: { value: 0 }, white: { value: 0 }, blow: { value: new T.Vector3() }, gL: { value: new T.Color(0, 0, 0) }, gP: { value: new T.Vector3(-3.5, 1.75, -15.4) } };
     this.three = { renderer, scene, cam, rooms: {}, floors: [], flows: [], sparks: [] };
     const V = `varying vec3 p,n,c,sc;varying float d;attribute vec3 color;uniform mat4 sM;uniform float time,open;uniform vec3 blow;
 void main(){p=position;n=normal;c=color;vec4 w=modelMatrix*vec4(position,1.);if(open>1.5){float h=max(0.,p.y-.6);w.xz+=blow.xz*h*(.05+.05*sin(time*(1.6+blow.y*2.)+p.x*.6+p.z*.4));}
@@ -215,7 +218,7 @@ float lit(){if(sOn<.01||sc.x<0.||sc.y<0.||sc.x>1.||sc.y>1.||sc.z>1.)return 1.;re
 void main(){vec3 N=normalize(n),v=vec3(0);vec3 q=A-p;float s=dot(q,q);v+=L*(.35+.65*max(dot(N,normalize(q)),0.))*5.5/(2.2+s);
 q=B-p;s=dot(q,q);v+=L*(.35+.65*max(dot(N,normalize(q)),0.))*5.5/(2.2+s);
 v+=amb*(.72+.28*N.y)+sunC*max(dot(N,sunD),0.)*lit()+vec3(1.,.72,.35)*(pulse*.35+hi*.18);
-if(open>.5&&p.x>-3.95){vec3 g=gP-p;float s2=dot(g,g);v+=gL*(.12+.88*max(dot(N,normalize(g)),0.))*10./(2.+s2);} // the lamp on the garage wall shines into the garden
+if(open>.5&&p.x>-3.65){vec3 g=gP-p;float s2=dot(g,g);v+=gL*(.12+.88*max(dot(N,normalize(g)),0.))*10./(2.+s2);} // the lamp on the garage wall shines into the garden
 vec3 b=c;if(open>.5)b=mix(c*(1.-.3*wet),vec3(1.7,1.78,1.9),white*smoothstep(.25,.7,N.y));
 vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_FragColor=vec4(o,1.);}`;
     const mat = u => new T.ShaderMaterial({ vertexShader: V, fragmentShader: F, uniforms: { ...G, L: { value: new T.Color(0, 0, 0) }, A: { value: new T.Vector3(0, -99, 0) }, B: { value: new T.Vector3(0, -99, 0) }, pulse: { value: 0 }, hi: { value: 0 }, open: { value: 0 }, ...u } });
@@ -268,7 +271,7 @@ vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_Frag
     const furn = {
       living: [pb(-.75, -5.85, .4, 3.1, .42, '#e8e3da'), pb(-.72, -5.05, .07, 1.5, .85, '#15171c', .6), pb(1.95, -5.3, .95, 2.5, .42, '#7d8fb3'), pb(2.7, -5.3, .25, 2.5, .8, '#6c7ea3'), pb(.75, -4.7, .7, 1.2, .3, '#b98d5f'), pb(.2, -5.4, 1.7, 2.8, .03, '#d8c5a8', .02)],
       dining: [pb(3.36, 3.9, .4, 1.6, 1.8, '#c4a27a'), ...[3.05, 3.6].flatMap(y => [pb(.45, y, .4, .4, .5, '#e4dccf'), pb(1.75, y, .4, .4, .5, '#e4dccf')])],
-      kitchen: [pb(-.77, -1.3, .6, 4.25, 2.1, '#b8543f'), pb(.9, -1.12, .9, 3.3, .9, '#eceef0'), pb(.87, -1.15, .96, 3.36, .06, '#4a4f58', .9), pb(1, 2.18, .6, 1.9, .07, '#b98d5f', .7), pb(1.05, 3.9, .5, .1, .7, '#94703f')],
+      kitchen: [...[[-1.29, 1.43, 0, 2.1], [1.32, 1.25, 0, 2.1], [.14, 1.18, 0, .9], [.14, 1.18, 1.96, .14]].map(([y, d, up, h]) => pb(-.77, y, .6, d, h, '#b8543f', up)), pb(-.77, .14, .16, 1.18, 1.06, '#f3efe6', .9), pb(-.6, .14, .42, 1.18, .03, '#8a8780', .9), pb(-.6, .14, .28, 1.18, .4, '#c9cac8', 1.55), ...[-.46, 1.32].map(y => pb(-.2, y + .01, .05, .58, .58, '#101216', 1.14)), pb(-.77, 2.86, .6, .1, 2.1, '#f1efe9'), ...[.42, .87, 1.33, 1.79].map(z => pb(-.74, 2.57, .5, .29, .04, '#c39a6b', z)), pb(-.77, 2.57, .03, .29, 2.1, '#f1efe9'), pb(.9, -1.12, .9, 3.3, .9, '#eceef0'), pb(.87, -1.15, .96, 3.36, .06, '#4a4f58', .9), pb(1, 2.18, .6, 1.9, .07, '#b98d5f', .7), pb(1.05, 3.9, .5, .1, .7, '#94703f')],
       play: [pb(-2.9, .4, 1.9, .4, .9, '#e9dfcf'), pb(-2.8, 1.9, .5, .5, .45, '#e9c04c'), pb(-1.7, 1.3, .4, .4, .4, '#5aa6c9'), ball(.28, 1.9, .28, -2.4, '#d9566b')],
       hall: stairs('#c9a77d'), toilet: [pb(-2.95, -4.1, .6, .45, .45, '#f3f5f7')], closet: [pb(-2.95, -.35, .7, .6, 1.7, '#e7ebef'), pb(-1.6, -.25, .5, .5, 1, '#3a4150'), pb(-2.1, -.3, .4, .5, 1.4, '#c4ccd4')],
       bed: [pb(-.35, -5.2, 2.15, 1.75, .45, '#e8e2d8'), pb(-.38, -5.2, .12, 1.75, .95, '#8b6b4a'), pb(.55, -5.18, 1.22, 1.71, .08, '#6d86b8', .43), pb(1.5, -2.3, 1.47, .6, 2, '#d9cdb9')],
@@ -276,22 +279,21 @@ vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_Frag
       lili: [pb(1.95, .4, .95, 2.05, .45, '#f0c9d8'), pb(2.4, -1.57, .55, 1.9, 1.9, '#e6d6ea'), ball(.22, -.9, .22, -1.6, '#f0d264')],
       isa: [pb(-1, .6, .95, 2.05, .45, '#b9dcc9'), pb(-2.97, -.48, .6, 1.8, 1.9, '#e2d3bd')],
       landing: [...stairs('#c9a77d'), slab([[-.8, -2.4], [-.72, -2.4], [0, -2], [0, -1.6], [-.8, -1.5]], 1.15, 0, '#e9e2d6')],
-      office: [box(1.8, .08, .8, -1.6, .75, -1.6, '#c9a77d'), box(.9, .55, .06, -1.6, 1.12, -1.85, '#1b2130'), box(.5, .9, .5, -1.6, .45, -.7, '#4b5568'), box(1.8, .5, .8, -1.9, .25, 3.6, '#7d8fb3')],
-      tech: [cyl(.42, 1.7, 2.1, .85, -.6, '#e7ebef'), box(.8, 1.3, .7, 2.4, .65, 1, '#d3dae1'), box(.9, .8, .5, 2.3, .4, 3, '#8e99a8')],
-      deck: [box(2.4, .08, 1, .9, .74, -7.6, '#c9a77d'), box(.08, .7, .8, -.1, .37, -7.6, '#2b2f36'), box(.08, .7, .8, 1.9, .37, -7.6, '#2b2f36'), cyl(.04, 2.5, 2.7, 1.25, -8.5, '#8b98a8'), cyl(.2, 1.5, 2.7, 1.9, -8.5, '#ece6da', .07),
-        ...[.1, .9, 1.7].flatMap(x => [-1, 1].flatMap(s => [box(.5, .08, .5, x, .45, -7.6 + s * .85, '#dfe3e6'), box(.5, .55, .07, x, .74, -7.6 + s * 1.12, '#dfe3e6')]))],
-      garden: [ball(.5, -3.7, .35, -10, '#5da061'), ball(.6, 3.6, .4, -10.2, '#6cae62'), ball(.45, -1.5, .3, -13.6, '#e08aa0'), ball(.4, 1.2, .3, -13.8, '#ecc25d')], garage: [box(.12, .3, .2, -3.8, 2.05, -13.2, '#22262d'), box(.05, .2, .14, -3.72, 2.02, -13.2, '#fff3d6')],
+      office: [pb(-2.95, -.05, .95, 1.4, .06, '#c9a77d', .7), pb(-2.85, .2, .06, .9, .5, '#1b2130', .85), pb(-1.75, .4, .5, .5, .9, '#4b5568')], big: [pb(.05, -4, .24, 2.4, 1.1, '#e6e0d4')], top: [],
+      tech: [cyl(.32, 1.6, .42, .8, 2.9, '#e7ebef'), pb(-.65, -2.45, .62, .83, 1.7, '#d9cdb9'), pb(-1.75, -4.45, .6, .6, .84, '#eceff1'), pb(-1.1, -4.45, .6, .6, .84, '#dfe4e8')],
+      deck: [box(2, .07, .9, -.6, .7, -7.4, '#c98f4d'), box(1.7, .64, .06, -.6, .34, -7.4, '#2a2d31'), ...[[-1.3, -8.3, 0], [-.6, -8.35, 0], [.1, -8.3, 0], [-.95, -6.5, Math.PI], [-.2, -6.5, Math.PI], [.8, -7.4, -Math.PI / 2], [-2, -7.4, Math.PI / 2]].flatMap(([x, z, a]) => [box(.5, .06, .5, x, .43, z, '#d9d8d2', a), box(.5, .6, .05, x - Math.sin(a) * .27, .75, z - Math.cos(a) * .27, '#d9d8d2', a)]), cyl(.09, 2.3, 1.7, 1.25, -8.4, '#eceae0'), box(.2, 2, 3, 3.1, 1, -7.4, '#a3806c'), box(.24, .6, 2.8, -3.84, .25, -7.7, '#a3806c')],
+      garden: [[2.2, -10.6, .45, '#4f8f55'], [2.2, -14, .7, '#6f7f45'], [.4, -14.9, .4, '#c9c44f'], [2.3, -16.2, .7, '#4f8f55'], [2.3, -18, .6, '#5da061'], [-1.4, -20.4, .55, '#4f8f55'], [-3, -14.4, .4, '#7f8a4e']].map(([x, z, q, c]) => ball(q, x, q * .55, z, c)).concat([cyl(.62, .3, -.55, .02, -12.05, '#a08a7c'), cyl(.46, .32, -.55, .02, -12.05, '#4c3a2c'), cyl(.75, .7, 1.9, .25, -19.6, '#2f6fb0'), cyl(.14, 1.8, 1.3, .8, -14.8, '#6b4b36'), ball(.9, 1.3, 2.2, -14.8, '#9aa05a'), cyl(.13, 1.8, -5.9, .8, -7.75, '#6b4b36'), ball(.9, -5.9, 2.2, -7.75, '#a0714f')]),
+      garage: [box(.12, .3, .2, -3.5, 1.75, -15.4, '#22262d'), box(.05, .2, .14, -3.42, 1.72, -15.4, '#fff3d6')],
     };
     for (const [k, r] of Object.entries(ROOMS)) {
       const [x0, z0, x1, z1] = r.b, w = x1 - x0, d = z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, t = .1, wall = r.f === 2 ? .8 : 1.15, wc = '#e9e2d6';
       const parts = [...furn[k]];
-      if (k === 'deck') for (let i = 0; i < 32; i++) parts.push(box(w / 8 - .03, .12, .77, x0 + (i % 8 + .5) * w / 8, -.02, z0 + .4 + (i >> 3) * .8, (i + (i >> 3)) % 2 ? '#a39d92' : '#958f85'));
-      else if (k === 'garden') parts.push(box(w, .04, d, mx, -.11, mz, '#69994f'), box(.7, 1.7, 9.4, 4.9, .75, -11.4, '#3f6b3a')); // the hedge on the garden camera
+      if (k === 'deck') for (let i = 0; i < 84; i++) parts.push(box(w / 14 - .025, .1, .52, x0 + (i % 14 + .5) * w / 14, -.03, z0 + .27 + Math.floor(i / 14) * .533, (i * 7 + (i / 14 | 0)) % 3 ? '#8f8d7d' : '#a19d8b'));
+      else if (k === 'garden') parts.push(box(w, .04, d, mx, -.11, mz, '#69994f'), box(.5, 1.8, 12.6, 3.05, .8, -15, '#3f6b3a')); // the hedge on the garden camera
       else if (k === 'garage') parts.push(box(w, .1, d, mx, 0, mz, '#8d929b'), box(.12, 2.3, d, x0, 1.15, mz, wc), box(.12, 2.3, d, x1, 1.15, mz, wc), box(w, 2.3, .12, mx, 1.15, z0, wc), box(w + .3, .14, d + .3, mx, 2.36, mz, '#4d5563'));
       else {
         const c = ['bath', 'toilet'].includes(k) ? '#a9bcc6' : ['tech', 'closet'].includes(k) ? '#a8a9ab' : '#c79f72';
         parts.push(r.p ? slab(r.p, .14, k === 'toilet' ? -.105 : -.12, c) : box(w, .14, d, mx, -.05, mz, c));
-        if (k === 'office') parts.push(box(t, wall, d - 1, x1, wall / 2, z0 + (d - 1) / 2, wc));
         for (const [a, b, e, g, th = t] of WALLS[k] || []) parts.push(box(Math.abs(e - a) || th, wall, Math.abs(g - b) || th, -(a + e) / 2, wall / 2, -(b + g) / 2, wc));
       }
       const u = { A: { value: new T.Vector3(x0 + w * .3, 2.1, z0 + d * .35) }, B: { value: new T.Vector3(x0 + w * .7, 2.1, z0 + d * .65) } };
@@ -308,19 +310,22 @@ vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_Frag
     this.edge = [];
     const front = [[-3.14, -6.3], [3.14, -6.3]]; // the ground floor sticks out at the garden side
     const shells = [[...front, [3.14, 2.86], [3.85, 2.86], [3.85, 5.85], [-3.14, 5.85]], [...front, [3.14, 2.8], [-3.14, 2.8]]]; shells.forEach((p, i) => { const g = flat(p, H + .2), l = line(g, '#fff0d8', .55); g.translate(0, -.1, 0); l.position.y = -.1; floors[i].add(new T.Mesh(g, glass), l); this.edge.push(l.material); });
-    for (const [i, a, b, e, g, h] of WINDOWS) { const q = line(new T.PlaneGeometry(Math.hypot(e - a, g - b), h || 1.3), h ? '#ffc56b' : '#ffffff', .4); q.position.set(-(a + e) / 2, h ? h / 2 : 1.5, -(b + g) / 2); if (a === e) q.rotation.y = Math.PI / 2; floors[i].add(q); this.edge.push(q.material); }
+    for (const [i, a, b, e, g, h, lo = .85, hi = 2.15] of WINDOWS) { const q = line(new T.PlaneGeometry(Math.hypot(e - a, g - b), h || hi - lo), h ? '#ffc56b' : '#ffffff', .4); q.position.set(-(a + e) / 2, h ? h / 2 : (lo + hi) / 2, -(b + g) / 2); if (a === e) q.rotation.y = Math.PI / 2; floors[i].add(q); this.edge.push(q.material); }
     const roof = this.three.roof = new T.Group(); roof.position.z = 1.75; world.add(roof);
     const rh = 3.3, hd = 4.65, sl = Math.hypot(hd, rh), an = Math.atan2(rh, hd), pr = new T.Shape([[-hd, 0], [hd, 0], [0, rh]].map(q => new T.Vector2(...q)));
     const pg = new T.ExtrudeGeometry(pr, { depth: 6.5, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-3.25, 0, 0);
     const pl = line(pg, '#fff0d8', .6); roof.add(new T.Mesh(pg, glass), pl); this.edge.push(pl.material);
+    for (const [x, w, s, f, top, low, wins] of [[.475, 5.05, -1, 3.55, 2.1, .78, [-2.17, -1.5, -.83, 1.32, 1.8, 2.28]], [-1.05, 2, 1, 3.1, 2.3, 1.1, [-.63, 0, .63]]]) { // dormers: the wide one above the garden, the small one above the street
+      const b = hd - top / Math.tan(an), g = new T.ExtrudeGeometry(new T.Shape([[f, low], [f, top], [b, top]].map(q => new T.Vector2(...q))), { depth: w, bevelEnabled: false }).rotateY(Math.PI / 2).translate(-w / 2, 0, 0); if (s > 0) g.rotateY(Math.PI); g.translate(x, 0, 0); const l = line(g, '#fff0d8', .6); roof.add(new T.Mesh(g, glass), l); this.edge.push(l.material);
+      for (const c of wins) { const q = line(new T.PlaneGeometry(wins.length > 3 && c > 0 ? .42 : .58, .85), '#ffffff', .4); q.position.set(x + c, top - .6, s * (f + .01)); roof.add(q); this.edge.push(q.material); } }
     const pm = new T.ShaderMaterial({ uniforms: G, vertexShader: 'attribute float w;varying vec2 u;varying float x,k;void main(){u=uv;k=w;vec4 p=instanceMatrix*vec4(position,1.);x=p.x;gl_Position=projectionMatrix*modelViewMatrix*p;}', fragmentShader: 'varying vec2 u;varying float x,k;uniform vec3 amb,sunC;uniform float time;void main(){vec2 g=abs(fract(u*vec2(6.,4.))-.5);float l=smoothstep(.44,.5,max(g.x,g.y));float w=pow(.5+.5*sin(x*.9+u.y*2.-time*2.2),8.);vec3 c=vec3(.05,.09,.2)*(1.+amb+sunC)+l*vec3(.16,.22,.34)*(.4+amb.b)+k*(w*vec3(1.,.72,.25)*.85+vec3(.24,.15,.03));gl_FragColor=vec4(c,1.);}' });
     const o = new T.Object3D(), panels = (ids, size, put, to) => { // each panel glows with its own power
       const g = new T.BoxGeometry(...size), w = new T.InstancedBufferAttribute(new Float32Array(ids.length), 1), m = new T.InstancedMesh(g.setAttribute('w', w), pm, ids.length); m.frustumCulled = false;
       ids.forEach((_, n) => { put(n); o.updateMatrix(); m.setMatrixAt(n, o.matrix); }); to.add(m); this.three.panels.push({ ids, w });
     };
     this.three.panels = [];
-    panels(ROOF, [1.45, .07, 2.05], n => { const q = sl * (.28 + (n >> 2) * .42); o.position.set(-2.3 + n % 4 * 1.53, q * Math.sin(an) + .1 * Math.cos(an), -(hd - q * Math.cos(an)) - .1 * Math.sin(an)); o.rotation.set(-an, 0, 0); }, roof);
-    panels(SHED, [1.6, .07, 1.5], n => { o.position.set(-6.5 + n % 2 * 1.7, 2.66, -12 - (n >> 1) * 1.62); o.rotation.set(0, 0, n % 2 ? -.22 : .22); }, floors[3]);
+    panels(ROOF, [1.13, .07, 1.72], n => { const q = n > 3 ? 4.78 : .99; o.position.set(-1.77 + n % 4 * 1.16, q * Math.sin(an) + .1 * Math.cos(an), -(hd - q * Math.cos(an)) - .1 * Math.sin(an)); o.rotation.set(-an, 0, 0); }, roof);
+    panels(SHED, [1.13, .07, 1.72], n => { o.position.set(-6.08 + n % 2 * 1.16, 2.66, -15.4 - (n >> 1) * 1.8); o.rotation.set(0, 0, n % 2 ? -.22 : .22); }, floors[3]);
 
     // heat pump: outside, on the driveway wall between the windows. The fan turns with its power
     const hpAt = [-3.65, .8, 1.6], hpMat = mat(); this.three.hpMat = hpMat; floors[0].add(new T.Mesh(solid([box(.5, 1.4, 1.15, ...hpAt, '#e4e6e8'), box(.55, .1, 1.05, -3.65, .05, 1.6, '#5b6069'), [new T.CylinderGeometry(.47, .47, .04, 28), -3.91, .88, 1.6, '#2a2f38', 0, Math.PI / 2]]), hpMat));
@@ -389,7 +394,7 @@ vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_Frag
     o.scale.setScalar(1); cg.setAttribute('ca', new T.InstancedBufferAttribute(new Float32Array(ca), 4)); cm.frustumCulled = false; scene.add(cm); this.three.clouds = cm;
 
     // rain, snow and splashes move in the graphics chip. They stay out of the house, the garage and the deck's neighbour
-    const DROP = 'uniform float time,roofY,show;uniform vec3 blow;bool inside(vec3 q){return (abs(q.x)<3.3&&q.z>-2.9&&q.z<6.4&&q.y<roofY+3.4-abs(q.z-1.75)*.71)||(q.x>-3.95&&q.x<3.3&&q.z>-6.&&q.z<=-2.9&&q.y<2.9)||(q.x<-3.8&&q.x>-7.5&&q.z<-10.7&&q.z>-16.3&&q.y<2.5);}';
+    const DROP = 'uniform float time,roofY,show;uniform vec3 blow;bool inside(vec3 q){return (abs(q.x)<3.3&&q.z>-2.9&&q.z<6.4&&q.y<roofY+3.4-abs(q.z-1.75)*.71)||(q.x>-3.95&&q.x<3.3&&q.z>-6.&&q.z<=-2.9&&q.y<2.9)||(q.x<-3.5&&q.x>-7.5&&q.z<-13.9&&q.z>-21.1&&q.y<2.5);}';
     const cloudOf = (n, two) => { const a = new Float32Array(n * 3 * two), e = new Float32Array(n * two * 2); for (let i = 0; i < n; i++) { const an = Math.random() * 6.283, q = Math.sqrt(Math.random()) * 21, y = Math.random() * 24, z = Math.random(); for (let j = 0; j < two; j++) { a.set([Math.cos(an) * q, y, Math.sin(an) * q - 1], (i * two + j) * 3); e.set([j, z], (i * two + j) * 2); } } return new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(a, 3)).setAttribute('e', new T.BufferAttribute(e, 2)); };
     const wetMat = (v, f) => new T.ShaderMaterial({ uniforms: { ...U, show: { value: 0 } }, transparent: true, depthWrite: false, vertexShader: DROP + v, fragmentShader: f });
     const rain = new T.LineSegments(cloudOf(1300, 2), wetMat('attribute vec2 e;varying float a;void main(){vec3 q=position;q.y=mod(q.y-time*(17.+e.y*5.),24.);q.xz-=blow.xz*(q.y-6.)*.55;a=inside(q)?0.:(1.-e.x)*.8+.1;vec3 t=normalize(vec3(-blow.x*.55,1.,-blow.z*.55));q+=t*e.x*.75;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}', 'uniform vec3 col;uniform float show;varying float a;void main(){gl_FragColor=vec4(col,a*show);}'));
@@ -408,7 +413,7 @@ vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_Frag
     const L = this.$('.labs'), T = this.T3; L.innerHTML = ''; this.lab = {};
     const tint = { solar: 1, bat: 1, grid: 1, car: 1, hp: 1, house: 1 }, add = (k, pos, f, room) => { const d = document.createElement('div'); d.className = 'lab' + (room ? ' r' : ''); d.append(document.createElement('span'), document.createElement('b')); if (tint[k]) d.classList.add('power'); if (k === 'wan') d.classList.add('net'); L.append(d); this.lab[k] = { d, pos: new T.Vector3(...pos), f, room, t: '' }; };
     add('solar', [0, 4.3, 1.75], 'roof'); add('bat', [4.6, 3.5, 1.4]); add('grid', [-1.3, 3.1, 10.6]); add('car', [-5.5, 2.4, 6.6]); add('hp', [-3.8, 2.2, 1.6], 0); for (const k of ['hp', 'bat']) { this.lab[k].d.dataset.a = k; this.lab[k].d.classList.add('pw'); } add('wan', [3.9, .5, 11.2]); add('house', [-1, -1.5, 7.6]);
-    for (const [k, r] of Object.entries(ROOMS)) { const [a, b, c, d] = r.b; add('r_' + k, r.at ? [-r.at[0], .9, -r.at[1]] : [(a + c) / 2, .9, (b + d) / 2], r.f, 1); Object.assign(this.lab['r_' + k].d.dataset, { a: 'room', v: k }); }
+    for (const [k, r] of Object.entries(ROOMS)) { if (k === 'top') continue; const [a, b, c, d] = r.b; add('r_' + k, r.at ? [-r.at[0], .9, -r.at[1]] : [(a + c) / 2, .9, (b + d) / 2], r.f, 1); Object.assign(this.lab['r_' + k].d.dataset, { a: 'room', v: k }); }
     for (const [k, [, x, y, up, , , h]] of Object.entries(SONOS)) { add('s_' + k, [-x, up + h + .15, -y], ROOMS[k].f); const l = this.lab['s_' + k]; l.snd = k; l.d.classList.add('snd'); Object.assign(l.d.dataset, { a: 'room', v: k }); l.d.append(document.createElement('i')); }
     TILES.forEach(([n, x0, y0, x1], i) => { add('f_' + i, [-(x0 + x1) / 2, i < 2 ? 2.8 : .4, -y0 + .7], i); const l = this.lab['f_' + i]; l.tile = 1; l.d.classList.add('f'); l.d.firstChild.textContent = n; });
   }
@@ -598,7 +603,7 @@ vec3 o=1.-exp(-b*v*1.7);o=mix(o,fogC,(1.-exp(-max(0.,d-fogN)*fogK))*.92);gl_Frag
     const home = ease(clamp(Math.max(this.e, this.s) * 1.5)), F2 = X.floors[2], k2 = 1 - .4 * home; X.cell.scale.setScalar(k2);
     X.cell.position.set(4.6 + (F2.position.x + 2.2 - 4.6) * home, (F2.position.y + .1) * home, 1.4 + (F2.position.z + 4.8 - 1.4) * home); this.lab.bat.pos.copy(X.cell.position); this.lab.bat.pos.y += 3.3 * k2;
     const soc = clamp((w.soc ?? 0) / 100); X.bat.scale.y = Math.max(.03, 2.3 * soc); X.bat.position.y = .12 + X.bat.scale.y / 2; X.bat.material.color.set(soc < .2 ? '#ff8a5c' : '#5fe08f');
-    const pos = { solar: [0, X.roof.position.y + 1.8, -.6], shed: [-5.65, 2.8, -13.5], bat: X.cell.position.toArray().map((v, i) => i === 1 ? v + 1.5 * X.cell.scale.x : v), grid: [-.9, -.45, 10.9], car: [-5.5, 1, 5], hp: [-3.7, 1.3, 1.6], down: [1.75, -.45, 10.8], up: [2.55, -.45, 10.8] }, pw = { solar: sum(w.top, w.bottom, 8), shed: sum(w.inv1, w.inv2, 6), bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
+    const pos = { solar: [0, X.roof.position.y + 1.8, -.6], shed: [-5.5, 2.8, -17.2], bat: X.cell.position.toArray().map((v, i) => i === 1 ? v + 1.5 * X.cell.scale.x : v), grid: [-.9, -.45, 10.9], car: [-5.5, 1, 5], hp: [-3.7, 1.3, 1.6], down: [1.75, -.45, 10.8], up: [2.55, -.45, 10.8] }, pw = { solar: sum(w.top, w.bottom, 8), shed: sum(w.inv1, w.inv2, 6), bat: w.bat == null ? null : -w.bat, grid: w.net, car: w.car == null ? null : -w.car, hp: w.hp == null ? null : -w.hp, down: w.down, up: w.up == null ? null : -w.up };
     const run = clamp((w.hp || 0) / 3000); this.fan = (this.fan || 0) + ((w.hp || 0) > 60 ? .8 + run * 1.2 : 0) * dt * 6; X.fan.rotation.x = this.fan; X.hpGlow.material.opacity = (w.hp || 0) > 60 ? .3 + run * .5 : 0; X.hpMat.uniforms.pulse.value = run * .5;
     for (const f of X.flows) {
       // internet runs in at the front door, on a log scale: 1 Mbit/s is a trickle, 1000 a torrent. The router reports every second in bursts, so smooth it

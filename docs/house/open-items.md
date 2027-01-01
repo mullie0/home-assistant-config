@@ -10,7 +10,8 @@ does not repeat all of them.
   the battery doesn't feed into the grid. See [energy.md](energy.md).
 - **First Hegg invoice of 2027:** compare with `sensor.power_price_import` and
   `sensor.power_price_feed_in`. The 2027 fees are estimates from 2026 invoices.
-- **Cloud backup** is close to its size limit. Pull request 27 makes the database smaller.
+- **Cloud backup** is close to its size limit. The editor is out of the backup and 12 busy
+  sensors no longer keep history (pull request 27); check that the size drops.
 - **Front door lock** battery at 15%: charge it.
 
 ## Broken

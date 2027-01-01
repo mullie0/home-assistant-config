@@ -2,6 +2,8 @@
 
 Short log of changes to Home Assistant and to these notes. Newest first.
 
+- 2026-12-31: Recorder skips 12 busy sensors nobody looks back at (second smart meter reading, solar gateway internals, internet speed, heat pump power factor), to make the database and the nightly backup smaller. They still work live and still go to InfluxDB.
+- 2026-12-31: Nightly backup no longer holds Studio Code Server (the editor), to stay under the cloud limit.
 - 2026-12-31: Documentation overhaul: `CLAUDE.md` as starting page, one current page per subject in `docs/house/`, old notes marked as dated, and a description for every automation and script that had none. No behaviour changed.
 - 2026-12-31: New automation "Backup: warn when the nightly backup went wrong". The nightly backup now also holds Zigbee2MQTT, AppDaemon, Tailscale and Git pull.
 - 2026-12-31: Three UniFi Flex Mini switches (living room, washing room, office).

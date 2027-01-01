@@ -48,6 +48,25 @@ recorder:
       - sensor.*_signal_*    # radio / Wi-Fi signal noise
       - sensor.*_rssi*
       - sensor.*_lqi*
+    # Busy sensors nobody looks back at (31 Dec 2026: 455 MB of the 2.9 GB database).
+    # They keep working live, and InfluxDB still gets them.
+    entities:
+      # Second reading of the smart meter; sensor.electricity_meter_* (DSMR) is kept.
+      - sensor.earn_e_p1_meter_power_imported
+      - sensor.earn_e_p1_meter_power_exported
+      - sensor.earn_e_p1_meter_voltage_phase_1
+      - sensor.earn_e_p1_meter_voltage_phase_2
+      - sensor.earn_e_p1_meter_voltage_phase_3
+      # Internals of the solar gateway (yield and power are kept)
+      - sensor.opendtu_55ccdc_uptime
+      - sensor.opendtu_55ccdc_heap_free
+      - sensor.opendtu_55ccdc_heap_size
+      - sensor.opendtu_55ccdc_wifi_signal
+      # Internet speed, only shown live in Casa X
+      - sensor.ucg_ultra_port_5_rx
+      - sensor.ucg_ultra_port_5_tx
+      # Heat pump power factor, only shown live
+      - sensor.hp_power_factor_total
 
 ###############################################################################
 # INCLUDES - YAML kept in separate files

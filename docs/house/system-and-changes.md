@@ -27,10 +27,13 @@ Europe/Amsterdam.
 
 HA keeps **7 days** of detail. Older data exists only as hourly statistics, or in InfluxDB. So a
 question about last month needs statistics (`sensor.*` with a state class), not the history.
+Twelve busy sensors are not kept in HA's history at all: see `recorder: exclude:` in
+`configuration.yaml`.
 
 ## Backups
 
-Every night, on the HA box and in the Nabu Casa cloud. InfluxDB is left out because of its size.
+Every night, on the HA box and in the Nabu Casa cloud. InfluxDB and Studio Code Server
+(the editor) are left out because of their size.
 The cloud copy is close to its limit of about 5 GB: "Backup: warn when the nightly
 backup went wrong" checks every day at 08:00 and sends a phone message. It can't warn when HA itself
 is down.

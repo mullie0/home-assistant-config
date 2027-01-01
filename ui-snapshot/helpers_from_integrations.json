@@ -521,10 +521,8 @@
       "title": "Bathroom humidity elevated",
       "entry_id": "01M5MCDTHJZP3NKF7YM7CD17HF",
       "options": {
-        "additional_options": {
-          "delay_off": {
-            "minutes": 10
-          }
+        "delay_off": {
+          "minutes": 10
         },
         "device_class": "moisture",
         "name": "Bathroom humidity elevated",
@@ -539,10 +537,8 @@
       "title": "Bathroom shower detected",
       "entry_id": "01M5MCDRXB363Q6NGXWS9BY9NG",
       "options": {
-        "additional_options": {
-          "delay_off": {
-            "minutes": 30
-          }
+        "delay_off": {
+          "minutes": 30
         },
         "device_class": "moisture",
         "name": "Bathroom shower detected",
@@ -609,9 +605,7 @@
       "title": "HP COP",
       "entry_id": "01KS4M0NP5E3JPNZJVZ88Q3QG7",
       "options": {
-        "additional_options": {
-          "availability": "{{ states('sensor.hp_thermal_power') not in ['unknown','unavailable'] and states('sensor.hp_power_total') not in ['unknown','unavailable'] and (states('sensor.hp_power_total') | float(0)) > 200 }}"
-        },
+        "availability": "{{ states('sensor.hp_thermal_power') not in ['unknown','unavailable'] and states('sensor.hp_power_total') not in ['unknown','unavailable'] and (states('sensor.hp_power_total') | float(0)) > 200 }}",
         "name": "HP COP",
         "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_total') | float(1) %}{{ (q / p) | round(2) }}",
         "state_class": "measurement",
@@ -625,9 +619,7 @@
       "title": "HP COP - DHW",
       "entry_id": "01KS4M0ZP1HJA6576CBD15TVKZ",
       "options": {
-        "additional_options": {
-          "availability": "{{ (states('sensor.hp_power_dhw_heating') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}"
-        },
+        "availability": "{{ (states('sensor.hp_power_dhw_heating') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}",
         "name": "HP COP - DHW",
         "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_dhw_heating') | float(1) %}{{ (q / p) | round(2) }}",
         "state_class": "measurement",
@@ -641,9 +633,7 @@
       "title": "HP COP - Space Heating",
       "entry_id": "01KS4M0V186EEPEB4H7Z5X403V",
       "options": {
-        "additional_options": {
-          "availability": "{{ (states('sensor.hp_power_space_heating') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}"
-        },
+        "availability": "{{ (states('sensor.hp_power_space_heating') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}",
         "name": "HP COP - Space Heating",
         "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_space_heating') | float(1) %}{{ (q / p) | round(2) }}",
         "state_class": "measurement",
@@ -657,9 +647,7 @@
       "title": "HP EER - Cooling",
       "entry_id": "01KS4M15ACKATRFFQ7G17HYKK7",
       "options": {
-        "additional_options": {
-          "availability": "{{ (states('sensor.hp_power_cooling') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}"
-        },
+        "availability": "{{ (states('sensor.hp_power_cooling') | float(0)) > 200 and (states('sensor.hp_thermal_power') | float(0)) > 0 }}",
         "name": "HP EER - Cooling",
         "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_cooling') | float(1) %}{{ (q / p) | round(2) }}",
         "state_class": "measurement",
@@ -733,9 +721,7 @@
       "title": "HP Power From Air",
       "entry_id": "01KS4M0GCSC3JTZR98GXYRZXJV",
       "options": {
-        "additional_options": {
-          "availability": "{{ states('sensor.hp_thermal_power') not in ['unknown','unavailable'] and states('sensor.hp_power_total') not in ['unknown','unavailable'] }}"
-        },
+        "availability": "{{ states('sensor.hp_thermal_power') not in ['unknown','unavailable'] and states('sensor.hp_power_total') not in ['unknown','unavailable'] }}",
         "device_class": "power",
         "name": "HP Power From Air",
         "state": "{% set q = states('sensor.hp_thermal_power') | float(0) %}{% set p = states('sensor.hp_power_total') | float(0) %}{{ 0 if is_state('select.heat_pump_v2_operation_mode', 'Cooling') else ([q - p, 0] | max | round(0)) }}",
@@ -751,9 +737,7 @@
       "title": "HP SCOP Daily",
       "entry_id": "01KS4M424KAQ7DD3YZRKKMZMYT",
       "options": {
-        "additional_options": {
-          "availability": "{{ (states('sensor.hp_electrical_energy_daily') | float(0)) > 0.1 }}"
-        },
+        "availability": "{{ (states('sensor.hp_electrical_energy_daily') | float(0)) > 0.1 }}",
         "name": "HP SCOP Daily",
         "state": "{% set q = states('sensor.hp_thermal_energy_daily') | float(0) %}{% set e = states('sensor.hp_electrical_energy_daily') | float(1) %}{{ (q / e) | round(2) }}",
         "state_class": "measurement",
@@ -767,9 +751,7 @@
       "title": "HP SCOP Monthly",
       "entry_id": "01KS4M470W4XHWJ1V2F5RTRBZM",
       "options": {
-        "additional_options": {
-          "availability": "{{ (states('sensor.hp_electrical_energy_monthly') | float(0)) > 0.1 }}"
-        },
+        "availability": "{{ (states('sensor.hp_electrical_energy_monthly') | float(0)) > 0.1 }}",
         "name": "HP SCOP Monthly",
         "state": "{% set q = states('sensor.hp_thermal_energy_monthly') | float(0) %}{% set e = states('sensor.hp_electrical_energy_monthly') | float(1) %}{{ (q / e) | round(2) }}",
         "state_class": "measurement",
